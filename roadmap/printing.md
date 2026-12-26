@@ -34,7 +34,7 @@ Part 5 needs parts 2 and 4.
 - `src/printer.rs`: `names` with `lpstat -e`, `send` with `lp -d <printer> -o raw`.
 - `print_labels` (`app/src/commands.rs:189`): draws every row first, then builds one job.
 - 300 dpi is one constant (`DOTS_PER_INCH`, `src/bitmap.rs:5`), used by `mm_to_dots`, `text.rs`,
-  `ean13.rs`, `painter.rs`, and as `DOTS_PER_MM` in `ui/src/lib/label.ts:10`.
+  `ean.rs`, `painter.rs`, and as `DOTS_PER_MM` in `ui/src/lib/label.ts:10`.
 - `MAX_ACROSS_MM` 108 and `MAX_ALONG_MM` 2286 (`src/label.rs:10`).
 - The window keeps the last printer in `localStorage`.
 

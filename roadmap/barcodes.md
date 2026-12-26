@@ -7,7 +7,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 
 | Part | What | Type this |
 |---|---|---|
-| 1 | Shop and carton codes, and the text under the bars | `/agent-team Build part 1 of roadmap/barcodes.md, 1 review round` |
+| 1 | Shop and carton codes, and the text under the bars. **Done** | `/agent-team Build part 1 of roadmap/barcodes.md, 1 review round` |
 | 2 | 2D codes and GS1 | `/agent-team Build part 2 of roadmap/barcodes.md, 1 review round` |
 | 3 | MSI and postal codes | `/agent-team Build part 3 of roadmap/barcodes.md, 1 review round` |
 
@@ -92,8 +92,6 @@ pub struct Barcode {
     #[serde(flatten)] pub area: Area,
     pub kind: Kind,
     pub data: String,
-    /// Print the value beside the bars. A 2D or postal code never has one.
-    #[serde(default = "default_show_text")] pub show_text: bool,
     #[serde(flatten)] pub value: ValueText,
 }
 
@@ -110,6 +108,8 @@ pub enum Kind {
 
 /// How the value of a barcode is written.
 pub struct ValueText {
+    /// Print the value beside the bars. A 2D or postal code never has one.
+    pub show_text: bool,         // true
     pub value_font: String,      // DEFAULT_FONT
     pub value_size_pt: f32,      // 7
     pub value_place: ValuePlace, // Below (default) or Above
@@ -128,6 +128,9 @@ pub struct ValueText {
   does not show size and place for them.
 
 ### Drawing: `src/codes.rs` (new)
+
+Part 1 has no `Bars`: all its codes have one row. Part 2 adds it for the stacked
+codes.
 
 ```rust
 /// The bars of a code, before they have a size.
@@ -156,7 +159,7 @@ The EAN family keeps its own drawing in `src/ean13.rs`, which becomes `src/ean.r
 | EAN-13, ISBN | 95 | 11, 7 | 0-2, 45-49, 92-94 | 1st: -10, 8; 2-7: 3, 42; 8-13: 50, 42 |
 | EAN-8 | 67 | 7, 7 | 0-2, 31-35, 64-66 | 1-4: 3, 28; 5-8: 36, 28 |
 | UPC-A | 95 | 9, 9 | 0-9, 45-49, 85-94 | 1st: -9, 7; 2-6: 10, 35; 7-11: 50, 35; 12th: 97, 7 |
-| UPC-E | 51 | 9, 7 | 0-2, 45-50 | 1st: -9, 7; 2-7: 3, 42; 8th: 52, 6 |
+| UPC-E | 51 | 9, 7 | 0-2, 45-50 | 1st: -9, 7; 2-7: 3, 42; 8th: 51, 7 |
 
 ### The kinds of part 1
 
@@ -240,8 +243,9 @@ may need another module size.
 
 ### The window
 
-- **AddBar:** one new button **More codes** (`کدهای دیگر`) below EAN-13. It adds a
-  `barcode` of the kind `code39` with the data `12345678`, 50 x 15 mm.
+- **AddBar:** one new button **More codes** (`کدهای دیگر`) below EAN-13. It opens a
+  menu with the kinds in their groups, and adds a `barcode` of the chosen kind with
+  its sample, 50 x 15 mm. New kinds go into the menu too.
 - **BarcodeSettings:** for a `barcode`, a select **Kind** (`نوع کد`) on top, in the
   groups Shop, Cartons and stock, 2D, GS1 and Postal. With another kind, data that
   is still the sample of the old kind becomes the sample of the new one
@@ -333,8 +337,8 @@ Part 1:
 6. `test` A module below 2 dots gives `is too wide for its box. Make the box wider.`
 7. `test` The value above the bars leaves the bars as high as below them, and 14 pt
    takes 8 mm.
-8. `browser` **More codes** adds a Code 39. Another kind changes the sample data; typed
-   data stays.
+8. `browser` **More codes** adds the kind chosen in its menu. Another kind changes the
+   sample data; typed data stays.
 9. `browser` The same in Persian; undo takes back one step for each choice.
 
 Part 2:
@@ -366,8 +370,7 @@ Part 3:
 
 ## Open questions
 
-1. Part 1: does a new "More codes" object start as Code 39 (recommended), or should
-   the button first open a list of all kinds?
+1. Part 1, answered: the button first opens a menu of all kinds.
 2. Part 3: are all eight postal codes needed? KIX, RM4SCC, POSTNET, PLANET and
    Intelligent Mail were compared with Zint. Recommended: all, but the other three only
    if their pattern also matches Zint.

@@ -18,6 +18,7 @@ import { editor } from './editor.svelte';
 import { files, leaveField } from './files.svelte';
 import { live } from './gestures.svelte';
 import type { LabelObject } from './label';
+import { texts } from './texts';
 
 /** The check starts this long after the last change, in milliseconds. */
 const CHECK_AFTER = 300;
@@ -97,6 +98,22 @@ class List {
     return problems.some((problem) => problem.kind === 'broken') ? 'red' : 'yellow';
   }
 
+  /** Why the value of a cell cannot be printed: it is wrong by itself, or for an
+      object that takes only this value. Of several values, no one knows which is wrong. */
+  cellError(row: number, name: string): string | undefined {
+    const cell = this.values?.rows[row]?.[this.values.names.indexOf(name)];
+    if (cell?.error) return texts.message(cell.error);
+    for (const problem of this.problems[row] ?? []) {
+      // Since the check, the object may have been deleted.
+      const object = editor.label.objects[problem.object];
+      if (problem.kind !== 'broken' || !object) continue;
+      const { names } = this.drawnWith(object, row);
+      if (names.length === 1 && names[0] === name) {
+        return texts.objectError(object.type, problem.message);
+      }
+    }
+  }
+
   /** What an object is drawn with: the columns it names, with the values of the row. */
   drawnWith(
     object: LabelObject,
@@ -104,7 +121,12 @@ class List {
   ): { names: string[]; cells: Cell[]; hasList: boolean } {
     let written = '';
     if (object.type === 'text') written = object.text;
-    else if (object.type === 'code128' || object.type === 'qr' || object.type === 'ean13') {
+    else if (
+      object.type === 'code128' ||
+      object.type === 'qr' ||
+      object.type === 'ean13' ||
+      object.type === 'barcode'
+    ) {
       written = object.data;
     }
     const used = [...written.matchAll(NAMES)].map((match) => match[1]);

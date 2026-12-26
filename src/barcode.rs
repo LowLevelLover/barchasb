@@ -1,25 +1,30 @@
-//! Code 128 and QR drawing, and what EAN-13 (in `ean13`) shares with them.
+//! Code 128 and QR drawing, and what the other barcodes (in `ean` and `codes`)
+//! share with them.
 
 use cosmic_text::FontSystem;
 use rxing::common::BitMatrix;
 use rxing::{BarcodeFormat, EncodeHints, MultiFormatWriter, Writer};
 
-use crate::bitmap::{Bitmap, mm_to_dots};
-use crate::label::{Align, Area, Code128, DEFAULT_FONT, Qr, Text, VerticalAlign};
-use crate::text::draw_text;
+use crate::bitmap::{Bitmap, dots_to_mm, mm_to_dots};
+use crate::label::{
+    Align, Area, Code128, DEFAULT_VALUE_SIZE_PT, Qr, Text, ValuePlace, ValueText, VerticalAlign,
+};
+use crate::text::{Shrunk, draw_text};
 
 /// Scanners cannot read thinner bars or smaller squares reliably.
 pub(crate) const SMALLEST_MODULE_DOTS: i32 = 2;
-/// The part at the bottom of a Code 128 area that holds the value.
-const VALUE_HEIGHT_MM: f32 = 4.0;
-const VALUE_SIZE_PT: f32 = 7.0;
+/// The height of a line with a value of the usual size.
+pub(crate) const VALUE_HEIGHT_MM: f32 = 4.0;
 /// Lower bars cannot be scanned.
 const LOWEST_BARS_MM: f32 = 3.0;
+/// The thickness of the black bar above and below an ITF-14.
+const ITF_FRAME_MODULES: i32 = 2;
+
 pub fn draw_code128(
     bitmap: &mut Bitmap,
     barcode: &Code128,
     fonts: &mut FontSystem,
-) -> Result<(), String> {
+) -> Result<Option<Shrunk>, String> {
     let data = &barcode.data;
     if data.is_empty() {
         return Err("has no data.".to_string());
@@ -30,69 +35,108 @@ pub fn draw_code128(
             .to_string());
     }
 
-    let value_mm = if barcode.show_text {
-        VALUE_HEIGHT_MM
-    } else {
-        0.0
-    };
-    check_bar_height(&barcode.area, value_mm)?;
-    let value_height = mm_to_dots(value_mm);
-    let bar_height = bitmap.height as i32 - value_height;
+    let area = &barcode.area;
+    let format = BarcodeFormat::CODE_128;
+    draw_bars_and_value(bitmap, area, format, data, data, &barcode.value, fonts)
+}
 
-    // 20 = 10 white modules on each side, as the Code 128 standard asks.
+/// Draws bars from left to right, with the value above or below them. `data` is
+/// what the bars hold, `shown` what is written. Says when the value had to be
+/// made smaller.
+pub(crate) fn draw_bars_and_value(
+    bitmap: &mut Bitmap,
+    area: &Area,
+    format: BarcodeFormat,
+    data: &str,
+    shown: &str,
+    value: &ValueText,
+    fonts: &mut FontSystem,
+) -> Result<Option<Shrunk>, String> {
+    // 20 = 10 white modules on each side, as the standards ask.
     let hints = EncodeHints {
         Margin: Some("20".to_string()),
         ..EncodeHints::default()
     };
-    let bars = encode(data, BarcodeFormat::CODE_128, &hints)?;
+    let bars = encode(data, format, &hints)?;
 
     let module_width = bitmap.width as i32 / bars.width() as i32;
     if module_width < SMALLEST_MODULE_DOTS {
         return Err("is too wide for its box. Make the box wider.".to_string());
     }
-    // The matrix is one module high, so that module is as high as all the bars.
-    draw_modules(bitmap, &bars, module_width, bar_height, 0);
 
-    if barcode.show_text {
-        let width = bitmap.width as i32;
-        let value = draw_value(data, width, value_height, VALUE_SIZE_PT, fonts)?;
-        bitmap.add(&value, 0, bar_height);
+    let value_mm = if value.show_text {
+        VALUE_HEIGHT_MM * value.value_size_pt / DEFAULT_VALUE_SIZE_PT
+    } else {
+        0.0
+    };
+    // Only an ITF-14 has a black bar above and one below its bars.
+    let frame_height = if format == BarcodeFormat::ITF {
+        ITF_FRAME_MODULES * module_width
+    } else {
+        0
+    };
+    check_bar_height(area, value_mm + dots_to_mm(2 * frame_height))?;
+    let value_height = mm_to_dots(value_mm);
+    let bar_height = bitmap.height as i32 - value_height - 2 * frame_height;
+    let (value_top, frame_top) = match value.value_place {
+        ValuePlace::Below => (bitmap.height as i32 - value_height, 0),
+        ValuePlace::Above => (0, value_height),
+    };
+
+    // The black bars are as wide as the code with its white borders.
+    let code_width = bars.width() as i32 * module_width;
+    let left = (bitmap.width as i32 - code_width) / 2;
+    bitmap.fill_black(left, frame_top, code_width, frame_height);
+    let bars_top = frame_top + frame_height;
+    bitmap.fill_black(left, bars_top + bar_height, code_width, frame_height);
+    // The matrix is one module high, so that module is as high as all the bars.
+    draw_modules(bitmap, &bars, module_width, bar_height, bars_top);
+
+    if !value.show_text {
+        return Ok(None);
     }
-    Ok(())
+    let width = bitmap.width as i32;
+    let font = &value.value_font;
+    let size_pt = value.value_size_pt;
+    let (line, shrunk) = draw_value(shown, width, value_height, font, size_pt, fonts)?;
+    bitmap.add(&line, 0, value_top);
+    Ok(shrunk)
 }
 
-/// The bars must stay high enough above what is written below them. Counted in
-/// millimetres: rounded to dots, a bar a little too low would pass.
-pub(crate) fn check_bar_height(area: &Area, below_mm: f32) -> Result<(), String> {
+/// The bars must stay high enough beside what else is in the box, such as the
+/// value. Counted in millimetres: rounded to dots, a bar a little too low would
+/// pass.
+pub(crate) fn check_bar_height(area: &Area, other_mm: f32) -> Result<(), String> {
     let (_, height_mm) = area.content_size_mm();
-    if height_mm - below_mm < LOWEST_BARS_MM {
+    if height_mm - other_mm < LOWEST_BARS_MM {
         return Err("is too low to scan. Make the box higher.".to_string());
     }
     Ok(())
 }
 
-/// Writes a value in the middle of a bitmap of its own, to be added under bars.
+/// Writes a value in the middle of a bitmap of its own, to be added to bars.
 pub(crate) fn draw_value(
     data: &str,
     width: i32,
     height: i32,
+    font: &str,
     size_pt: f32,
     fonts: &mut FontSystem,
-) -> Result<Bitmap, String> {
+) -> Result<(Bitmap, Option<Shrunk>), String> {
     let value = Text {
         // `draw_text` fills the whole bitmap and does not use the area.
         area: Area::default(),
         // A line break or tab in the data must not break the value into lines.
         text: data.replace(|c: char| c.is_ascii_control(), " "),
-        font: DEFAULT_FONT.to_string(),
+        font: font.to_string(),
         size_pt,
         weight: 400,
         align: Some(Align::Center),
         vertical_align: VerticalAlign::Middle,
     };
     let mut bitmap = Bitmap::new(width as usize, height as usize);
-    draw_text(&mut bitmap, &value, fonts)?;
-    Ok(bitmap)
+    let shrunk = draw_text(&mut bitmap, &value, fonts)?;
+    Ok((bitmap, shrunk))
 }
 
 pub fn draw_qr(bitmap: &mut Bitmap, qr: &Qr) -> Result<(), String> {

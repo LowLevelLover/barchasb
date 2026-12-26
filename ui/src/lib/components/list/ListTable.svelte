@@ -236,16 +236,16 @@
           </div>
 
           {#each columns as { name, file, value } (name)}
-            {const cell = $derived(list.values?.rows[row]?.[value])}
+            {const error = $derived(list.cellError(row, name))}
             {const shown = $derived(shownIn(row, file, value))}
             <div
               role="cell"
               class={[
                 'relative min-w-0 border-e',
-                cell?.error && 'bg-bad text-bad-foreground',
-                file < 0 && !cell?.error && 'text-column',
+                error && 'bg-bad text-bad-foreground',
+                file < 0 && !error && 'text-column',
               ]}
-              title={cell?.error && texts.message(cell.error)}
+              title={error}
               aria-label={texts.list.cell(name, row + 1)}
             >
               {#if editing?.row === row && editing.column === file}

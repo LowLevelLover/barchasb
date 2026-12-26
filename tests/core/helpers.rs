@@ -68,6 +68,14 @@ pub fn ean13(area: Box4, data: &str) -> Value {
     value
 }
 
+/// A barcode of one of the kinds that have no type of their own.
+pub fn barcode(area: Box4, kind: &str, data: &str) -> Value {
+    let mut value = object("barcode", area);
+    value["kind"] = json!(kind);
+    value["data"] = json!(data);
+    value
+}
+
 pub fn rectangle(area: Box4, line_mm: f32) -> Value {
     with(object("rectangle", area), "line_mm", line_mm)
 }
@@ -216,8 +224,15 @@ pub fn temp_dir(name: &str) -> PathBuf {
 
 /// Reads all barcodes in a picture with the separate program `zbarimg`, one per line.
 pub fn zbar(picture: &Path) -> String {
+    zbar_with(picture, &[])
+}
+
+/// Like `zbar`, with kinds of barcodes that `zbarimg` only knows when asked,
+/// such as `upca`.
+pub fn zbar_with(picture: &Path, kinds: &[&str]) -> String {
     let output = Command::new("zbarimg")
         .args(["--raw", "--quiet"])
+        .args(kinds.iter().map(|kind| format!("--set={kind}.enable=1")))
         .arg(picture)
         .output()
         .expect("zbarimg is not installed. Run the tests inside `nix develop`.");

@@ -1,4 +1,5 @@
-//! The sample list in `examples/`: what its three labels show.
+//! The samples in `examples/`: the label with every object, and what the three
+//! labels of the sample list show.
 
 use std::fs;
 use std::path::Path;
@@ -13,6 +14,37 @@ use wlabels::painter::Painter;
 use crate::helpers::*;
 
 const EXAMPLES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/examples");
+
+#[test]
+fn every_barcode_of_the_sample_with_all_objects_is_read() {
+    let json = fs::read_to_string(Path::new(EXAMPLES).join("all-objects.json")).unwrap();
+    let label = Label::from_json(&json).unwrap();
+    let codes: Vec<&str> = label
+        .objects
+        .iter()
+        .filter_map(|object| match object {
+            Object::Barcode(barcode) => Some(barcode.data.as_str()),
+            _ => None,
+        })
+        .collect();
+    let [code] = codes[..] else {
+        panic!("expected one barcode of the other kinds: {codes:?}");
+    };
+
+    let picture = temp_dir("examples-all-objects").join("all-objects.png");
+    fs::write(&picture, draw_json(&json).unwrap().to_png().unwrap()).unwrap();
+    let read = zbar(&picture);
+    let mut read: Vec<&str> = read.lines().collect();
+    read.sort_unstable();
+    let mut expected = [
+        "LOT-1405-0231",
+        "https://example.com/saffron",
+        "6261234567897",
+        code,
+    ];
+    expected.sort_unstable();
+    assert_eq!(read, expected);
+}
 
 #[test]
 fn the_sample_list_gives_three_labels_without_a_problem() {

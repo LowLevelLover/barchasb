@@ -58,14 +58,19 @@
       "data": "626123456789"
     },
     {
+      "type": "barcode", "kind": "code39",
+      "x_mm": 19, "y_mm": 43, "width_mm": 29, "height_mm": 8,
+      "data": "SAF-46"
+    },
+    {
       "type": "rectangle",
-      "x_mm": 19, "y_mm": 45.5, "width_mm": 29, "height_mm": 10,
-      "line_mm": 0.5, "corner_mm": 5
+      "x_mm": 19, "y_mm": 52, "width_mm": 29, "height_mm": 5.5,
+      "line_mm": 0.5, "corner_mm": 2.75
     },
     {
       "type": "text",
-      "x_mm": 20, "y_mm": 46, "width_mm": 27, "height_mm": 9,
-      "text": "۱۰۰٪ طبیعی", "size_pt": 12, "weight": 700, "align": "center"
+      "x_mm": 20, "y_mm": 52.25, "width_mm": 27, "height_mm": 5,
+      "text": "۱۰۰٪ طبیعی", "size_pt": 9, "weight": 700, "align": "center"
     },
     {
       "type": "text",

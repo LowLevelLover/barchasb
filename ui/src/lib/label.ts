@@ -29,9 +29,54 @@ export type TextObject = Area & {
   align?: 'left' | 'center' | 'right';
   vertical_align: 'top' | 'middle' | 'bottom';
 };
-export type Code128Object = Area & { type: 'code128'; data: string; show_text: boolean };
+/** How the value of a barcode is written. Not set means the default. */
+type ValueText = {
+  show_text: boolean;
+  value_font?: string;
+  value_size_pt?: number;
+  value_place?: 'below' | 'above';
+};
+export type Code128Object = Area & ValueText & { type: 'code128'; data: string };
 export type QrObject = Area & { type: 'qr'; data: string };
-export type Ean13Object = Area & { type: 'ean13'; data: string; show_text: boolean };
+export type Ean13Object = Area & ValueText & { type: 'ean13'; data: string };
+
+/** The kinds of the button “More codes”. */
+export type Kind =
+  'upc_a' | 'upc_e' | 'ean8' | 'isbn' | 'itf14' | 'code39' | 'code93' | 'codabar';
+export type BarcodeObject = Area & ValueText & { type: 'barcode'; kind: Kind; data: string };
+
+/** The kinds with digits between their bars. Only the font of these can be chosen. */
+export const SHOP_KINDS: Kind[] = ['upc_a', 'upc_e', 'ean8', 'isbn'];
+
+/** All kinds, in the groups that the window shows. */
+export const KIND_GROUPS: { group: 'shop' | 'stock'; kinds: Kind[] }[] = [
+  { group: 'shop', kinds: SHOP_KINDS },
+  { group: 'stock', kinds: ['itf14', 'code39', 'code93', 'codabar'] },
+];
+
+/** The same in every language. */
+export const KIND_NAMES: Record<Kind, string> = {
+  upc_a: 'UPC-A',
+  upc_e: 'UPC-E',
+  ean8: 'EAN-8',
+  isbn: 'ISBN',
+  itf14: 'ITF-14',
+  code39: 'Code 39',
+  code93: 'Code 93',
+  codabar: 'Codabar',
+};
+
+/** The data of a new barcode. */
+export const SAMPLES: Record<Kind, string> = {
+  upc_a: '03600029145',
+  upc_e: '0123456',
+  ean8: '9638507',
+  isbn: '978-0-306-40615-7',
+  itf14: '0952123454321',
+  code39: '12345678',
+  code93: '12345678',
+  codabar: '12345678',
+};
 export type RectangleObject = Area & {
   type: 'rectangle';
   line_mm: number;
@@ -58,6 +103,7 @@ export type FileObject =
   | Code128Object
   | QrObject
   | Ean13Object
+  | BarcodeObject
   | RectangleObject
   | EllipseObject
   | LineObject
@@ -110,6 +156,11 @@ export function emptyLabel(): Label {
   return { width_mm: 100, height_mm: 60, gap_mm: 2, objects: [] };
 }
 
+/** The name of an object that is on the label. For a barcode of “More codes” it is its kind. */
+export function objectName(object: LabelObject): string {
+  return object.type === 'barcode' ? KIND_NAMES[object.kind] : texts.objectNames[object.type];
+}
+
 /** A new object with good starting values, in the middle of the label. */
 export function newObject(type: ObjectType, label: Label): LabelObject {
   const box = (width: number, height: number): Box => {
@@ -142,6 +193,8 @@ export function newObject(type: ObjectType, label: Label): LabelObject {
       return { id, type, ...box(15, 15), data: 'wlabels' };
     case 'ean13':
       return { id, type, ...box(40, 20), data: '400638133393', show_text: true };
+    case 'barcode':
+      return { id, type, ...box(50, 15), kind: 'code39', data: SAMPLES.code39, show_text: true };
     case 'rectangle':
       return { id, type, ...box(30, 15), line_mm: 0.5, filled: false, corner_mm: 0 };
     case 'ellipse':

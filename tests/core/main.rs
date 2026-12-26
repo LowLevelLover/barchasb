@@ -1,4 +1,5 @@
 mod barcode;
+mod codes;
 mod columns;
 mod command;
 mod dates;

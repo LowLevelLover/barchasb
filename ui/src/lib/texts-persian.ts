@@ -9,6 +9,7 @@ const objectNames: Record<ObjectType, string> = {
   code128: 'Code 128',
   qr: 'کد QR',
   ean13: 'EAN-13',
+  barcode: 'کدهای دیگر',
   rectangle: 'مستطیل',
   ellipse: 'بیضی',
   line: 'خط',
@@ -20,6 +21,7 @@ const namesInSentence: Record<ObjectType, string> = {
   ...objectNames,
   code128: 'بارکد Code 128',
   ean13: 'بارکد EAN-13',
+  barcode: 'بارکد',
 };
 
 const number = (number: number) => persianDigits(String(number));
@@ -102,7 +104,12 @@ export const persian: Texts = {
     middle: 'وسط',
     bottom: 'پایین',
     data: 'محتوا',
-    showText: 'نوشتن مقدار زیر بارکد',
+    showText: 'نوشتن مقدار بارکد',
+    kind: 'نوع کد',
+    kinds: { shop: 'فروشگاهی', stock: 'کارتن و انبار' },
+    valuePlace: 'جای نوشته',
+    below: 'پایین',
+    above: 'بالا',
     filled: 'توپر',
     line: 'خط (میلی‌متر)',
     corner: 'گردی گوشه (میلی‌متر)',

@@ -5,7 +5,6 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::dates::{Day, parse_day, show_day};
-use crate::ean13::check_13_digits;
 use crate::formula::{Value, calculate_formula};
 use crate::label::{Column, DateStyle, Show};
 use crate::list::Table;
@@ -229,12 +228,9 @@ fn format_value(value: &Value, name: &str, column: &Column) -> Result<(String, S
             Ok((plain, show_day(day, column.style)))
         }
         Show::Barcode => {
-            let digits = to_normal_digits(text.trim());
-            check_13_digits(&digits).map_err(|problem| {
-                let problem = problem.trim_end_matches('.');
-                format!("\"{text}\" in {name} {problem}")
-            })?;
-            Ok((digits.clone(), digits))
+            // Each barcode checks by itself what it can hold.
+            let data = to_normal_digits(text.trim());
+            Ok((data.clone(), data))
         }
     }
 }

@@ -3,7 +3,8 @@
 
 use serde_json::{Value, json};
 use wlabels::bitmap::Bitmap;
-use wlabels::columns::Cell;
+use wlabels::columns::{Cell, calculate};
+use wlabels::dates::parse_day;
 use wlabels::fill::{fill, names_in};
 use wlabels::label::Label;
 use wlabels::painter::{Painter, Problem};
@@ -124,14 +125,158 @@ fn a_barcode_from_a_list_needs_all_13_digits() {
         fill_with("200000000001").unwrap_err(),
         "needs 13 digits, but the list gives 12. Excel drops a 0 in front: store the column as text."
     );
-    for wrong in ["", "20000000000", "2000000000016", "20000000000150", "abc"] {
+    for wrong in ["", "20000000000", "20000000000150", "abc"] {
         assert!(fill_with(wrong).is_err(), "{wrong:?}");
     }
+    // A wrong last digit is found when the row is drawn.
+    let object = [ean13(AREA, "{code}")];
+    let cells = [("code", "2000000000016", "2000000000016")];
+    assert_eq!(
+        problems(&object, &cells),
+        [Problem::Broken {
+            object: 0,
+            message: "has a wrong last digit. It should be 5.".into()
+        }]
+    );
+    let message = paint(&list_label(&object), &cells).unwrap_err();
+    assert_eq!(
+        message,
+        "Object 1 (ean13) has a wrong last digit. It should be 5."
+    );
     // 12 digits that are typed by hand stay allowed.
     assert_eq!(
         filled(ean13(AREA, "200000000001"), true).unwrap(),
         "200000000001"
     );
+}
+
+#[test]
+fn a_shop_or_carton_code_from_a_list_needs_all_its_digits() {
+    let cases = [
+        ("ean8", "96385074", "638507", 8),
+        ("upc_a", "036000291452", "03600029145", 12),
+        ("upc_e", "01234565", "0123456", 8),
+        ("itf14", "09521234543213", "0952123454321", 14),
+    ];
+    for (kind, full, short, wanted) in cases {
+        let object = barcode(AREA, kind, "{code}");
+        let label = list_label(std::slice::from_ref(&object));
+        let fill_with = |code: &str| {
+            let (names, cells) = row(&[("code", code, code)]);
+            fill(&label.objects[0], &names, &cells, true).map(|_| ())
+        };
+        let short_message = format!(
+            "needs {wanted} digits, but the list gives {}. \
+             Excel drops a 0 in front: store the column as text.",
+            short.len()
+        );
+        assert_eq!(fill_with(short).unwrap_err(), short_message, "{kind}");
+        for wrong in [format!("{full}0"), "abc".to_string()] {
+            assert_eq!(
+                fill_with(&wrong).unwrap_err(),
+                format!("needs {wanted} digits."),
+                "{kind} {wrong:?}"
+            );
+        }
+        fill_with(full).unwrap();
+        assert_eq!(
+            problems(std::slice::from_ref(&object), &[("code", short, short)]),
+            [Problem::Broken {
+                object: 0,
+                message: short_message
+            }],
+            "{kind}"
+        );
+        assert_eq!(
+            problems(std::slice::from_ref(&object), &[("code", full, full)]),
+            [],
+            "{kind}"
+        );
+        // A value without the last digit that is typed by hand stays allowed.
+        assert_eq!(filled(barcode(AREA, kind, short), true).unwrap(), short);
+    }
+}
+
+#[test]
+fn a_barcode_column_fits_every_kind_and_each_kind_checks_it() {
+    let short = |wanted: usize, found: usize| {
+        format!(
+            "needs {wanted} digits, but the list gives {found}. \
+             Excel drops a 0 in front: store the column as text."
+        )
+    };
+    let area = [5.0, 5.0, 60.0, 25.0];
+    let code = |kind: &str| barcode(area, kind, "{x}");
+    for (object, good, wrong, message) in [
+        (
+            ean13(area, "{x}"),
+            "2000000000015",
+            "200000000001",
+            short(13, 12),
+        ),
+        (code("ean8"), "96385074", "6385074", short(8, 7)),
+        (code("upc_a"), "036000291452", "36000291452", short(12, 11)),
+        (code("upc_e"), "01234565", "1234565", short(8, 7)),
+        (
+            code("itf14"),
+            "09521234543213",
+            "9521234543213",
+            short(14, 13),
+        ),
+        (
+            code("isbn"),
+            "0-306-40615-2",
+            "0-306-40615-3",
+            "has a wrong last digit. It should be 2.".to_string(),
+        ),
+        (
+            code("code39"),
+            "AB-12",
+            "ab-12",
+            "has characters that Code 39 cannot hold.".to_string(),
+        ),
+        (
+            code("codabar"),
+            "A12B",
+            "A12",
+            "has characters that Codabar cannot hold.".to_string(),
+        ),
+    ] {
+        let label = list_label(std::slice::from_ref(&object));
+        let columns = serde_json::from_value(json!({ "x": { "show": "barcode" } })).unwrap();
+        let problems_with = |value: &str| {
+            let today = parse_day("2026-12-26").unwrap();
+            let list = calculate(&table(&["x"], &[&[value]]), &columns, today);
+            with_fonts(|fonts| Painter::new(&label, fonts).check(&list.names, &list.rows[0], fonts))
+        };
+        assert_eq!(problems_with(good), [], "{object} with {good}");
+        assert_eq!(
+            problems_with(wrong),
+            [Problem::Broken { object: 0, message }],
+            "{object} with {wrong}"
+        );
+    }
+}
+
+#[test]
+fn the_other_codes_are_just_filled() {
+    for (kind, value) in [
+        ("isbn", "0-306-40615-2"),
+        ("isbn", "9780306406157"),
+        ("code39", "7"),
+        ("code93", "ab 7"),
+        ("codabar", "7"),
+    ] {
+        let object = barcode(AREA, kind, "{name}");
+        let (names, cells) = row(&[("name", value, "shown")]);
+        let label = list_label(std::slice::from_ref(&object));
+        let object = fill(&label.objects[0], &names, &cells, true).unwrap();
+        assert_eq!(
+            serde_json::to_value(object).unwrap()["data"],
+            value,
+            "{kind}"
+        );
+    }
 }
 
 /// What `check` says about one row.
@@ -228,6 +373,15 @@ fn every_kind_of_wrong_value_makes_the_row_broken() {
         (qr([5.0, 5.0, 4.0, 4.0], "{v}"), long.as_str()),
         (ean13(area, "{v}"), ""),
         (ean13(area, "{v}"), "200000000001"),
+        (barcode(area, "ean8", "{v}"), ""),
+        (barcode(area, "ean8", "{v}"), "96385070"),
+        (barcode(area, "isbn", "{v}"), "سلام"),
+        (barcode(area, "code39", "{v}"), "abc"),
+        (barcode(area, "codabar", "{v}"), ""),
+        (
+            barcode([5.0, 5.0, 8.0, 10.0], "itf14", "{v}"),
+            "09521234543213",
+        ),
         (text([5.0, 5.0, 5.0, 3.0], "{v}", 20.0), long.as_str()),
     ] {
         let found = problems(std::slice::from_ref(&object), &[("v", value, value)]);
@@ -268,6 +422,54 @@ fn only_a_value_that_was_made_smaller_is_said() {
         problems(&[text(area, "{name}", 12.0)], &[("name", "a", "a")]),
         []
     );
+}
+
+#[test]
+fn a_value_of_a_barcode_that_was_made_smaller_is_said() {
+    let area = [5.0, 5.0, 30.0, 25.0];
+    let big = |object: Value| with(object, "value_size_pt", 24);
+    let code39 = big(barcode(area, "code39", "{code}"));
+    let isbn = |width: f32| barcode([5.0, 5.0, width, 25.0], "isbn", "{code}");
+    let cells = [("code", "ABC-1234", "ABC-1234")];
+    let isbn_cells = [("code", "978-0-306-40615-7", "978-0-306-40615-7")];
+    for (object, cells, wanted_pt) in [
+        (code39.clone(), &cells, 24.0),
+        (with(code39.clone(), "value_place", "above"), &cells, 24.0),
+        (big(code128(area, "{code}")), &cells, 24.0),
+        // The line above an ISBN has the usual size.
+        (isbn(20.0), &isbn_cells, 7.0),
+    ] {
+        let found = problems(std::slice::from_ref(&object), cells);
+        let [
+            Problem::Smaller {
+                object: 0,
+                from_pt,
+                to_pt,
+            },
+        ] = found[..]
+        else {
+            panic!("{object}: {found:?}");
+        };
+        assert_eq!(from_pt, wanted_pt, "{object}");
+        assert!((4.0..wanted_pt).contains(&to_pt), "{object}: {to_pt}");
+        // Without the value there is nothing to make smaller.
+        let hidden = with(object, "show_text", false);
+        assert_eq!(problems(&[hidden], cells), []);
+    }
+
+    // What fits is not said, and a typed value is the same on every label.
+    for object in [
+        barcode(area, "code39", "{code}"),
+        code128(area, "{code}"),
+        big(barcode(area, "code39", "ABC-1234")),
+    ] {
+        assert_eq!(
+            problems(std::slice::from_ref(&object), &cells),
+            [],
+            "{object}"
+        );
+    }
+    assert_eq!(problems(&[isbn(45.0)], &isbn_cells), []);
 }
 
 #[test]
@@ -317,6 +519,7 @@ fn the_white_border_of_a_barcode_must_stay_white() {
         ean13([20.0, 20.0, 45.0, 22.0], "{code}"),
         qr([20.0, 20.0, 22.0, 22.0], "{code}"),
         code128([20.0, 20.0, 45.0, 22.0], "{code}"),
+        barcode([20.0, 20.0, 45.0, 22.0], "code39", "{code}"),
     ] {
         let edge = line([20.0, 20.0, 0.3, 5.0]);
         let found = problems(

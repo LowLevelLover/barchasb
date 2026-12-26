@@ -55,7 +55,7 @@ function anywhere(event: KeyboardEvent): (() => unknown) | undefined {
   }
 }
 
-/** What acts on the objects. In a field, these keys belong to the field. */
+/** What acts on the objects. In a field or an open menu, these keys belong to it. */
 function outsideFields(event: KeyboardEvent): (() => unknown) | undefined {
   if (event.ctrlKey) {
     switch (keyName(event)) {
@@ -96,7 +96,9 @@ export function pressKey(event: KeyboardEvent) {
   const inField = (event.target as Element).closest(
     'input, textarea, select, [contenteditable], [role="listbox"], [role="combobox"]',
   );
-  const action = anywhere(event) ?? (inField ? undefined : outsideFields(event));
+  // Asked for the whole window: just after it opened, the focus is not in the menu yet.
+  const menuOpen = document.querySelector('[role="menu"][data-state="open"]');
+  const action = anywhere(event) ?? (inField || menuOpen ? undefined : outsideFields(event));
   if (!action) return;
   event.preventDefault();
   action();

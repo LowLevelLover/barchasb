@@ -1,7 +1,7 @@
 //! Puts the values of one row into an object, where it has a `{name}`.
 
 use crate::columns::Cell;
-use crate::ean13::check_13_digits;
+use crate::ean::check_all_digits;
 use crate::label::Object;
 
 /// The names in {braces}. A name has no braces, quotes or line ends.
@@ -33,14 +33,24 @@ pub fn fill(
         Object::Code128(barcode) => barcode.data = plain(&barcode.data)?,
         Object::Qr(qr) => qr.data = plain(&qr.data)?,
         Object::Ean13(barcode) => {
-            let data = plain(&barcode.data)?;
-            // Only a value from the list must have all 13 digits.
-            if data != barcode.data {
-                check_13_digits(&data)?;
-                barcode.data = data;
-            }
+            barcode.data = all_digits(&barcode.data, plain(&barcode.data)?, Some(13))?;
+        }
+        Object::Barcode(barcode) => {
+            let digits = barcode.kind.digits();
+            barcode.data = all_digits(&barcode.data, plain(&barcode.data)?, digits)?;
         }
         _ => {}
+    }
+    Ok(filled)
+}
+
+/// The filled data of a code. A value from the list must have all digits of a
+/// code with a fixed number of them, a typed one may leave out the last.
+fn all_digits(typed: &str, filled: String, digits: Option<usize>) -> Result<String, String> {
+    if let Some(digits) = digits
+        && filled != typed
+    {
+        check_all_digits(&filled, digits)?;
     }
     Ok(filled)
 }

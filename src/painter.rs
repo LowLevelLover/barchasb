@@ -8,6 +8,7 @@ use crate::columns::Cell;
 use crate::fill::{fill, names_in};
 use crate::label::{Label, Object};
 use crate::render::draw_with_size;
+use crate::text::Shrunk;
 
 /// Something that is wrong with the label for one row. `object` and `other` are
 /// indexes in the objects of the label.
@@ -16,7 +17,7 @@ use crate::render::draw_with_size;
 pub enum Problem {
     /// The object cannot be drawn, so the row cannot be printed.
     Broken { object: usize, message: String },
-    /// The text was made smaller to fit its box.
+    /// The text, or the value of a barcode, was made smaller to fit its box.
     Smaller {
         object: usize,
         from_pt: f32,
@@ -32,8 +33,7 @@ pub enum Problem {
 #[derive(Clone)]
 struct Drawn {
     bitmap: Bitmap,
-    /// The size of a text that had to be made smaller.
-    smaller_pt: Option<f32>,
+    shrunk: Option<Shrunk>,
 }
 
 /// A drawn object on the label, for the objects after it that may touch it.
@@ -110,7 +110,7 @@ impl<'a> Painter<'a> {
                 }
             };
             let values = values_of(object, names, cells);
-            problems.extend(value_problems(index, object, drawn.smaller_pt, &values));
+            problems.extend(value_problems(index, drawn.shrunk, &values));
             let this = Placed {
                 object: index,
                 takes_values: !values.is_empty(),
@@ -145,8 +145,8 @@ impl<'a> Painter<'a> {
 }
 
 fn draw(object: &Object, fonts: &mut FontSystem) -> Result<Drawn, String> {
-    let (bitmap, smaller_pt) = draw_with_size(object, fonts)?;
-    Ok(Drawn { bitmap, smaller_pt })
+    let (bitmap, shrunk) = draw_with_size(object, fonts)?;
+    Ok(Drawn { bitmap, shrunk })
 }
 
 /// The columns that the object takes values from, each with its cell.
@@ -166,17 +166,17 @@ fn values_of<'a>(
 /// What is wrong with the values of an object that could be drawn.
 fn value_problems(
     index: usize,
-    object: &Object,
-    smaller_pt: Option<f32>,
+    shrunk: Option<Shrunk>,
     values: &[(&String, &Cell)],
 ) -> Vec<Problem> {
     let mut problems = Vec::new();
-    // A text without a value is the same on every label, so it is not said.
-    if let (Object::Text(text), Some(to_pt), false) = (object, smaller_pt, values.is_empty()) {
+    // Without a value from the list it is the same on every label, so it is not
+    // said.
+    if let (Some(shrunk), false) = (shrunk, values.is_empty()) {
         problems.push(Problem::Smaller {
             object: index,
-            from_pt: text.size_pt,
-            to_pt,
+            from_pt: shrunk.from_pt,
+            to_pt: shrunk.to_pt,
         });
     }
     for (name, cell) in values {
@@ -222,7 +222,7 @@ fn corner(object: &Object) -> (i32, i32) {
 fn dots_to_keep_free(object: &Object, mut drawn: Bitmap) -> Bitmap {
     if matches!(
         object,
-        Object::Code128(_) | Object::Qr(_) | Object::Ean13(_)
+        Object::Code128(_) | Object::Qr(_) | Object::Ean13(_) | Object::Barcode(_)
     ) {
         drawn.fill_black(0, 0, drawn.width as i32, drawn.height as i32);
     }

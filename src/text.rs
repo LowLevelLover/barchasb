@@ -21,6 +21,13 @@ const LINE_HEIGHT: f32 = 1.6;
 /// Some letters, such as "آ" and "j", reach past their own width.
 const SIDE_SPACE: f32 = 0.1;
 
+/// A text that was made smaller to fit its box.
+#[derive(Debug, Clone, Copy)]
+pub struct Shrunk {
+    pub from_pt: f32,
+    pub to_pt: f32,
+}
+
 /// The built-in fonts and the installed fonts. Slow, so call it once.
 pub fn load_fonts() -> FontSystem {
     // The built-in fonts go first, so they win over installed copies.
@@ -44,12 +51,12 @@ pub fn font_names(fonts: &FontSystem) -> Vec<String> {
 }
 
 /// Draws the text so that it fills the bitmap, smaller if needed to fit. Then
-/// the size that was used is given back, in points.
+/// both sizes are given back.
 pub fn draw_text(
     bitmap: &mut Bitmap,
     text: &Text,
     fonts: &mut FontSystem,
-) -> Result<Option<f32>, String> {
+) -> Result<Option<Shrunk>, String> {
     let attrs = font_attrs(text, fonts)?;
     if text.text.is_empty() {
         return Ok(None);
@@ -84,7 +91,10 @@ pub fn draw_text(
         }
     }
     let smaller = size < points_to_dots(text.size_pt);
-    Ok(smaller.then_some(size * 72.0 / DOTS_PER_INCH))
+    Ok(smaller.then_some(Shrunk {
+        from_pt: text.size_pt,
+        to_pt: size * 72.0 / DOTS_PER_INCH,
+    }))
 }
 
 /// Finds the wanted font, or says that it is not there.

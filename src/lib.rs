@@ -1,9 +1,10 @@
 pub mod barcode;
 pub mod bitmap;
+pub mod codes;
 pub mod columns;
 pub mod dates;
 mod dots;
-pub mod ean13;
+pub mod ean;
 pub mod fill;
 pub mod formula;
 pub mod image;

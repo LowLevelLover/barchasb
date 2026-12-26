@@ -346,7 +346,12 @@ test('rows that cannot be printed are red, rows to look at are yellow', async ()
     (css: string) => document.querySelector(css)?.getAttribute('title') ?? '',
     cellAt('barcode', 2),
   );
-  expect(title).not.toBe('');
+  expect(title).toBe(
+    texts.objectError(
+      'ean13',
+      'needs 13 digits, but the list gives 11. Excel drops a 0 in front: store the column as text.',
+    ),
+  );
   await app.click(`[data-pager] ${icon(pager.red(1))}`);
   expect((await textOf('[data-pager]'))!.replace(/\s+/g, ' ')).toContain(`2 ${pager.of} 3`);
   await app.click(`[data-pager] ${icon(pager.yellow(1))}`);

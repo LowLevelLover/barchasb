@@ -188,7 +188,7 @@ fn a_formula_sees_the_columns_before_it_as_calculated_and_itself_as_in_the_file(
 
 #[test]
 fn a_cell_with_an_error_keeps_the_value_of_the_file() {
-    for show in ["number", "date", "barcode"] {
+    for show in ["number", "date"] {
         let cell = shown_as(json!({ "show": show }), "abc");
         assert_error(&cell, "", show);
         assert_eq!((cell.plain.as_str(), cell.shown.as_str()), ("abc", "abc"));
@@ -291,23 +291,18 @@ fn a_text_can_get_persian_digits_and_a_barcode_keeps_western_ones() {
     assert_cell(&grams, "500 گرم", "۵۰۰ گرم", "grams");
 
     let barcode = json!({ "show": "barcode" });
-    let good = shown_as(barcode.clone(), "2000000000015");
-    assert_cell(&good, "2000000000015", "2000000000015", "a barcode");
-    for wrong in [
-        "200000000001",
-        "20000000000",
-        "2000000000016",
-        "20000000000150",
-        "200000000001a",
-        "2000000000015.0",
-        "2.000000000015E+12",
+    for (value, data) in [
+        ("2000000000015", "2000000000015"),
+        (" ۲۰۰۰۰۰۰۰۰۰۰۱۵ ", "2000000000015"),
+        ("AB-12 C", "AB-12 C"),
+        ("0-306-40615-2", "0-306-40615-2"),
     ] {
-        assert_error(&shown_as(barcode.clone(), wrong), "", wrong);
+        assert_cell(&shown_as(barcode.clone(), value), data, data, value);
     }
-    // A barcode that a formula makes is checked too.
     let columns = json!({ "r": { "show": "barcode", "formula": "{a} + 1" } });
     let calculated = values(&["a"], &[&["2000000000015"]], columns);
-    assert_error(cell(&calculated, "r"), "", "a wrong calculated barcode");
+    let next = "2000000000016";
+    assert_cell(cell(&calculated, "r"), next, next, "a calculated barcode");
 }
 
 #[test]

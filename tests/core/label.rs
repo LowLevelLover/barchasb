@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use wlabels::bitmap::mm_to_dots;
-use wlabels::label::{DotSize, ImageStyle, Label, Object, VerticalAlign};
+use wlabels::label::{DotSize, ImageStyle, Label, Object, ValuePlace, VerticalAlign};
 
 use crate::helpers::*;
 
@@ -29,7 +29,10 @@ fn fields_that_are_not_set_get_their_defaults() {
     assert_eq!(text.weight, 400);
     assert!(text.align.is_none());
     assert!(matches!(text.vertical_align, VerticalAlign::Middle));
-    assert!(barcode.show_text);
+    assert!(barcode.value.show_text);
+    assert_eq!(barcode.value.value_font, "Dastkhat");
+    assert_eq!(barcode.value.value_size_pt, 7.0);
+    assert_eq!(barcode.value.value_place, ValuePlace::Below);
 
     let json = label_json(100.0, 60.0, &[image(area, b"any bytes")]);
     let label = Label::from_json(&json).unwrap();
@@ -231,6 +234,13 @@ fn full_label() -> String {
         with(image(area, b"any bytes"), "lock_aspect", true),
         with(line(area), "group", 1),
         with(qr(area, "a"), "group", 1),
+        with(
+            with(code128(area, "1"), "value_font", "Dastkhat Bar"),
+            "value_place",
+            "above",
+        ),
+        with(barcode(area, "upc_e", "0123456"), "value_size_pt", 9.5),
+        with(barcode(area, "codabar", "1"), "show_text", false),
     ];
     turned_label_json(100.0, 60.0, 90, &objects)
 }

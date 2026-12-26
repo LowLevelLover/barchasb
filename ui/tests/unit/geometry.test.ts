@@ -39,6 +39,7 @@ const TYPES: ObjectType[] = [
   'code128',
   'qr',
   'ean13',
+  'barcode',
   'rectangle',
   'ellipse',
   'line',

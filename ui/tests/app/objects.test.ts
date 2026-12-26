@@ -12,6 +12,7 @@ const TYPES: ObjectType[] = [
   'code128',
   'qr',
   'ean13',
+  'barcode',
   'rectangle',
   'ellipse',
   'line',
@@ -32,6 +33,8 @@ async function addEveryType(check = async (_type: ObjectType) => {}) {
       await app.answerDialog('open', join(ROOT, 'app/icons/128x128.png'));
     }
     await add(app, type);
+    // “More codes” asks which kind first.
+    if (type === 'barcode') await app.click('//*[@role="menuitem"][normalize-space()="Code 39"]');
     await waitFor(async () => (await app.count(object(type))) === 1, `the new ${type}`);
     await check(type);
   }
@@ -51,7 +54,8 @@ test('every kind of object can be added, is selected and is drawn without an err
       `a picture of the new ${type}`,
     );
     expect(await app.run(() => document.querySelector('[aria-pressed="true"]')?.ariaLabel)).toBe(
-      texts.objectNames[type],
+      // A barcode of “More codes” is named by its kind.
+      type === 'barcode' ? 'Code 39' : texts.objectNames[type],
     );
     expect(await app.text()).not.toContain(`This `);
   });

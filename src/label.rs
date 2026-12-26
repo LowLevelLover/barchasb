@@ -16,6 +16,8 @@ const ROUNDING_MM: f32 = 0.01;
 const MOST_DECIMALS: u8 = 6;
 /// The font of a text that names no other. It is built into the program.
 pub const DEFAULT_FONT: &str = "Dastkhat";
+/// The size of the value of a barcode that names no other.
+pub(crate) const DEFAULT_VALUE_SIZE_PT: f32 = 7.0;
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -81,6 +83,7 @@ pub enum Show {
     Text,
     Number,
     Date,
+    /// The data of a barcode: without format, also in a text.
     Barcode,
 }
 
@@ -104,6 +107,7 @@ pub enum Object {
     Code128(Code128),
     Qr(Qr),
     Ean13(Ean13),
+    Barcode(Barcode),
     Rectangle(Rectangle),
     Ellipse(Ellipse),
     Line(Line),
@@ -153,9 +157,8 @@ pub struct Code128 {
     #[serde(flatten)]
     pub area: Area,
     pub data: String,
-    /// Print the value under the bars.
-    #[serde(default = "default_show_text")]
-    pub show_text: bool,
+    #[serde(flatten)]
+    pub value: ValueText,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -173,9 +176,62 @@ pub struct Ean13 {
     pub area: Area,
     /// 12 digits, or 13 with the right last digit.
     pub data: String,
-    /// Print the digits under the bars.
+    #[serde(flatten)]
+    pub value: ValueText,
+}
+
+/// A barcode of one of the other kinds.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Barcode {
+    #[serde(flatten)]
+    pub area: Area,
+    pub kind: Kind,
+    pub data: String,
+    #[serde(flatten)]
+    pub value: ValueText,
+}
+
+/// How the value of a barcode is written, if at all.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ValueText {
     #[serde(default = "default_show_text")]
     pub show_text: bool,
+    #[serde(default = "default_font", skip_serializing_if = "is_default_font")]
+    pub value_font: String,
+    /// Not used for EAN-13 and the shop codes: their digits are as big as the
+    /// bars ask for.
+    #[serde(
+        default = "default_value_size",
+        skip_serializing_if = "is_default_value_size"
+    )]
+    pub value_size_pt: f32,
+    /// Not used for EAN-13 and the shop codes.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub value_place: ValuePlace,
+}
+
+/// Where the value of a barcode is written.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ValuePlace {
+    #[default]
+    Below,
+    Above,
+}
+
+/// Which barcode a `Barcode` is.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    UpcA,
+    UpcE,
+    Ean8,
+    Isbn,
+    Itf14,
+    Code39,
+    Code93,
+    Codabar,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -325,6 +381,18 @@ fn default_show_text() -> bool {
     true
 }
 
+fn is_default_font(font: &str) -> bool {
+    font == DEFAULT_FONT
+}
+
+fn default_value_size() -> f32 {
+    DEFAULT_VALUE_SIZE_PT
+}
+
+fn is_default_value_size(size_pt: &f32) -> bool {
+    *size_pt == DEFAULT_VALUE_SIZE_PT
+}
+
 impl Label {
     /// Reads a label from the text of a JSON file and checks it.
     pub fn from_json(json: &str) -> Result<Label, String> {
@@ -452,6 +520,9 @@ impl Object {
                 }
             }
             Object::Ellipse(ellipse) => check_line(ellipse.line_mm)?,
+            Object::Code128(barcode) => check_value(&barcode.value)?,
+            Object::Ean13(barcode) => check_value(&barcode.value)?,
+            Object::Barcode(barcode) => check_value(&barcode.value)?,
             Object::Image(image) => {
                 if !(-100..=100).contains(&image.lightness) {
                     return Err("must have a lightness from -100 to 100.".to_string());
@@ -473,6 +544,7 @@ impl Object {
             Object::Code128(barcode) => Some(&barcode.data),
             Object::Qr(qr) => Some(&qr.data),
             Object::Ean13(barcode) => Some(&barcode.data),
+            Object::Barcode(barcode) => Some(&barcode.data),
             _ => None,
         }
     }
@@ -483,6 +555,7 @@ impl Object {
             Object::Code128(barcode) => &barcode.area,
             Object::Qr(qr) => &qr.area,
             Object::Ean13(barcode) => &barcode.area,
+            Object::Barcode(barcode) => &barcode.area,
             Object::Rectangle(rectangle) => &rectangle.area,
             Object::Ellipse(ellipse) => &ellipse.area,
             Object::Line(line) => &line.area,
@@ -497,12 +570,48 @@ impl Object {
             Object::Code128(_) => "code128",
             Object::Qr(_) => "qr",
             Object::Ean13(_) => "ean13",
+            Object::Barcode(barcode) => barcode.kind.name(),
             Object::Rectangle(_) => "rectangle",
             Object::Ellipse(_) => "ellipse",
             Object::Line(_) => "line",
             Object::Image(_) => "image",
         }
     }
+}
+
+impl Kind {
+    /// The name in the label file.
+    fn name(self) -> &'static str {
+        match self {
+            Kind::UpcA => "upc_a",
+            Kind::UpcE => "upc_e",
+            Kind::Ean8 => "ean8",
+            Kind::Isbn => "isbn",
+            Kind::Itf14 => "itf14",
+            Kind::Code39 => "code39",
+            Kind::Code93 => "code93",
+            Kind::Codabar => "codabar",
+        }
+    }
+
+    /// How many digits the code has, with the last one. Not set: the number is
+    /// not fixed, or the digits are checked elsewhere.
+    pub(crate) fn digits(self) -> Option<usize> {
+        match self {
+            Kind::UpcA => Some(12),
+            Kind::UpcE | Kind::Ean8 => Some(8),
+            Kind::Itf14 => Some(14),
+            _ => None,
+        }
+    }
+}
+
+/// The value of a barcode must have a size to be written in.
+fn check_value(value: &ValueText) -> Result<(), String> {
+    if !(value.value_size_pt > 0.0 && value.value_size_pt.is_finite()) {
+        return Err("must have a value_size_pt above 0.".to_string());
+    }
+    Ok(())
 }
 
 /// The outline of a shape must have a thickness.

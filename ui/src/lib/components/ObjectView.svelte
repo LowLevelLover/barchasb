@@ -3,7 +3,7 @@
   import { onDestroy } from 'svelte';
   import { drawObject } from '$lib/backend';
   import { editor } from '$lib/editor.svelte';
-  import type { LabelObject } from '$lib/label';
+  import { objectName, type LabelObject } from '$lib/label';
   import { list } from '$lib/list.svelte';
   import { glide, startDrawing } from '$lib/motion.svelte';
   import { texts } from '$lib/texts';
@@ -119,7 +119,7 @@
 <div
   role="button"
   tabindex="-1"
-  aria-label={texts.objectNames[object.type]}
+  aria-label={objectName(object)}
   aria-pressed={selected}
   data-object={object.type}
   data-id={object.id}

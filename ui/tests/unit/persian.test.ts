@@ -60,9 +60,10 @@ function rustTexts(source: string): string[] {
 
 test('every message of the app has a translation', () => {
   // What is never shown in the window: printer commands, dates, and what only
-  // stops the program. The two values are parts of "is not {wanted}".
+  // stops the program. The two values are parts of "is not {wanted}". Names of
+  // barcodes and the line above an ISBN are the same in every language.
   const others =
-    /^(a number|a date|could not start the window|lp was started with .*|(SIZE|CLS|PRINT|Column)\b.*|(\{[\w:]+\}[- ]?)+)$/;
+    /^(a number|a date|could not start the window|lp was started with .*|(SIZE|CLS|PRINT|Column)\b.*|Code (39|93)|ISBN \{.*\}|(\{[\w:]+\}[- ]?)+)$/;
   const messages = ['src', 'app/src'].flatMap((folder) =>
     readdirSync(join(ROOT, folder))
       // The command `wlabels` speaks English.
@@ -99,8 +100,14 @@ test('a message inside a message is translated, and names stay as they are', () 
       'فایل /a b/x.png تصویر PNG یا JPEG نیست.',
     'has a wrong value: "12x" in price 2 is not a number.':
       'مقدار اشتباهی دارد: «12x» در price 2 عدد نیست.',
-    'has a wrong value: "123" in code has a wrong last digit. It should be 5.':
-      'مقدار اشتباهی دارد: رقم آخر «123» در code اشتباه است. رقم درست ۵ است.',
+    'Object 3 (upc_a) needs 11 or 12 digits.': 'مورد ۳ (بارکد UPC-A) باید ۱۱ یا ۱۲ رقم داشته باشد.',
+    'Object 1 (ean8) has a wrong last digit. It should be 4.':
+      'مورد ۱ (بارکد EAN-8) رقم آخرش اشتباه است. رقم درست ۴ است.',
+    'needs 8 digits, but the list gives 6. Excel drops a 0 in front: store the column as text.':
+      'باید ۸ رقم داشته باشد، ولی در لیست ۶ رقم است. Excel صفرِ اول را حذف می‌کند: ستون را به شکل متن ذخیره کنید.',
+    'needs 14 digits.': 'باید ۱۴ رقم داشته باشد.',
+    'has characters that Code 39 cannot hold.': 'نویسه‌هایی دارد که در Code 39 جا نمی‌گیرد.',
+    'must start with 0 or 1.': 'باید با ۰ یا ۱ شروع شود.',
     'does not fit in its box, even at 2.5 pt. Make the box bigger.':
       'حتی با اندازهٔ ۲٫۵ هم در کادرش جا نمی‌شود. کادر را بزرگ‌تر کنید.',
     'there is no function "sum". A column is written as {name}':

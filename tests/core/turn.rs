@@ -13,12 +13,19 @@ use crate::picture::l_shape;
 type Maker = (&'static str, [f32; 2], fn(Box4) -> Value);
 
 /// One of every type, each with content that looks different when turned.
-fn makers() -> [Maker; 8] {
+fn makers() -> [Maker; 9] {
     [
         ("text", [60.0, 22.0], |area| text(area, "Hi سلام 25", 24.0)),
         ("code128", [60.0, 25.0], |area| code128(area, "ABC-123")),
         ("qr", [30.0, 30.0], |area| qr(area, "ABC-123")),
         ("ean13", [42.0, 28.0], |area| ean13(area, "5901234123457")),
+        ("barcode", [50.0, 27.0], |area| {
+            with(
+                barcode(area, "itf14", "0952123454321"),
+                "value_place",
+                "above",
+            )
+        }),
         ("rectangle", [30.0, 14.0], |area| {
             with(rectangle(area, 1.0), "corner_mm", 4.0)
         }),

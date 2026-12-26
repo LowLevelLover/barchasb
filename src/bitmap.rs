@@ -195,3 +195,7 @@ pub(crate) fn covered(distance: f32) -> f32 {
 pub fn mm_to_dots(mm: f32) -> i32 {
     (mm * DOTS_PER_INCH / 25.4).round() as i32
 }
+
+pub(crate) fn dots_to_mm(dots: i32) -> f32 {
+    dots as f32 * 25.4 / DOTS_PER_INCH
+}

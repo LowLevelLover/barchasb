@@ -1,6 +1,7 @@
 <!-- The settings of what is selected: the label, one object, a group or several. -->
 <script lang="ts">
   import { editor } from '$lib/editor.svelte';
+  import { objectName } from '$lib/label';
   import { texts } from '$lib/texts';
   import BarcodeSettings from './settings/BarcodeSettings.svelte';
   import BoxSettings from './settings/BoxSettings.svelte';
@@ -14,7 +15,7 @@
   /** The object whose settings are shown. Not set for none or several. */
   const object = $derived(selected.length === 1 ? selected[0] : undefined);
   const title = $derived.by(() => {
-    if (object) return texts.objectNames[object.type];
+    if (object) return objectName(object);
     const isGroup = editor.selectedUnits.length === 1;
     return isGroup ? texts.settings.group(selected.length) : texts.settings.several(selected.length);
   });
@@ -39,7 +40,8 @@
       {/if}
       {#if object.type === 'text'}
         <TextSettings {object} />
-      {:else if object.type === 'code128' || object.type === 'qr' || object.type === 'ean13'}
+      {:else if object.type === 'code128' || object.type === 'qr' || object.type === 'ean13' ||
+        object.type === 'barcode'}
         <BarcodeSettings {object} />
       {:else if object.type === 'rectangle' || object.type === 'ellipse'}
         <ShapeSettings {object} />

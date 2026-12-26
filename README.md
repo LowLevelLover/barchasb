@@ -44,7 +44,9 @@ The window speaks English and Persian: the button **فارسی** or **English** 
 the top switches. At first it follows the language of your system.
 
 Add objects with the buttons on the left, and change the selected one on the
-right (in Persian the other way round). The buttons at the top show their keys. These are not shown anywhere:
+right (in Persian the other way round). **More codes** opens a menu with the
+other barcodes of shops, cartons and stock; the kind can be changed later in the
+settings. The buttons at the top show their keys. These are not shown anywhere:
 
 - **Alt** while dragging switches snapping off.
 - A double click on an object of a group selects only that object.
@@ -111,8 +113,9 @@ first if you like). A row with 0 copies is left out. The button says how many
 labels come out. Every row to print is shown as a picture:
 
 - **Red** cannot be printed. While a row to print is red, nothing is printed.
-- **Yellow** can be printed, but look at it first: a text was made smaller to
-  fit, a value lies on another object, or a value is empty.
+- **Yellow** can be printed, but look at it first: a text or the value written
+  with a barcode was made smaller to fit, a value lies on another object, or a
+  value is empty.
 
 ## The command
 
@@ -190,7 +193,7 @@ calculated column.
 
 | Field | Meaning |
 |---|---|
-| `show` | `text` (the default), `number`, `date` or `barcode`. A barcode must have 13 digits with the right last one. |
+| `show` | `text` (the default), `number`, `date` or `barcode`. `barcode` is for the data of any barcode: spaces around it are dropped, and it always has the digits 0 to 9. Each barcode checks by itself what it can hold. |
 | `persian_digits` | For text and numbers. The default is `false`. |
 | `thousands` | For numbers: 1,250,000. The default is `false`. |
 | `decimals` | For numbers: 0 to 6 digits after the point. Left out: as in the list. |
@@ -209,8 +212,9 @@ calculated column.
 | `vertical_align` | `top`, `middle` (the default) or `bottom`. |
 
 **Code 128** (`"type": "code128"`): `data` holds English letters, digits and
-signs. `show_text` prints the value under the bars; it is `true` by default.
-The bars must be at least 3 mm high, and the value takes 4 mm more.
+signs. `show_text` prints the value; it is `true` by default. The bars must be
+at least 3 mm high, and the value takes 4 mm more at its default size. How the
+value looks is said under **The value of a barcode** below.
 
 **QR code** (`"type": "qr"`): `data` can hold any text, also Persian.
 
@@ -218,6 +222,33 @@ The bars must be at least 3 mm high, and the value takes 4 mm more.
 13 digits. With 12 digits the check digit is added; with 13 the last one must be
 right. A value from a list must have all 13 digits. `show_text` prints the
 digits under the bars; it is `true` by default.
+
+**More codes** (`"type": "barcode"`), the other barcodes of shops, cartons and
+stock: `kind` says which one, `data` what it holds, and `show_text` whether the
+value is written (`true` by default).
+
+| `kind` | Code | `data` |
+|---|---|---|
+| `upc_a` | UPC-A | 11 digits, or 12 with the right last one. |
+| `upc_e` | UPC-E | 7 digits, or 8 with the right last one. The first is 0 or 1. |
+| `ean8` | EAN-8 | 7 digits, or 8 with the right last one. |
+| `isbn` | ISBN | 13 digits that start with 978 or 979, or an old ISBN with 10. Dashes and spaces are allowed. It is drawn as an EAN-13, with the ISBN as typed above the bars. |
+| `itf14` | ITF-14 | 13 digits, or 14 with the right last one. It has a black bar above and below. |
+| `code39` | Code 39 | Capital English letters, digits, spaces and `- . $ / + %`. |
+| `code93` | Code 93 | English letters, digits and signs. |
+| `codabar` | Codabar | Digits and `- $ : / . +`, and if you like a letter A to D at both ends. Without these letters, `A` is added at both ends of the bars. |
+
+A value from a list must have all digits for UPC-A (12), UPC-E (8), EAN-8 (8) and
+ITF-14 (14), as for EAN-13: the last one is not added. Excel drops a 0 in front,
+so store such a column as text.
+
+**The value of a barcode**: Code 128 and the last four kinds of the table write
+it below the bars, or above them with `"value_place": "above"` (the default is
+`below`). `value_size_pt` is its size, 7 by default, which takes 4 mm of the box;
+another size takes more or less in proportion. `value_font` is its font, as
+`font` of a text. EAN-13, UPC-A, UPC-E, EAN-8 and ISBN write their digits between
+the bars, at a size that follows the bars: for them only `value_font` can be
+chosen.
 
 **Rectangle** (`"type": "rectangle"`): an outline `line_mm` thick, or all black
 if `filled` is `true`. `corner_mm` is the radius of rounded corners; the default
@@ -253,12 +284,9 @@ Claude Code.
 
 **[Barcodes](roadmap/barcodes.md)**
 
-- UPC-A, UPC-E, EAN-8 and ISBN
-- ITF-14, Code 39, Code 93 and Codabar
 - Data Matrix, PDF417 and Aztec
 - GS1-128, GS1 Data Matrix and GS1 DataBar
 - MSI and postal codes
-- Font, size and place of the text of a barcode
 
 **[Editing](roadmap/editing.md)**
 
