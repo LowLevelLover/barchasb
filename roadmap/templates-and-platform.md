@@ -111,7 +111,7 @@ barchasb printers
 | `TopBar.svelte:31` | the file name behind the last `/` | also behind `\` |
 | `messages-persian.ts:48` | `No such file or directory (os error 2)` | Windows has other sentences. Take the message from `ErrorKind` in one function of the core, so it is the same everywhere |
 | `app/src/main.rs` | | `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]`, else a black window opens as well |
-| `app/tauri.conf.json` | PNG icons | also `icon.ico` and `icon.icns` (`cargo tauri icon`) |
+| `app/tauri.conf.json` | all icons, also `icon.ico` and `icon.icns` | nothing to do. `app/icons/export.mjs` makes them; not `cargo tauri icon`, which would replace the small drawings |
 
 - A double click on a `.barchasb` file: `bundle.fileAssociations` in `tauri.conf.json` does it on both.
   Windows starts the app with the path, as Linux does (`first_file`, `app/src/commands.rs`). macOS sends
@@ -166,7 +166,7 @@ files:
 1. Core: `Label::open` and `save`, `src/order.rs`; the app uses them, and all its tests stay green.
 2. Core: `typed_rows`.
 3. The command: arguments, rows, values, messages.
-4. README: the section "The command".
+4. `docs/guide.md`: the section "The command".
 
 **Part 3**
 
