@@ -40,6 +40,7 @@ fn main() {
         .manage(Mutex::new(load_fonts()))
         .manage(commands::Checks::default())
         .invoke_handler(tauri::generate_handler![
+            commands::first_file,
             commands::open_label,
             commands::save_label,
             commands::read_picture,

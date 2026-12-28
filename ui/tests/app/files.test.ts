@@ -43,7 +43,8 @@ test('save, save again without a question, save as, and open', async () => {
   expect([saved('one.json'), await asked()]).toEqual([2, 1]);
 
   await saveAs(app, file('two.json'));
-  expect((await app.dialogsAsked())[1].args.options.defaultPath).toBe(file('one.json'));
+  // The copy of an old JSON file is of the new kind, unless the user says otherwise.
+  expect((await app.dialogsAsked())[1].args.options.defaultPath).toBe(file('one.barchasb'));
   expect(saved('two.json')).toBe(2);
 
   await app.click(icon(topBar.new));

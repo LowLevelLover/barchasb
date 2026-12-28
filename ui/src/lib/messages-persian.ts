@@ -16,6 +16,13 @@ const MESSAGES: [english: string, persian: string][] = [
   ['Could not read {path}: {error}', '{path} خوانده نشد: {error!}'],
   ['Could not save {path}: {error}', '{path} ذخیره نشد: {error!}'],
   ['The label file is not valid: {error}', 'فایل برچسب درست نیست: {error!}'],
+  ['it is not a file of Barchasb.', 'این فایل برنامهٔ برچسب نیست.'],
+  ['{name} is missing or damaged. ({error})', '{name} در آن نیست یا خراب است. ({error})'],
+  ['The label file is too big.', 'فایل برچسب بیش از حد بزرگ است.'],
+  [
+    'This label was made with a newer Barchasb. Get the newest version to open it.',
+    'این برچسب با نسخهٔ تازه‌تری از برنامه ساخته شده است. برای باز کردنش تازه‌ترین نسخه را بگیرید.',
+  ],
   ['The copied objects are not valid: {error}', 'چیزهای کپی‌شده درست نیست: {error!}'],
   ['The list must be a CSV or Excel file.', 'لیست باید یک فایل CSV یا Excel باشد.'],
   [
@@ -51,7 +58,6 @@ const MESSAGES: [english: string, persian: string][] = [
   ['Is a directory (os error 21)', 'این یک پوشه است، نه فایل'],
   ['No space left on device (os error 28)', 'دیسک پر است'],
   ['Read-only file system (os error 30)', 'روی این دیسک نمی‌شود نوشت'],
-  ['stream did not contain valid UTF-8', 'نوشته‌های فایل UTF-8 نیست'],
 
   // The label
   ['The label rotation must be 0, 90, 180 or 270.', 'چرخش برچسب باید ۰، ۹۰، ۱۸۰ یا ۲۷۰ باشد.'],

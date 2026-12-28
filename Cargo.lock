@@ -139,6 +139,7 @@ dependencies = [
  "serde",
  "serde_json",
  "zeno",
+ "zip",
 ]
 
 [[package]]

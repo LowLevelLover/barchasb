@@ -28,6 +28,8 @@
           pkgs.cargo-tauri
           pkgs.nodejs_24
           pkgs.cage # hidden screen for the window tests
+          pkgs.shared-mime-info # this and the next one: app/linux/install.sh
+          pkgs.desktop-file-utils
         ];
 
         # The hook only collects the schemas, the shell has to hand them on.

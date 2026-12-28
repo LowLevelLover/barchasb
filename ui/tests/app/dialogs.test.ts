@@ -10,7 +10,7 @@ beforeAll(async () => {
 });
 afterAll(() => app?.close());
 
-const labelFiles = [{ name: texts.files.labelFiles, extensions: ['json'] }];
+const labelFiles = [{ name: texts.files.labelFiles, extensions: ['barchasb', 'json'] }];
 const pictures = [{ name: texts.files.pictures, extensions: ['png', 'jpg', 'jpeg'] }];
 
 test.each([

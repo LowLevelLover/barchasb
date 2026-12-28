@@ -51,7 +51,8 @@ The team lead copies these into the `design.md` of the session.
    before, byte for byte. A new field has a default that means "as before", and it
    is not written when it has its default (`skip_serializing_if`, as in
    `src/label.rs:113`). An older Barchasb refuses a file with a new field. That is
-   accepted.
+   accepted. A new kind of data inside a `.barchasb` file gets a folder of its own
+   and a higher `VERSION` (`src/file.rs`).
 4. **What you see is what is printed.** The window shows the bitmap of the core
    (`render::draw_object`). Nothing is drawn a second time in the window.
 5. **One wrong label stops the whole print** (`print_labels`,

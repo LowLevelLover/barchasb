@@ -141,7 +141,7 @@ export const persian: Texts = {
   files: {
     labelFiles: 'فایل‌های برچسب',
     pictures: 'تصویرها',
-    newName: 'label.json',
+    newName: 'label.barchasb',
     lists: 'لیست‌ها',
     problem: 'این کار انجام نشد',
     ok: 'باشه',

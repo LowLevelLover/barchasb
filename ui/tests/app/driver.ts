@@ -187,10 +187,16 @@ export class App {
 
   /**
    * `variables` are added to the app's own, for example to make `lp` fail.
+   * `args` are given to the app, as a double click on a file gives it the file.
    * Without `motion` the system asks for less movement, and everything is in its
    * place at once: most tests measure where things are.
    */
-  static async start({ dark = false, motion = false, variables = {} } = {}): Promise<App> {
+  static async start({
+    dark = false,
+    motion = false,
+    variables = {},
+    args = [] as string[],
+  } = {}): Promise<App> {
     if (!existsSync(APP)) throw new Error(`${APP} is missing`);
     const folder = mkdtempSync(join(tmpdir(), 'barchasb-'));
     // The variables that keep the printer and the user safe come last.
@@ -224,7 +230,7 @@ export class App {
       await waitFor(() => fetch(`${url}/status`), 'WebKitWebDriver', 10_000);
       const session = await request(url, 'POST', '/session', {
         capabilities: {
-          alwaysMatch: { 'webkitgtk:browserOptions': { binary: APP, args: [] } },
+          alwaysMatch: { 'webkitgtk:browserOptions': { binary: APP, args } },
         },
       });
       const pid = await waitFor(() => findApp(cage.pid!), 'the app process');

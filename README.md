@@ -14,10 +14,14 @@ for Linux (x86-64, Ubuntu 22.04 or newer, Debian 12 or newer). They need
 WebKitGTK for the window and CUPS for printing:
 
 ```sh
-sudo apt install libwebkit2gtk-4.1-0 cups-client
+sudo apt install libwebkit2gtk-4.1-0 cups-client desktop-file-utils
 tar -xzf barchasb-linux-x86_64.tar.gz
-./barchasb/barchasb-app
+./barchasb/install.sh
 ```
+
+`install.sh` puts Barchasb into the menu of programs and opens `.barchasb` files
+with a double click. It is only for your user, in `~/.local`, and needs no root.
+You can also start `./barchasb/barchasb-app` without installing it.
 
 ## Build
 
@@ -155,6 +159,22 @@ The command cannot fill in values. It refuses a label with a list, a formula or
 
 ## Label files
 
+A label is saved as a `.barchasb` file. It is a ZIP file that holds everything of
+the label but its list:
+
+| In the file | What it is |
+|---|---|
+| `mimetype` | `application/x-barchasb`, first and not compressed |
+| `barchasb.json` | The version of the format: `{"version":1}`. A file with a higher version is refused. |
+| `label.json` | The label, as described below |
+| `pictures/` | The pictures, as PNG and JPEG files. `data` of an image is the name of its picture, such as `pictures/1.png`. |
+
+A label can also be a plain `.json` file, which is easy to write by hand or with
+another program. It has the same content as `label.json`, only with the pictures
+written into `data`. The window and the command open both kinds. A `.json` file
+stays one when you save it; **Save as** makes a `.barchasb` file of it, or a
+`.json` file if the name ends with that.
+
 All sizes are in millimetres. `gap_mm` is the space between two labels on the
 roll. Each object is drawn inside its own box: `x_mm` and `y_mm` are the top
 left corner of the box, `width_mm` and `height_mm` are its size. A later object
@@ -291,7 +311,8 @@ a rectangle.
 **Line** (`"type": "line"`): the whole box is black, so its short side is the
 thickness of the line.
 
-**Image** (`"type": "image"`): `data` is a PNG or JPEG file written as base64.
+**Image** (`"type": "image"`): `data` is a PNG or JPEG file written as base64, or
+in a `.barchasb` file the name of the picture.
 The picture is as big as fits in the box, in its own shape, and in the middle.
 See-through parts are white. A phone photo is turned the right way up. `style`
 says how it becomes black and white: `sharp` (the default, for logos) makes

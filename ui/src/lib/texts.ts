@@ -145,7 +145,7 @@ const english = {
   files: {
     labelFiles: 'Label files',
     pictures: 'Pictures',
-    newName: 'label.json',
+    newName: 'label.barchasb',
     lists: 'Lists',
     problem: 'That did not work',
     ok: 'OK',

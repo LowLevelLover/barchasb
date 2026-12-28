@@ -6,11 +6,13 @@
   import Settings from '$lib/components/Settings.svelte';
   import TopBar from '$lib/components/TopBar.svelte';
   import * as Tooltip from '$lib/components/ui/tooltip';
+  import { files } from '$lib/files.svelte';
   import { pressKey } from '$lib/keys';
   import { language } from '$lib/language.svelte';
   import { list } from '$lib/list.svelte';
 
   list.watch();
+  files.openFirst();
 </script>
 
 <svelte:window onkeydown={pressKey} />

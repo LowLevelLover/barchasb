@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tells the system what a .barchasb file is. src/file.rs writes these files. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-barchasb">
+    <comment>Barchasb label</comment>
+    <comment xml:lang="fa">برچسب</comment>
+    <sub-class-of type="application/zip"/>
+    <icon name="barchasb"/>
+    <glob pattern="*.barchasb"/>
+    <magic priority="60">
+      <match type="string" offset="0" value="PK\003\004">
+        <match type="string" offset="30" value="mimetypeapplication/x-barchasb"/>
+      </match>
+    </magic>
+  </mime-type>
+</mime-info>

@@ -2,7 +2,7 @@
 
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { open, save } from '@tauri-apps/plugin-dialog';
-import { readList, readPicture, type Picture } from './backend';
+import { firstFile, readList, readPicture, type Picture } from './backend';
 import { editor } from './editor.svelte';
 import { list } from './list.svelte';
 import { texts } from './texts';
@@ -14,7 +14,7 @@ export function leaveField() {
   (document.activeElement as HTMLElement | null)?.blur();
 }
 
-const labelFiles = () => [{ name: texts.files.labelFiles, extensions: ['json'] }];
+const labelFiles = () => [{ name: texts.files.labelFiles, extensions: ['barchasb', 'json'] }];
 /** What the list can be written to. An Excel file is never written. */
 const CSV_ENDINGS = ['csv', 'tsv', 'txt'];
 const listFiles = () => [
@@ -69,15 +69,14 @@ class Files {
     return this.run(async () => {
       if (!(await this.#mayDropAll())) return;
       const path = await open({ filters: labelFiles() });
-      if (!path) return;
-      const listProblem = await editor.open(path);
-      list.reset();
-      if (listProblem) {
-        // The label is open, but its list is missing: show where to choose it.
-        list.open = true;
-        this.error = listProblem;
-      }
+      if (path) await this.#open(path);
     });
+  }
+
+  /** Opens the file that the app was started with, if there is one. */
+  async openFirst() {
+    const path = await firstFile();
+    if (path) await this.run(() => this.#open(path));
   }
 
   save() {
@@ -202,11 +201,22 @@ class Files {
     return 'new';
   }
 
+  async #open(path: string) {
+    const listProblem = await editor.open(path);
+    list.reset();
+    if (listProblem) {
+      // The label is open, but its list is missing: show where to choose it.
+      list.open = true;
+      this.error = listProblem;
+    }
+  }
+
   /** Saves to `path`, or asks for one. False if the user cancels that. */
   async #saveTo(path: string | undefined): Promise<boolean> {
     path ??=
       (await save({
-        defaultPath: editor.path ?? texts.files.newName,
+        // An old JSON file stays as it is, and its copy is of the new kind.
+        defaultPath: editor.path?.replace(/\.json$/i, '.barchasb') ?? texts.files.newName,
         filters: labelFiles(),
       })) ?? undefined;
     if (!path) return false;

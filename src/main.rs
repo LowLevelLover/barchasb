@@ -3,14 +3,15 @@
 use std::process::ExitCode;
 
 use barchasb::bitmap::Bitmap;
+use barchasb::file::read_label;
 use barchasb::label::Label;
 use barchasb::printer;
 use barchasb::render::render;
 use barchasb::text::load_fonts;
 use barchasb::tspl::to_tspl;
 
-const USAGE: &str = "barchasb preview <label.json> <picture.png>
-barchasb print <label.json> <printer> <copies>";
+const USAGE: &str = "barchasb preview <label.barchasb> <picture.png>
+barchasb print <label.barchasb> <printer> <copies>";
 
 fn main() -> ExitCode {
     // `args_os`, because `args` crashes on an argument that is not UTF-8.
@@ -58,9 +59,9 @@ fn print(label_file: &str, printer_name: &str, copies: &str) -> Result<(), Strin
 
 /// Reads a label file and draws the label.
 fn draw(label_file: &str) -> Result<(Label, Bitmap), String> {
-    let json = std::fs::read_to_string(label_file)
+    let file = std::fs::read(label_file)
         .map_err(|error| format!("Could not read {label_file}: {error}"))?;
-    let label = Label::from_json(&json)?;
+    let label = read_label(&file)?;
     // It must never print "{price}" instead of a price.
     if label.needs_values() {
         return Err(

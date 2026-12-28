@@ -39,6 +39,8 @@ jobs:
         run: |
           mkdir barchasb
           cp target/release/barchasb target/release/barchasb-app barchasb/
+          cp app/linux/* barchasb/
+          cp app/icons/icon.svg barchasb/barchasb.svg
           cp README.md README.fa.md LICENSE barchasb/
           cp assets/fonts/OFL.txt barchasb/Dastkhat-OFL.txt # the font is inside the programs
           tar -czf barchasb-linux-x86_64.tar.gz barchasb

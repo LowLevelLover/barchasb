@@ -19,7 +19,7 @@ use barchasb::image::Picture;
 use barchasb::label::{Column, Label, Object};
 use barchasb::list::{self, OpenList, Table};
 use barchasb::painter::{Painter, Problem};
-use barchasb::{clipboard, image, printer, render, text, tspl};
+use barchasb::{clipboard, file, image, printer, render, text, tspl};
 use cosmic_text::FontSystem;
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -49,11 +49,18 @@ pub struct Wanted {
     copies: u32,
 }
 
+/// The label file that the program was started with, as a double click on the file
+/// does it.
+#[tauri::command]
+pub async fn first_file() -> Option<String> {
+    let file = std::path::absolute(std::env::args_os().nth(1)?).ok()?;
+    Some(file.to_string_lossy().into_owned())
+}
+
 #[tauri::command]
 pub async fn open_label(path: String) -> Result<Label, String> {
-    let json =
-        fs::read_to_string(&path).map_err(|error| format!("Could not read {path}: {error}"))?;
-    let mut label = Label::from_json(&json)?;
+    let file = fs::read(&path).map_err(|error| format!("Could not read {path}: {error}"))?;
+    let mut label = file::read_label(&file)?;
     // In the window, the path of the list is the full one.
     if let Some(list) = &mut label.list {
         let file = folder_of(&path).join(&list.file);
@@ -72,9 +79,8 @@ pub async fn save_label(path: String, mut label: Label) -> Result<(), String> {
     }
     // Never write a file that we cannot open again.
     label.check()?;
-    let json = label.to_json()?;
-    write_safely(Path::new(&path), json.as_bytes())
-        .map_err(|error| format!("Could not save {path}: {error}"))
+    let file = file::write_label(&label, Path::new(&path))?;
+    write_safely(Path::new(&path), &file).map_err(|error| format!("Could not save {path}: {error}"))
 }
 
 #[tauri::command]

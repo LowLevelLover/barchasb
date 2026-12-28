@@ -113,6 +113,9 @@ barchasb printers
 | `app/src/main.rs` | | `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]`, else a black window opens as well |
 | `app/tauri.conf.json` | PNG icons | also `icon.ico` and `icon.icns` (`cargo tauri icon`) |
 
+- A double click on a `.barchasb` file: `bundle.fileAssociations` in `tauri.conf.json` does it on both.
+  Windows starts the app with the path, as Linux does (`first_file`, `app/src/commands.rs`). macOS sends
+  `RunEvent::Opened` instead, also to an app that is already open.
 - Paths in label files are written with `/` on every system, so that a folder with a label and its list
   can be moved between them. Reading takes both.
 - Fonts: `load_system_fonts` works on all three. The label with the built-in font must have the same

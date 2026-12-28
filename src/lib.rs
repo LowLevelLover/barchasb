@@ -6,6 +6,7 @@ pub mod columns;
 pub mod dates;
 mod dots;
 pub mod ean;
+pub mod file;
 pub mod fill;
 pub mod formula;
 pub mod image;

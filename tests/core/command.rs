@@ -9,6 +9,7 @@ use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use barchasb::file;
 use barchasb::label::Label;
 use barchasb::render::render;
 use barchasb::text::load_fonts;
@@ -119,8 +120,8 @@ fn wrong_arguments_show_how_to_use_the_command() {
     ] {
         let message = assert_fails(barchasb(&dir).args(args));
         assert!(
-            message.contains("barchasb preview <label.json> <picture.png>")
-                && message.contains("barchasb print <label.json> <printer> <copies>"),
+            message.contains("barchasb preview <label.barchasb> <picture.png>")
+                && message.contains("barchasb print <label.barchasb> <printer> <copies>"),
             "{args:?}: {message}"
         );
     }
@@ -235,6 +236,17 @@ fn sent(name: &str, json: &str) -> Vec<u8> {
     let file = write_label(&dir, json);
     assert_succeeds(barchasb(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
     fs::read(dir.join("stdin")).unwrap()
+}
+
+#[test]
+fn a_barchasb_file_prints_the_same_as_a_json_file() {
+    let json = include_str!("../../examples/all-objects.json");
+    let label = Label::from_json(json).unwrap();
+    let dir = temp_dir("barchasb-file");
+    let path = dir.join("label.barchasb");
+    fs::write(&path, file::write_label(&label, &path).unwrap()).unwrap();
+    assert_succeeds(barchasb(&dir).args(["print", "label.barchasb", PRINTER, "1"]));
+    assert!(fs::read(dir.join("stdin")).unwrap() == sent("json-file", json));
 }
 
 #[test]

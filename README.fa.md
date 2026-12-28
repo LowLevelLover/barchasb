@@ -18,12 +18,18 @@ TSPL (با دقت ۳۰۰ نقطه در اینچ و عرض حداکثر ۱۰۸ م
 </div>
 
 ```sh
-sudo apt install libwebkit2gtk-4.1-0 cups-client
+sudo apt install libwebkit2gtk-4.1-0 cups-client desktop-file-utils
 tar -xzf barchasb-linux-x86_64.tar.gz
-./barchasb/barchasb-app
+./barchasb/install.sh
 ```
 
 <div dir="rtl">
+
+دستور آخر برنامه را فقط برای کاربر شما نصب می‌کند: برنامه به فهرست برنامه‌ها اضافه
+می‌شود، و با دو بار کلیک روی یک فایل `.barchasb` برچسب باز می‌شود.
+
+برچسب‌ها با پسوند `.barchasb` ذخیره می‌شوند و تصویرها داخل همان فایل هستند. برچسب‌های
+قدیمی با پسوند `.json` هم مثل قبل باز و ذخیره می‌شوند.
 
 ### ساختن از روی کد
 

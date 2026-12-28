@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Barchasb
+Name[fa]=برچسب
+Comment=Design and print labels
+Comment[fa]=طراحی و چاپ برچسب
+Exec="@PROGRAM@" %f
+Icon=barchasb
+StartupWMClass=barchasb-app
+Categories=Office;
+MimeType=application/x-barchasb;

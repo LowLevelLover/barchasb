@@ -38,6 +38,11 @@ export function toFileObject(object: LabelObject): FileObject {
   return fileObject as FileObject;
 }
 
+/** The label file that the app was started with, by a double click on it. */
+export async function firstFile(): Promise<string | undefined> {
+  return (await invoke<string | null>('first_file')) ?? undefined;
+}
+
 export async function openLabel(path: string): Promise<Label> {
   const label = await invoke<FileLabel>('open_label', { path });
   return { ...label, objects: label.objects.map((object) => ({ ...object, id: newId() })) };
