@@ -92,6 +92,26 @@ The team lead copies these into the `design.md` of the session.
     ```
     The description is one or two short sentences. Every topic is a word that
     people search for, and there can be at most 20.
+14. **Releases.** Make one only when the user asks. Every release has a changelog,
+    in `CHANGELOG.md` and on its page on GitHub. `release.yml` copies it to the
+    page, and stops when the version has none.
+    - **Number:** as [Semantic Versioning](https://semver.org) says. Until 1.0, new
+      features raise the middle number (0.5.0 to 0.6.0), and a release with only
+      fixes raises the last one. It is the same in `Cargo.toml`, `app/Cargo.toml`,
+      `ui/package.json` and the two lock files.
+    - **Changelog:** a new section on top, `## [0.6.0] - 2027-01-31`, as
+      [Keep a Changelog](https://keepachangelog.com) says: Added, Changed,
+      Deprecated, Removed, Fixed, Security, only those that are needed. It holds
+      everything since the last tag (`git log v0.5.0..HEAD`) that a user notices, in
+      their words. Each point is one line, because GitHub would show a line break.
+      The link of the version goes to the end of the file.
+    - **Then**, when the tests pass:
+      ```sh
+      git commit -m "Release 0.6.0"
+      git tag -a v0.6.0 -m "Barchasb 0.6.0"
+      git push origin master v0.6.0
+      ```
+      Wait for the run on GitHub, and look at the page: the notes and the file.
 
 ## A new kind of object
 

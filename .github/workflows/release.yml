@@ -1,4 +1,5 @@
-# Builds the programs and puts them in a GitHub release. A version tag starts it:
+# Builds the programs and puts them in a GitHub release, with the notes of the
+# version from CHANGELOG.md. A version tag starts it (rule 14 in roadmap/README.md):
 #   git tag v0.1.0
 #   git push origin v0.1.0
 name: Release
@@ -21,6 +22,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+
+      - name: Take the notes from the changelog
+        run: |
+          awk -v version="[${GITHUB_REF_NAME#v}]" '/^## /{found = $2 == version; next} found' CHANGELOG.md > notes.md
+          grep -q . notes.md # without notes there is no release
 
       - name: Install the libraries of the window
         run: |
@@ -48,4 +54,4 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" barchasb-linux-x86_64.tar.gz --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" barchasb-linux-x86_64.tar.gz --verify-tag --notes-file notes.md --generate-notes
