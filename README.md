@@ -67,6 +67,18 @@ back** (Ctrl+[) change that for the selected objects. The **Inside** of a
 rectangle or ellipse is see-through, white or black. A white inside hides what is
 behind it.
 
+**Lock** keeps objects from being moved, changed or deleted by accident, until
+you press **Unlock**. A group is locked as a whole. A locked frame or background
+is not in the way: a click finds what else lies there first, and a drag that
+begins on it draws a selection rectangle. A copy of a locked object is not
+locked. When you align it together with other objects, they move to it and it
+stays.
+
+**Do not print** is for notes and helper lines: such an object is paler in the
+window and is not on paper. **Flip left to right** and **Flip top to bottom**
+mirror one object. A barcode or QR code cannot be flipped, because no scanner
+could read it.
+
 With **Lock aspect ratio** in its settings, an object keeps its width and height
 in proportion when you change its size, with the mouse or in the fields. A new
 picture is locked from the start.
@@ -165,6 +177,13 @@ height stay in proportion when the size is changed there. The default is `false`
 
 `group` on any object is also only for the window: objects with the same number
 are one group there. Leave it out for an object that is in no group.
+
+`locked`, `not_printed`, `flip_horizontal` and `flip_vertical` can be set on any
+object, and are `false` by default. `locked` is only for the window: with `true`,
+the object cannot be moved, changed or deleted there. With `not_printed`, it is
+shown in the window but is not on paper. The two flips mirror its content left to
+right and top to bottom, before `rotation` turns it. A barcode or QR code is
+never flipped.
 
 ```json
 {
@@ -302,8 +321,6 @@ Claude Code.
 
 **[Editing](roadmap/editing.md)**
 
-- Lock objects, and objects that are not printed
-- Flip objects
 - Recent files, a grid, and inches
 
 **[Shapes and pictures](roadmap/shapes-and-pictures.md)**

@@ -1,7 +1,7 @@
 <!-- The settings of what is selected: the label, one object, a group or several. -->
 <script lang="ts">
   import { editor } from '$lib/editor.svelte';
-  import { objectName } from '$lib/label';
+  import { isCode, objectName } from '$lib/label';
   import { texts } from '$lib/texts';
   import BarcodeSettings from './settings/BarcodeSettings.svelte';
   import BoxSettings from './settings/BoxSettings.svelte';
@@ -10,6 +10,9 @@
   import ObjectButtons from './settings/ObjectButtons.svelte';
   import ShapeSettings from './settings/ShapeSettings.svelte';
   import TextSettings from './settings/TextSettings.svelte';
+
+  /** What is new in here comes up softly. */
+  const COME_UP = '*:animate-in *:fade-in-0 *:slide-in-from-bottom-2 *:snappy';
 
   const selected = $derived(editor.selectedObjects);
   /** The object whose settings are shown. Not set for none or several. */
@@ -21,8 +24,9 @@
   });
 </script>
 
-<!-- What is new in here comes up softly. -->
-<aside class="*:animate-in *:fade-in-0 *:slide-in-from-bottom-2 *:snappy bg-background flex min-h-0 flex-col gap-4 overflow-y-auto border-s p-4">
+<aside
+  class={[COME_UP, 'bg-background flex min-h-0 flex-col gap-4 overflow-y-auto border-s p-4']}
+>
   {#if selected.length === 0}
     <LabelSettings />
   {:else}
@@ -38,17 +42,20 @@
           {texts.objectError(object.type, editor.errors[object.id])}
         </p>
       {/if}
-      {#if object.type === 'text'}
-        <TextSettings {object} />
-      {:else if object.type === 'code128' || object.type === 'qr' || object.type === 'ean13' ||
-        object.type === 'barcode'}
-        <BarcodeSettings {object} />
-      {:else if object.type === 'rectangle' || object.type === 'ellipse'}
-        <ShapeSettings {object} />
-      {:else if object.type === 'image'}
-        <ImageSettings {object} />
-      {/if}
-      <BoxSettings {object} />
+      <!-- A locked object shows its settings, but they cannot be used. A disabled
+           fieldset would not switch off the sliders. -->
+      <div class={['contents', COME_UP, object.locked && '*:opacity-50']} inert={object.locked}>
+        {#if object.type === 'text'}
+          <TextSettings {object} />
+        {:else if isCode(object)}
+          <BarcodeSettings {object} />
+        {:else if object.type === 'rectangle' || object.type === 'ellipse'}
+          <ShapeSettings {object} />
+        {:else if object.type === 'image'}
+          <ImageSettings {object} />
+        {/if}
+        <BoxSettings {object} />
+      </div>
     {/key}
   {/if}
 </aside>

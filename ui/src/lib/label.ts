@@ -16,8 +16,19 @@ export type Rotation = 0 | 90 | 180 | 270;
 
 /** The box of an object, as seen on the label. Only the content turns inside it.
     With `lock_aspect`, a new size keeps the width and height in proportion.
-    Objects with the same `group` belong together. */
-type Area = Box & { rotation?: Rotation; lock_aspect?: boolean; group?: number };
+    Objects with the same `group` belong together. A `locked` object cannot be
+    moved, changed or deleted in the window. One that is `not_printed` is shown
+    there, but is not on paper. The two flips mirror the content, before it is
+    turned. A field that is off is not set. */
+type Area = Box & {
+  rotation?: Rotation;
+  lock_aspect?: boolean;
+  group?: number;
+  locked?: boolean;
+  not_printed?: boolean;
+  flip_horizontal?: boolean;
+  flip_vertical?: boolean;
+};
 
 export type TextObject = Area & {
   type: 'text';
@@ -122,6 +133,18 @@ export type ObjectType = FileObject['type'];
 
 /** An object in the window. The `id` tells the objects apart and is not saved. */
 export type LabelObject = FileObject & { id: number };
+
+/** A barcode or a QR code, which a scanner has to read. */
+export type CodeObject = LabelObject & (Code128Object | QrObject | Ean13Object | BarcodeObject);
+
+export function isCode(object: LabelObject): object is CodeObject {
+  return (
+    object.type === 'code128' ||
+    object.type === 'qr' ||
+    object.type === 'ean13' ||
+    object.type === 'barcode'
+  );
+}
 
 /** A CSV or Excel file with one label in each row. In the window `file` is the
     full path. `sheet` is only for Excel files. */

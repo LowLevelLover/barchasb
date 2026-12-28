@@ -11,6 +11,8 @@ const BIGGEST_PERCENT = 2000;
 /** A zoom by less than this comes from fingers on a touchpad, which already
     move evenly. A notch of a mouse wheel is more. */
 const SMALLEST_STEP = 1.08;
+/** How dark an object that is not printed is shown. */
+export const NOT_PRINTED_OPACITY = 0.4;
 
 /** On a whole pixel of the screen, so that nothing is blurred. */
 export function snapToPixel(pixels: number): number {

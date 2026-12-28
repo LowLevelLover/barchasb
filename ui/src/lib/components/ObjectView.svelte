@@ -8,7 +8,7 @@
   import { list } from '$lib/list.svelte';
   import { glide, startDrawing } from '$lib/motion.svelte';
   import { texts } from '$lib/texts';
-  import { halvingsAt, pixelBox } from '$lib/view.svelte';
+  import { halvingsAt, NOT_PRINTED_OPACITY, pixelBox } from '$lib/view.svelte';
 
   let {
     object,
@@ -113,20 +113,25 @@
   );
   // The pictures lie in the order of the file, so a later object hides an earlier
   // one. The boxes that are clicked lie above all pictures, the smaller ones on
-  // top, so that a frame does not hide what is in it. A broken one lies above
-  // all, so that nothing covers its message.
+  // top, so that a frame does not hide what is in it. The boxes of locked objects
+  // lie below all other boxes, so that a click finds them last. A broken one lies
+  // above all, so that nothing covers its message.
   const layer = $derived(
-    error ? 2_000_000 : 1_000_000 - Math.round(object.width_mm * object.height_mm),
+    (error ? 3_000_000 : object.locked ? 1_000_000 : 2_000_000) -
+      Math.round(object.width_mm * object.height_mm),
   );
   // Low on the label, the message stands above the object: below it, the row
   // pager could cover it.
   const messageAbove = $derived(object.y_mm + object.height_mm / 2 > editor.label.height_mm / 2);
 </script>
 
+<!-- An object that is not printed is pale. A filter does that, because the
+     opacity is animated from and to 1. -->
 <canvas
   bind:this={canvas}
   class="absolute top-0 left-0"
   style={place}
+  style:filter={object.not_printed ? `opacity(${NOT_PRINTED_OPACITY})` : undefined}
   {@attach glide(() => object)}
 ></canvas>
 <!-- `after` makes thin objects easier to hit. -->
@@ -138,7 +143,8 @@
   data-object={object.type}
   data-id={object.id}
   class={[
-    'absolute top-0 left-0 cursor-move outline-selection after:absolute after:-inset-1',
+    'absolute top-0 left-0 outline-selection after:absolute after:-inset-1',
+    object.locked ? 'cursor-default' : 'cursor-move',
     selected ? 'outline-[1.5px]' : 'hover:outline-1',
   ]}
   style={place}
@@ -147,6 +153,9 @@
   {onpointerdown}
   {ondblclick}
 >
+  {#if object.not_printed}
+    <div class="absolute inset-0 border border-dashed border-neutral-600"></div>
+  {/if}
   {#if error}
     <!-- The same red in both themes, because the label is always white. -->
     <div class="absolute inset-0 border-2 border-dashed border-red-600"></div>

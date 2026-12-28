@@ -2,7 +2,7 @@
 // way. It is painted once and then only faded, so it costs nearly nothing.
 
 import { DOTS_PER_MM, type Label } from './label';
-import { pixelBox } from './view.svelte';
+import { NOT_PRINTED_OPACITY, pixelBox } from './view.svelte';
 
 /** The longest side of a picture, in pixels. Only a very long label has more dots. */
 const LONGEST = 4000;
@@ -30,6 +30,7 @@ export function labelPicture(label: Label, corner_mm: number, pictures: HTMLCanv
     // An object with an error has no picture.
     if (!pictures[i].width) return;
     const { x, y, width, height } = pixelBox(object, scale);
+    context.globalAlpha = object.not_printed ? NOT_PRINTED_OPACITY : 1;
     context.drawImage(pictures[i], x, y, width, height);
   });
   return picture;

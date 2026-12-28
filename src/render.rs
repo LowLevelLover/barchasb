@@ -12,8 +12,8 @@ use crate::painter::Painter;
 use crate::shapes::{draw_ellipse, draw_line, draw_rectangle};
 use crate::text::{Shrunk, draw_text};
 
-/// Draws every object of the label, in the order of the file. A {name} stays as
-/// it is: for values there is the `Painter`.
+/// Draws the printed objects of the label, in the order of the file. A {name}
+/// stays as it is: for values there is the `Painter`.
 pub fn render(label: &Label, fonts: &mut FontSystem) -> Result<Bitmap, String> {
     Painter::new(label, fonts).paint(&[], &[], fonts)
 }
@@ -46,6 +46,9 @@ pub(crate) fn draw_with_size(
         Object::Ellipse(ellipse) => draw_ellipse(&mut bitmap, ellipse),
         Object::Line(_) => draw_line(&mut bitmap),
         Object::Image(image) => draw_image(&mut bitmap, image)?,
+    }
+    if (area.flip_horizontal || area.flip_vertical) && !object.is_code() {
+        bitmap = bitmap.flipped(area.flip_horizontal, area.flip_vertical);
     }
     Ok((bitmap.turned(area.rotation), shrunk))
 }

@@ -9,19 +9,29 @@
   import FrontIcon from '@lucide/svelte/icons/bring-to-front';
   import CopyIcon from '@lucide/svelte/icons/copy';
   import GroupIcon from '@lucide/svelte/icons/group';
+  import LockIcon from '@lucide/svelte/icons/lock';
+  import UnlockIcon from '@lucide/svelte/icons/lock-open';
+  import NotPrintedIcon from '@lucide/svelte/icons/printer-x';
   import RotateIcon from '@lucide/svelte/icons/rotate-cw';
   import BackIcon from '@lucide/svelte/icons/send-to-back';
+  import FlipVerticalIcon from '@lucide/svelte/icons/square-axis-dashed-horizontal';
+  import FlipHorizontalIcon from '@lucide/svelte/icons/square-axis-dashed-vertical';
   import TrashIcon from '@lucide/svelte/icons/trash';
   import UngroupIcon from '@lucide/svelte/icons/ungroup';
   import {
     alignSelected,
+    canFlip,
     canGroup,
     canUngroup,
     deleteSelected,
     duplicateSelected,
+    flipSelected,
     groupSelected,
+    notPrinted,
     orderSelected,
     rotateSelected,
+    toggleLock,
+    toggleNotPrinted,
     ungroupSelected,
   } from '$lib/actions';
   import IconButton from '$lib/components/IconButton.svelte';
@@ -41,6 +51,9 @@
     { edge: 'bottom', name: texts.settings.alignBottom, Icon: BottomIcon },
   ] as const;
 
+  /** All selected objects are locked: they can only be duplicated and unlocked. */
+  const allLocked = $derived(editor.changeable.length === 0);
+
   /** Ends the typing in a text field first: it has its own undo step. */
   function act(action: () => void) {
     leaveField();
@@ -51,26 +64,75 @@
 <div class="flex flex-col gap-1">
   <div class="flex justify-between">
     {#each alignments as { edge, name, Icon } (edge)}
-      <IconButton tooltip={name} onclick={() => act(() => alignSelected(edge))}><Icon /></IconButton>
+      <IconButton
+        tooltip={name}
+        disabled={allLocked}
+        onclick={() => act(() => alignSelected(edge))}
+      >
+        <Icon />
+      </IconButton>
     {/each}
   </div>
   <div class="flex justify-between">
-    <!-- Only a single object can be rotated. -->
+    <!-- Only a single object can be rotated or flipped. -->
     <IconButton
       tooltip={texts.settings.rotate}
-      disabled={editor.selected.length !== 1}
+      disabled={editor.changeable.length !== 1}
       onclick={() => act(rotateSelected)}
     >
       <RotateIcon />
     </IconButton>
+    <IconButton
+      tooltip={texts.settings.flipHorizontal}
+      disabled={!canFlip()}
+      onclick={() => act(() => flipSelected('horizontal'))}
+    >
+      <FlipHorizontalIcon />
+    </IconButton>
+    <IconButton
+      tooltip={texts.settings.flipVertical}
+      disabled={!canFlip()}
+      onclick={() => act(() => flipSelected('vertical'))}
+    >
+      <FlipVerticalIcon />
+    </IconButton>
+    <IconButton
+      tooltip={texts.settings.toFront}
+      disabled={allLocked}
+      onclick={() => act(() => orderSelected('front'))}
+    >
+      <FrontIcon />
+    </IconButton>
+    <IconButton
+      tooltip={texts.settings.toBack}
+      disabled={allLocked}
+      onclick={() => act(() => orderSelected('back'))}
+    >
+      <BackIcon />
+    </IconButton>
     <IconButton tooltip={texts.settings.duplicate} onclick={() => act(duplicateSelected)}>
       <CopyIcon />
     </IconButton>
-    <IconButton tooltip={texts.settings.toFront} onclick={() => act(() => orderSelected('front'))}>
-      <FrontIcon />
+  </div>
+  <div class="flex justify-between">
+    <IconButton
+      tooltip={allLocked ? texts.settings.unlock : texts.settings.lock}
+      onclick={() => act(toggleLock)}
+    >
+      {#if allLocked}
+        <UnlockIcon />
+      {:else}
+        <LockIcon />
+      {/if}
     </IconButton>
-    <IconButton tooltip={texts.settings.toBack} onclick={() => act(() => orderSelected('back'))}>
-      <BackIcon />
+    <IconButton
+      tooltip={texts.settings.notPrinted}
+      aria-pressed={notPrinted()}
+      variant={notPrinted() ? 'secondary' : 'ghost'}
+      disabled={allLocked}
+      onclick={() => act(toggleNotPrinted)}
+    >
+      <NotPrintedIcon />
     </IconButton>
     <IconButton
       tooltip={texts.settings.makeGroup}
@@ -86,7 +148,11 @@
     >
       <UngroupIcon />
     </IconButton>
-    <IconButton tooltip={texts.settings.delete} onclick={() => act(deleteSelected)}>
+    <IconButton
+      tooltip={texts.settings.delete}
+      disabled={allLocked}
+      onclick={() => act(deleteSelected)}
+    >
       <TrashIcon />
     </IconButton>
   </div>

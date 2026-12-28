@@ -12,11 +12,9 @@
     SAMPLES,
     SHOP_KINDS,
     type BarcodeObject,
-    type Code128Object,
-    type Ean13Object,
+    type CodeObject,
     type Kind,
     type LabelObject,
-    type QrObject,
   } from '$lib/label';
   import { texts } from '$lib/texts';
   import Choice from './Choice.svelte';
@@ -24,9 +22,7 @@
   import FontPicker from './FontPicker.svelte';
   import NumberField from './NumberField.svelte';
 
-  let {
-    object,
-  }: { object: LabelObject & (Code128Object | QrObject | Ean13Object | BarcodeObject) } = $props();
+  let { object }: { object: CodeObject } = $props();
 
   let field = $state<HTMLInputElement | null>(null);
 

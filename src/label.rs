@@ -131,6 +131,19 @@ pub struct Area {
     /// Only for the window: objects with the same number belong together.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub group: Option<u32>,
+    /// Only for the window: the object cannot be moved, changed or deleted there.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub locked: bool,
+    /// Shown in the window, but not on paper.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub not_printed: bool,
+    /// The content is flipped left to right, before it is turned. Without meaning
+    /// for a barcode or QR code, which could not be scanned.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub flip_horizontal: bool,
+    /// The same from top to bottom.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub flip_vertical: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -433,6 +446,7 @@ impl Label {
             || self
                 .objects
                 .iter()
+                .filter(|object| !object.area().not_printed)
                 .filter_map(Object::content)
                 .flat_map(names_in)
                 .any(is_value)
@@ -555,6 +569,14 @@ impl Object {
             Object::Barcode(barcode) => Some(&barcode.data),
             _ => None,
         }
+    }
+
+    /// Whether it is a barcode or a QR code, which a scanner has to read.
+    pub(crate) fn is_code(&self) -> bool {
+        matches!(
+            self,
+            Object::Code128(_) | Object::Qr(_) | Object::Ean13(_) | Object::Barcode(_)
+        )
     }
 
     pub(crate) fn area(&self) -> &Area {

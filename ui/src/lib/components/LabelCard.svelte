@@ -90,20 +90,22 @@
     style:height="{editor.label.height_mm * scale}px"
   >
     {#each editor.label.objects as object, index (object.id)}
-      {const box = $derived(place(index))}
-      {#await picture(list.content(object, row)) then url}
-        <img
-          src={url}
-          alt=""
-          class="absolute max-w-none"
-          style:left="{box.x}px"
-          style:top="{box.y}px"
-          style:width="{box.width}px"
-          style:height="{box.height}px"
-        />
-      {:catch}
-        <!-- Its place is marked as broken below. -->
-      {/await}
+      {#if !object.not_printed}
+        {const box = $derived(place(index))}
+        {#await picture(list.content(object, row)) then url}
+          <img
+            src={url}
+            alt=""
+            class="absolute max-w-none"
+            style:left="{box.x}px"
+            style:top="{box.y}px"
+            style:width="{box.width}px"
+            style:height="{box.height}px"
+          />
+        {:catch}
+          <!-- Its place is marked as broken below. -->
+        {/await}
+      {/if}
     {/each}
     {#each problems as problem, i (i)}
       {const box = $derived(place(problem.object))}

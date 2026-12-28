@@ -21,7 +21,7 @@ fn grey(width: u32, height: u32, shade: impl Fn(u32, u32) -> u8) -> DynamicImage
     GrayImage::from_fn(width, height, |x, y| Luma([shade(x, y)])).into()
 }
 
-fn png_of(width: u32, height: u32, shade: impl Fn(u32, u32) -> u8) -> Vec<u8> {
+pub fn png_of(width: u32, height: u32, shade: impl Fn(u32, u32) -> u8) -> Vec<u8> {
     file_of(grey(width, height, shade), ImageFormat::Png)
 }
 

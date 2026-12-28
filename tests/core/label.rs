@@ -243,6 +243,10 @@ fn full_label() -> String {
         with(barcode(area, "codabar", "1"), "show_text", false),
         with(rectangle(area, 0.3), "white_inside", true),
         with(ellipse(area, 0.3), "white_inside", true),
+        with(rectangle(area, 0.3), "locked", true),
+        with(line(area), "not_printed", true),
+        with(text(area, "a", 10.0), "flip_horizontal", true),
+        with(image(area, b"any bytes"), "flip_vertical", true),
     ];
     turned_label_json(100.0, 60.0, 90, &objects)
 }
@@ -296,6 +300,9 @@ fn old_label_files_open_and_draw_the_same_after_writing() {
     assert!(!written.contains("rotation"), "{written}");
     assert!(!written.contains("lock_aspect"), "{written}");
     assert!(!written.contains("group"), "{written}");
+    for field in ["locked", "not_printed", "flip_horizontal", "flip_vertical"] {
+        assert!(!written.contains(field), "{written}");
+    }
     let before = draw_json(example).unwrap();
     assert_same(&draw_json(&written).unwrap(), &dots(&before), "rewritten");
 }
@@ -314,6 +321,39 @@ fn white_inside_is_written_only_when_it_is_set() {
         assert_eq!(written(with(shape.clone(), "white_inside", false)), None);
         let set = with(shape.clone(), "white_inside", true);
         assert_eq!(written(set), Some(json!(true)));
+    }
+}
+
+#[test]
+fn lock_print_and_flips_are_written_only_when_they_are_set() {
+    let area = [0.0, 0.0, 30.0, 20.0];
+    let objects = [
+        text(area, "a", 10.0),
+        code128(area, "a"),
+        qr(area, "a"),
+        ean13(area, "5901234123457"),
+        barcode(area, "code39", "A"),
+        rectangle(area, 1.0),
+        ellipse(area, 1.0),
+        line(area),
+        image(area, b"any bytes"),
+    ];
+    let rewritten = |object: Value| {
+        let json = label_json(100.0, 60.0, &[object]);
+        let written = Label::from_json(&json).unwrap().to_json().unwrap();
+        serde_json::from_str::<Value>(&written).unwrap()["objects"][0].clone()
+    };
+    for object in objects {
+        for field in ["locked", "not_printed", "flip_horizontal", "flip_vertical"] {
+            let what = format!("{field} of {object}");
+            assert_eq!(rewritten(object.clone()).get(field), None, "{what}");
+            let off = with(object.clone(), field, false);
+            assert_eq!(rewritten(off).get(field), None, "{what}");
+            let on = rewritten(with(object.clone(), field, true));
+            assert_eq!(on.get(field), Some(&json!(true)), "{what}");
+            // And it is still there when the written file is read again.
+            assert_eq!(rewritten(on).get(field), Some(&json!(true)), "{what}");
+        }
     }
 }
 
@@ -366,6 +406,10 @@ fn wrong_and_huge_numbers_are_errors() {
         with(line(area), "white_inside", true),
         with(rectangle(area, 1.0), "white_inside", "white"),
         with(qr(area, "a"), "white_inside", true),
+        with(qr(area, "a"), "locked", "yes"),
+        with(qr(area, "a"), "not_printed", 1),
+        with(qr(area, "a"), "flip_horizontal", "left"),
+        with(qr(area, "a"), "flip_vertical", 0),
         with(line(area), "line_mm", 1.0),
         with(ellipse(area, 1.0), "corner_mm", 1.0),
         with(image(area, b"x"), "style", "blurred"),

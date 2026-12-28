@@ -17,7 +17,7 @@ import {
 import { editor } from './editor.svelte';
 import { files, leaveField } from './files.svelte';
 import { live } from './gestures.svelte';
-import type { LabelObject } from './label';
+import { isCode, type LabelObject } from './label';
 import { texts } from './texts';
 
 /** The check starts this long after the last change, in milliseconds. */
@@ -121,14 +121,7 @@ class List {
   ): { names: string[]; cells: Cell[]; hasList: boolean } {
     let written = '';
     if (object.type === 'text') written = object.text;
-    else if (
-      object.type === 'code128' ||
-      object.type === 'qr' ||
-      object.type === 'ean13' ||
-      object.type === 'barcode'
-    ) {
-      written = object.data;
-    }
+    else if (isCode(object)) written = object.data;
     const used = [...written.matchAll(NAMES)].map((match) => match[1]);
     const row = this.values?.rows[index];
     // Without a row, as of a list that is missing, the names stay as written.
@@ -144,7 +137,14 @@ class List {
    */
   content(object: LabelObject, row = this.current): string {
     return JSON.stringify({
-      object: { ...toFileObject(object), x_mm: 0, y_mm: 0, group: undefined },
+      object: {
+        ...toFileObject(object),
+        x_mm: 0,
+        y_mm: 0,
+        group: undefined,
+        locked: undefined,
+        not_printed: undefined,
+      },
       ...this.drawnWith(object, row),
     });
   }

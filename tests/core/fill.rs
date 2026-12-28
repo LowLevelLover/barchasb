@@ -654,3 +654,62 @@ fn problems_go_to_the_window_with_these_fields() {
         ])
     );
 }
+
+fn not_printed(object: Value) -> Value {
+    with(object, "not_printed", true)
+}
+
+#[test]
+fn an_object_that_is_not_printed_is_not_on_the_label_and_the_numbers_stay() {
+    let frame = rectangle([1.0, 1.0, 98.0, 58.0], 0.5);
+    let inner = rectangle([60.0, 10.0, 30.0, 20.0], 1.0);
+    // Too few digits: printed, it would stop the print.
+    let wrong = not_printed(ean13([5.0, 30.0, 45.0, 22.0], "123"));
+    let objects = [frame.clone(), wrong.clone(), inner.clone()];
+    let label = list_label(&objects);
+    let without = list_label(&[frame.clone(), inner]);
+    assert_eq!(problems(&objects, &[]), []);
+    let expected = paint(&without, &[]).unwrap();
+    assert_same(&paint(&label, &[]).unwrap(), &dots(&expected), "painted");
+
+    // The third object is broken: it is still object 3, also with a value in
+    // the hidden one.
+    for hidden in [wrong, not_printed(ean13([5.0, 30.0, 45.0, 22.0], "{gone}"))] {
+        let objects = [frame.clone(), hidden, ean13([50.0, 30.0, 45.0, 22.0], "12")];
+        let found = problems(&objects, &[]);
+        assert!(
+            matches!(found[..], [Problem::Broken { object: 2, .. }]),
+            "{found:?}"
+        );
+        let message = paint(&list_label(&objects), &[]).unwrap_err();
+        assert!(message.contains("Object 3"), "{message}");
+    }
+}
+
+#[test]
+fn an_object_that_is_not_printed_overlaps_and_hides_nothing() {
+    let value = text([5.0, 5.0, 60.0, 14.0], "{price}", 20.0);
+    let cells = [("price", "MMMMMMMM", "MMMMMMMM")];
+    let across = line([5.0, 11.0, 60.0, 1.0]);
+    let white = with(rectangle([1.0, 1.0, 98.0, 50.0], 0.5), "white_inside", true);
+    for other in [across.clone(), white.clone()] {
+        // Printed, each of the two is a problem.
+        assert_eq!(problems(&[value.clone(), other.clone()], &cells).len(), 1);
+        let objects = [value.clone(), not_printed(other)];
+        assert_eq!(problems(&objects, &cells), [], "{objects:?}");
+        let painted = paint(&list_label(&objects), &cells).unwrap();
+        let expected = paint(&list_label(std::slice::from_ref(&value)), &cells).unwrap();
+        assert_same(&painted, &dots(&expected), "painted");
+    }
+    // The value itself is not printed: nothing is said about it either.
+    let objects = [not_printed(value), across];
+    assert_eq!(problems(&objects, &cells), []);
+    let small = text([5.0, 30.0, 20.0, 8.0], "{price} {price} {price}", 40.0);
+    let empty = text([5.0, 45.0, 40.0, 8.0], "{nothing}", 12.0);
+    let cells = [("price", "MMMMMMMM", "MMMMMMMM"), ("nothing", "", "")];
+    assert!(!problems(&[small.clone(), empty.clone()], &cells).is_empty());
+    assert_eq!(
+        problems(&[not_printed(small), not_printed(empty)], &cells),
+        []
+    );
+}

@@ -8,7 +8,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 | Part | What | Type this |
 |---|---|---|
 | 1 | White that covers, order, clipboard. **Done** | `/agent-team Build part 1 of roadmap/editing.md, 2 review rounds` |
-| 2 | Lock, objects that are not printed, flip | `/agent-team Build part 2 of roadmap/editing.md, 1 review round` |
+| 2 | Lock, objects that are not printed, flip. **Done** | `/agent-team Build part 2 of roadmap/editing.md, 1 review round` |
 | 3 | Recent files, grid, inches | `/agent-team Build part 3 of roadmap/editing.md, 1 review round` |
 
 ## Features
@@ -108,7 +108,7 @@ The order in the file is the order on paper: a later object lies on top.
 
 ## Design of part 2
 
-Four new fields of `Area` (`src/label.rs:113`), all `false` when not written:
+Four new fields of `Area` (`src/label.rs`), all `false` when not written:
 
 | Field | Meaning |
 |---|---|
@@ -119,34 +119,42 @@ Four new fields of `Area` (`src/label.rs:113`), all `false` when not written:
 
 **Lock**
 
-- A locked object can be selected, copied and aligned to by others. Its settings are
-  shown but switched off, and only **Unlock** works. The selection has no handles.
-- Moving, aligning, turning, resizing, cutting and deleting leave locked objects out.
-  In a drag of several, the locked ones stay behind. The check stands in one place:
-  `editor.selectedObjects` gets a sister `editor.changeable`, which `actions.ts` and
-  `gestures.svelte.ts` use.
+- One rule: an action leaves the locked objects of the selection out and works on the
+  others: moving, ordering, turning, flipping, resizing, grouping, cutting,
+  deleting and "Do not print". Only copying, duplicating and Unlock work on a locked
+  object. The check stands in one place: `editor.selectedObjects` has a sister
+  `editor.changeable`, which `actions.ts`, `clipboard.ts`, the gestures and the
+  buttons use.
+- **Align:** the others are aligned to the locked objects of the selection (to the box
+  around them if there are several). A group stays inside the label and keeps its shape.
 - A group is locked as a whole: the button sets all its objects.
+- Copies (Ctrl+C/V, Ctrl+D) of a locked object are not locked.
+- The settings of a locked object are shown but switched off, and only **Unlock** and
+  **Duplicate** are on. It has no handles.
 - A click selects a locked object only if nothing else is under the pointer, so that a
-  locked frame is not in the way. Ctrl+A leaves locked ones out.
-- `keepInside` still corrects locked objects when the label gets smaller, else the
-  file could not be saved.
+  locked frame is not in the way. A drag that begins on it draws the selection
+  rectangle. Ctrl+A leaves locked ones out, the selection rectangle does not.
+- "Turn label" and `keepInside` still change locked objects, else the label would be
+  wrong.
 
 **Not printed**
 
 - `Painter::paint` and `check` skip such an object: it is not on the label, it does
   not overlap anything and it cannot stop a print. `LabelCard` skips it as well.
 - `needs_values` (`src/label.rs`) skips it too.
-- In the window it has 40% of its darkness and a thin dashed outline.
+- In the window it has 40% of its darkness and a thin dashed outline. When it cannot
+  be drawn, it keeps its red message.
+- The button works on all selected objects. It is pressed when none of them is printed.
 
 **Flip**
 
 - `Bitmap::flipped(horizontal, vertical)`, used in `draw_with_size` before `turned`
-  (`src/render.rs:48`).
-- The buttons mean what the eye sees. For an object that is turned by 90 or 270, the
-  left-right button sets `flip_vertical`, and the other way round. Turning the object
-  or the label needs no change.
-- Not for barcodes and QR codes (the button is off): scanners cannot read them
-  mirrored.
+  (`src/render.rs`).
+- The buttons work for one object, and mean what the eye sees. For an object that is
+  turned by 90 or 270, the left-right button sets `flip_vertical`, and the other way
+  round. Turning the object or the label needs no change.
+- Not for barcodes and QR codes: scanners cannot read them mirrored. The button is off,
+  and a flip that a label file gives to one is ignored.
 
 | Key | English | Persian |
 |---|---|---|

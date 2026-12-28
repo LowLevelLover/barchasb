@@ -4,6 +4,7 @@ import {
   around,
   contains,
   keepInside,
+  isSideways,
   limitMove,
   linesOf,
   resize,
@@ -316,6 +317,45 @@ describe('align', () => {
       expect(places(boxes)).toEqual([first, second]);
     },
   );
+});
+
+describe('align with fixed boxes', () => {
+  const places = (boxes: Box[]) => boxes.map((b) => [b.x_mm, b.y_mm]);
+  // Together: from 30, 10 to 70, 40.
+  const fixed = [box(30, 10, 10, 10), box(60, 30, 10, 10)];
+
+  test.each([
+    ['start', [30, 5], [30, 50]],
+    ['centre', [40, 5], [35, 50]],
+    ['end', [50, 5], [40, 50]],
+    ['top', [5, 10], [80, 10]],
+    ['middle', [5, 20], [80, 22.5]],
+    ['bottom', [5, 30], [80, 35]],
+  ] as [Side, number[], number[]][])('to the %s of the box around them', (side, first, second) => {
+    const boxes = [box(5, 5, 20, 10), box(80, 50, 30, 5)];
+    align(boxes, side, emptyLabel(), fixed);
+    expect(places(boxes)).toEqual([first, second]);
+    expect(places(fixed)).toEqual([
+      [30, 10],
+      [60, 30],
+    ]);
+  });
+
+  test('one box goes to the fixed one, not to the label', () => {
+    const boxes = [box(5, 5, 20, 10)];
+    align(boxes, 'end', emptyLabel(), [box(30, 10, 40, 10)]);
+    expect(places(boxes)).toEqual([[50, 5]]);
+  });
+});
+
+test('sideways is turned by a quarter or three quarters', () => {
+  expect([0, 90, 180, 270].map((rotation) => isSideways({ rotation: rotation as 0 }))).toEqual([
+    false,
+    true,
+    false,
+    true,
+  ]);
+  expect(isSideways({})).toBe(false);
 });
 
 test('turn swaps width and height around the centre, and four turns change nothing', () => {

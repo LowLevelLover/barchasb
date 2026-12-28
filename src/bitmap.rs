@@ -159,18 +159,37 @@ impl Bitmap {
 
     /// A copy turned by a quarter clockwise, so width and height swap.
     fn turned_a_quarter(&self) -> Bitmap {
-        let mut turned = Bitmap::new(self.height, self.width);
+        self.rearranged(self.height, self.width, |x, y| (self.height - 1 - y, x))
+    }
+
+    /// A copy flipped left to right, top to bottom, or both.
+    pub(crate) fn flipped(&self, horizontal: bool, vertical: bool) -> Bitmap {
+        self.rearranged(self.width, self.height, |x, y| {
+            let to_x = if horizontal { self.width - 1 - x } else { x };
+            let to_y = if vertical { self.height - 1 - y } else { y };
+            (to_x, to_y)
+        })
+    }
+
+    /// A copy of the given size, with the dot at x, y moved to `place(x, y)`.
+    fn rearranged(
+        &self,
+        width: usize,
+        height: usize,
+        place: impl Fn(usize, usize) -> (usize, usize),
+    ) -> Bitmap {
+        let mut bitmap = Bitmap::new(width, height);
         for y in 0..self.height {
             for x in 0..self.width {
                 let index = y * self.width + x;
-                let (to_x, to_y) = (self.height - 1 - y, x);
-                turned.darken(to_x as i32, to_y as i32, self.dots[index]);
+                let (to_x, to_y) = place(x, y);
+                bitmap.darken(to_x as i32, to_y as i32, self.dots[index]);
                 if self.hides_at(index) {
-                    turned.hide(to_x, to_y);
+                    bitmap.hide(to_x, to_y);
                 }
             }
         }
-        turned
+        bitmap
     }
 
     /// A copy half as big, for a small picture on the screen. Each of its dots

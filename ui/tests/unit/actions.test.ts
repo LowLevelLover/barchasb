@@ -1,16 +1,40 @@
-// The order of the objects, and objects that are pasted or duplicated.
+// The order of the objects, objects that are pasted or duplicated, and objects
+// that are locked, not printed or flipped.
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   addPasted,
+  alignSelected,
+  canFlip,
+  canGroup,
+  canUngroup,
   deleteSelected,
   duplicateSelected,
+  flipSelected,
   groupSelected,
+  moveSelected,
+  notPrinted,
   orderSelected,
+  rotateSelected,
+  toggleLock,
+  toggleNotPrinted,
+  ungroupSelected,
 } from '$lib/actions';
+import { copySelected, cutSelected } from '$lib/clipboard';
 import { editor } from '$lib/editor.svelte';
 import { newId, newObject, type FileObject, type ObjectType } from '$lib/label';
 
-vi.mock('$lib/backend', () => ({ openLabel: vi.fn(), saveLabel: vi.fn() }));
+vi.mock('$lib/backend', () => ({
+  openLabel: vi.fn(),
+  saveLabel: vi.fn(),
+  readObjects: vi.fn(),
+  toFileObject: ({ id, ...object }: { id: number }) => object,
+}));
+/** What was written to the clipboard. */
+const clipboard = vi.hoisted(() => [] as string[]);
+vi.mock('@tauri-apps/plugin-clipboard-manager', () => ({
+  readText: vi.fn(),
+  writeText: async (text: string) => void clipboard.push(text),
+}));
 
 beforeEach(() => editor.newLabel());
 
@@ -229,5 +253,346 @@ describe('duplicating, as before', () => {
     editor.select([objects()[0].id]);
     duplicateSelected();
     expect(groups()).toEqual([undefined, undefined]);
+  });
+});
+
+/** Selects the objects at these places in the order of the label. */
+const pick = (...indexes: number[]) => editor.select(indexes.map((i) => objects()[i].id));
+/** The objects without their ids, as they are now. */
+const state = () => objects().map(({ id, ...object }) => JSON.parse(JSON.stringify(object)));
+
+/** That the action changes nothing and makes no undo step. */
+function nothing(action: () => void, what: string) {
+  const [version, before] = [editor.version, state()];
+  action();
+  expect(state(), what).toEqual(before);
+  expect(editor.version, what).toBe(version);
+}
+
+describe('a locked object', () => {
+  const ACTIONS: [string, () => void][] = [
+    ['move', () => moveSelected(5, 5)],
+    ['to the front', () => orderSelected('front')],
+    ['to the back', () => orderSelected('back')],
+    ['delete', () => deleteSelected()],
+    ['rotate', () => rotateSelected()],
+    ['not printed', () => toggleNotPrinted()],
+    ['align', () => alignSelected('start')],
+    ['align to the bottom', () => alignSelected('bottom')],
+    ['flip', () => flipSelected('horizontal')],
+    ['flip downwards', () => flipSelected('vertical')],
+    ['group', () => groupSelected()],
+    ['ungroup', () => ungroupSelected()],
+  ];
+
+  test.each(ACTIONS)('alone is not changed by "%s", and there is no step', (what, action) => {
+    place(
+      copied('rectangle', 30, 10, { locked: true }),
+      copied('rectangle', 5, 30),
+      copied('rectangle', 60, 30),
+    );
+    pick(0);
+    nothing(action, what);
+    expect(editor.selected).toEqual([objects()[0].id]);
+  });
+
+  /** A locked one in front of two others, so that the order can change. */
+  const two = () => {
+    place(
+      copied('text', 30, 10, { locked: true }),
+      copied('text', 5, 30),
+      copied('text', 60, 30),
+    );
+    pick(0, 1);
+    return state();
+  };
+  const at = (x: number) => objects().find((object) => object.x_mm === x)!;
+
+  test('stays when the other selected one is moved', () => {
+    const before = two();
+    moveSelected(5, 2);
+    expect(state()).toEqual([before[0], { ...before[1], x_mm: 10, y_mm: 32 }, before[2]]);
+  });
+
+  test('stays at its place in the order', () => {
+    const before = two();
+    orderSelected('front');
+    expect(state()).toEqual([before[0], before[2], before[1]]);
+    editor.undo();
+    place(copied('text', 1, 1));
+    pick(3, 0);
+    orderSelected('back');
+    // The locked one does not go back with the other one.
+    expect(objects().map(({ x_mm }) => x_mm)).toEqual([1, 30, 5, 60]);
+  });
+
+  test('is not deleted with the other selected one', () => {
+    const before = two();
+    deleteSelected();
+    expect(state()).toEqual([before[0], before[2]]);
+  });
+
+  test('is not turned: the other one is, as if it were alone', () => {
+    const before = two();
+    rotateSelected();
+    expect(state()[0]).toEqual(before[0]);
+    expect(state()[1]).toMatchObject({ rotation: 90, width_mm: 10, height_mm: 20 });
+    expect(state()[2]).toEqual(before[2]);
+  });
+
+  test('keeps being printed', () => {
+    const before = two();
+    toggleNotPrinted();
+    expect(state()).toEqual([before[0], { ...before[1], not_printed: true }, before[2]]);
+  });
+
+  test('is left out by "group" and "ungroup"', () => {
+    place(
+      copied('rectangle', 1, 1, { locked: true }),
+      copied('rectangle', 2, 2),
+      copied('rectangle', 3, 3),
+    );
+    pick(0, 1);
+    expect(canGroup()).toBe(false);
+    pick(0, 1, 2);
+    expect(canGroup()).toBe(true);
+    groupSelected();
+    expect(groups()[0]).toBeUndefined();
+    expect(groups()[1]).toBeDefined();
+    expect(groups()[2]).toBe(groups()[1]);
+
+    editor.newLabel();
+    place(
+      copied('rectangle', 1, 1, { group: 1, locked: true }),
+      copied('rectangle', 2, 2, { group: 1, locked: true }),
+      copied('rectangle', 3, 3, { group: 2 }),
+      copied('rectangle', 4, 4, { group: 2 }),
+    );
+    pick(0, 1);
+    expect(canUngroup()).toBe(false);
+    pick(0, 1, 2, 3);
+    expect(canUngroup()).toBe(true);
+    ungroupSelected();
+    expect(groups()).toEqual([1, 1, undefined, undefined]);
+  });
+
+  test('gives copies that are not locked, with all other settings', () => {
+    place(
+      copied('text', 10, 10, {
+        locked: true,
+        not_printed: true,
+        flip_horizontal: true,
+        flip_vertical: true,
+      }),
+    );
+    pick(0);
+    duplicateSelected();
+    addPasted([{ ...state()[0] }]);
+    expect(objects()).toHaveLength(3);
+    for (const copy of state().slice(1)) {
+      expect(copy.locked).toBeUndefined();
+      expect(copy).toMatchObject({
+        not_printed: true,
+        flip_horizontal: true,
+        flip_vertical: true,
+      });
+    }
+    expect(objects()[0].locked).toBe(true);
+  });
+
+  test('is copied but not cut', async () => {
+    const written = async () => {
+      // The clipboard is written one after the other, a moment later.
+      await new Promise((done) => setTimeout(done));
+      return clipboard.splice(0).map((text) => JSON.parse(text).objects.map((o: any) => o.x_mm));
+    };
+    two();
+    await written();
+    copySelected();
+    expect(await written()).toEqual([[30, 5]]);
+    cutSelected();
+    expect(await written()).toEqual([[5]]);
+    expect(objects().map(({ x_mm }) => x_mm)).toEqual([30, 60]);
+
+    pick(0);
+    const version = editor.version;
+    cutSelected();
+    expect(await written()).toEqual([]);
+    expect(editor.version).toBe(version);
+    expect(at(30)).toBeDefined();
+  });
+});
+
+describe('aligning with a locked object', () => {
+  const xs = () => objects().map(({ x_mm }) => x_mm);
+
+  test('the others go to it, and it stays', () => {
+    place(copied('rectangle', 30, 10, { locked: true }), copied('rectangle', 5, 30));
+    pick(0, 1);
+    alignSelected('start');
+    expect(places()).toEqual([
+      [30, 10],
+      [30, 30],
+    ]);
+    alignSelected('top');
+    expect(places()).toEqual([
+      [30, 10],
+      [30, 10],
+    ]);
+  });
+
+  test('several others all go to the box around the locked ones', () => {
+    place(
+      copied('rectangle', 30, 10, { locked: true }),
+      copied('rectangle', 50, 20, { locked: true }),
+      copied('rectangle', 5, 30),
+      copied('rectangle', 75, 40),
+    );
+    pick(0, 1, 2, 3);
+    alignSelected('start');
+    expect(xs()).toEqual([30, 50, 30, 30]);
+    alignSelected('end');
+    expect(xs()).toEqual([30, 50, 50, 50]);
+  });
+
+  test('without a locked one, as before', () => {
+    place(copied('rectangle', 30, 10), copied('rectangle', 5, 30));
+    pick(0, 1);
+    alignSelected('start');
+    expect(xs()).toEqual([5, 5]);
+    // One object alone goes to the edge of the label.
+    pick(0);
+    alignSelected('end');
+    expect(xs()).toEqual([80, 5]);
+  });
+
+  test.each([
+    ['start', 'x_mm', [60, 90], 95],
+    ['top', 'y_mm', [20, 50], 55],
+  ] as const)(
+    'a group stays inside the label and keeps its shape, "%s"',
+    (side, key, wanted, lockedAt) => {
+      const spot = (value: number) => (key === 'x_mm' ? [value, 1] : [1, value]) as [number, number];
+      const size = { width_mm: 5, height_mm: 5 };
+      place(
+        copied('rectangle', ...spot(lockedAt), { ...size, locked: true }),
+        copied('rectangle', ...spot(10), { width_mm: 10, height_mm: 10, group: 1 }),
+        copied('rectangle', ...spot(40), { width_mm: 10, height_mm: 10, group: 1 }),
+      );
+      pick(0, 1, 2);
+      alignSelected(side);
+      expect(objects().map((object) => object[key])).toEqual([lockedAt, ...wanted]);
+    },
+  );
+});
+
+describe('locking', () => {
+  const locks = () => objects().map((object) => object.locked);
+
+  test('one object of a group locks the whole group, and one undo takes it back', () => {
+    place(
+      copied('rectangle', 1, 1, { group: 1 }),
+      copied('rectangle', 2, 2, { group: 1 }),
+      copied('rectangle', 3, 3),
+    );
+    pick(0);
+    toggleLock();
+    expect(locks()).toEqual([true, true, undefined]);
+    editor.undo();
+    expect(locks()).toEqual([undefined, undefined, undefined]);
+    editor.redo();
+    pick(1);
+    toggleLock();
+    expect(locks()).toEqual([undefined, undefined, undefined]);
+    expect(JSON.stringify(objects())).not.toContain('locked');
+  });
+
+  test('a mixture is locked, and only when all are locked they are unlocked', () => {
+    place(copied('rectangle', 1, 1, { locked: true }), copied('rectangle', 2, 2));
+    pick(0, 1);
+    toggleLock();
+    expect(locks()).toEqual([true, true]);
+    toggleLock();
+    expect(locks()).toEqual([undefined, undefined]);
+    editor.undo();
+    expect(locks()).toEqual([true, true]);
+  });
+
+  test('without a selection there is no step', () => {
+    place(copied('rectangle', 1, 1));
+    editor.select([]);
+    nothing(toggleLock, 'lock');
+    nothing(toggleNotPrinted, 'not printed');
+  });
+});
+
+describe('not printed', () => {
+  test('all selected are taken off the print, and only then put back', () => {
+    place(copied('rectangle', 1, 1, { not_printed: true }), copied('qr', 30, 1));
+    pick(0, 1);
+    expect(notPrinted()).toBe(false);
+    toggleNotPrinted();
+    expect(objects().map((object) => object.not_printed)).toEqual([true, true]);
+    expect(notPrinted()).toBe(true);
+    toggleNotPrinted();
+    expect(JSON.stringify(objects())).not.toContain('not_printed');
+    expect(notPrinted()).toBe(false);
+    editor.undo();
+    expect(objects().map((object) => object.not_printed)).toEqual([true, true]);
+  });
+});
+
+describe('flipping', () => {
+  const flips = () => [objects()[0].flip_horizontal, objects()[0].flip_vertical];
+
+  test.each([
+    [undefined, [true, undefined], [undefined, true]],
+    [90, [undefined, true], [true, undefined]],
+    [180, [true, undefined], [undefined, true]],
+    [270, [undefined, true], [true, undefined]],
+  ] as const)('turned by %s, as the eye sees it', (rotation, horizontal, vertical) => {
+    place(copied('text', 10, 10, rotation ? { rotation } : {}));
+    pick(0);
+    const before = state();
+    for (const [direction, wanted] of [
+      ['horizontal', horizontal],
+      ['vertical', vertical],
+    ] as const) {
+      expect(canFlip()).toBe(true);
+      flipSelected(direction);
+      expect(flips(), direction).toEqual(wanted);
+      flipSelected(direction);
+      expect(state(), `${direction} twice`).toEqual(before);
+      expect(JSON.stringify(objects())).not.toContain('flip');
+    }
+    flipSelected('horizontal');
+    editor.undo();
+    expect(state()).toEqual(before);
+  });
+
+  test.each(['rectangle', 'ellipse', 'line', 'image'] as const)('a %s can be flipped', (type) => {
+    place(copied(type, 10, 10));
+    pick(0);
+    expect(canFlip()).toBe(true);
+    flipSelected('horizontal');
+    expect(flips()).toEqual([true, undefined]);
+  });
+
+  test.each(['code128', 'qr', 'ean13', 'barcode'] as const)('a %s cannot be flipped', (type) => {
+    place(copied(type, 10, 10));
+    pick(0);
+    expect(canFlip()).toBe(false);
+    nothing(() => flipSelected('horizontal'), type);
+    nothing(() => flipSelected('vertical'), type);
+  });
+
+  test('not several objects at once, nor a locked one', () => {
+    place(copied('rectangle', 1, 1), copied('rectangle', 30, 1));
+    pick(0, 1);
+    expect(canFlip()).toBe(false);
+    nothing(() => flipSelected('horizontal'), 'two');
+    pick(0);
+    toggleLock();
+    expect(canFlip()).toBe(false);
   });
 });

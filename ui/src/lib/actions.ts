@@ -5,6 +5,7 @@ import {
   addRotation,
   align,
   around,
+  isSideways,
   keepInside,
   limitMove,
   samePlace,
@@ -12,8 +13,11 @@ import {
   turnLabel,
   type Side,
 } from './geometry';
-import { dropSingleGroups, freeGroup, units } from './groups';
-import { newId, type FileObject, type LabelObject } from './label';
+import { dropSingleGroups, freeGroup, units, withGroup } from './groups';
+import { isCode, newId, type FileObject, type LabelObject } from './label';
+
+// A locked object of the selection is left out by every action but copying,
+// duplicating and unlocking.
 
 /** How far a copy lies from its original. */
 const COPY_OFFSET_MM = 2;
@@ -27,27 +31,34 @@ function shift(objects: LabelObject[], dx: number, dy: number) {
 
 /** Moves the selected objects as one, but not out of the label. */
 export function moveSelected(dx: number, dy: number) {
-  if (editor.selected.length === 0) return;
-  const [x, y] = limitMove(editor.selectedObjects, dx, dy, editor.label);
-  editor.change(() => shift(editor.selectedObjects, x, y));
+  const objects = editor.changeable;
+  if (objects.length === 0) return;
+  const [x, y] = limitMove(objects, dx, dy, editor.label);
+  editor.change(() => shift(objects, x, y));
 }
 
 /** Aligns the selected objects. A group is aligned as one box. */
 export function alignSelected(side: Side) {
-  if (editor.selected.length === 0) return;
+  if (editor.changeable.length === 0) return;
   editor.change((label) => {
-    const selected = editor.selectedUnits;
-    const boxes = selected.map(around);
-    align(boxes, side, label);
-    for (const [i, unit] of selected.entries()) {
+    const moved = units(editor.changeable);
+    const fixed = editor.selectedObjects.filter((object) => object.locked);
+    const boxes = moved.map(around);
+    align(boxes, side, label, fixed);
+    for (const [i, unit] of moved.entries()) {
       const before = around(unit);
-      shift(unit, boxes[i].x_mm - before.x_mm, boxes[i].y_mm - before.y_mm);
+      // A locked object near the edge can ask for a place outside the label.
+      // There `keepInside` would push the objects of a group into each other.
+      const x = boxes[i].x_mm - before.x_mm;
+      const y = boxes[i].y_mm - before.y_mm;
+      const [dx, dy] = limitMove(unit, x, y, label);
+      shift(unit, dx, dy);
     }
   });
 }
 
 export function canGroup(): boolean {
-  return editor.selectedUnits.length > 1;
+  return units(editor.changeable).length > 1;
 }
 
 /** Makes one group of all that is selected. Groups in it are not kept. */
@@ -55,18 +66,18 @@ export function groupSelected() {
   if (!canGroup()) return;
   editor.change((label) => {
     const group = freeGroup(label.objects);
-    for (const object of editor.selectedObjects) object.group = group;
+    for (const object of editor.changeable) object.group = group;
   });
 }
 
 export function canUngroup(): boolean {
-  return editor.selectedObjects.some((object) => object.group !== undefined);
+  return editor.changeable.some((object) => object.group !== undefined);
 }
 
 /** Takes the selected groups apart. Their objects stay selected. */
 export function ungroupSelected() {
   if (!canUngroup()) return;
-  const groups = new Set(editor.selectedObjects.map((object) => object.group));
+  const groups = new Set(editor.changeable.map((object) => object.group));
   editor.change((label) => {
     for (const object of label.objects) if (groups.has(object.group)) delete object.group;
   });
@@ -77,19 +88,19 @@ export function ungroupSelected() {
  * other they keep their order.
  */
 export function orderSelected(place: 'front' | 'back') {
-  if (editor.selected.length === 0) return;
+  const moved = editor.changeable;
+  if (moved.length === 0) return;
   editor.change((label) => {
-    const selected = editor.selectedObjects;
-    const others = label.objects.filter((object) => !editor.selected.includes(object.id));
-    label.objects = place === 'front' ? [...others, ...selected] : [...selected, ...others];
+    const others = label.objects.filter((object) => !moved.includes(object));
+    label.objects = place === 'front' ? [...others, ...moved] : [...moved, ...others];
   });
 }
 
 /** Turns the selected object by 90 degrees clockwise. Only for a single one. */
 export function rotateSelected() {
-  if (editor.selected.length !== 1) return;
+  if (editor.changeable.length !== 1) return;
   editor.change(() => {
-    const [object] = editor.selectedObjects;
+    const [object] = editor.changeable;
     addRotation(object, 90);
     turn(object);
   });
@@ -100,10 +111,56 @@ export function rotateLabel() {
   editor.change(turnLabel);
 }
 
+/** Locks the selected objects, or unlocks them if all are locked. A group is locked as a whole. */
+export function toggleLock() {
+  if (editor.selected.length === 0) return;
+  const lock = editor.changeable.length > 0;
+  const ids = editor.selected.flatMap((id) => withGroup(editor.label, id));
+  editor.change((label) => {
+    for (const object of label.objects) {
+      if (ids.includes(object.id)) object.locked = lock || undefined;
+    }
+  });
+}
+
+/** Whether none of the selected objects is printed. */
+export function notPrinted(): boolean {
+  return editor.selectedObjects.every((object) => object.not_printed);
+}
+
+/** Takes the selected objects off the print, or puts them back. */
+export function toggleNotPrinted() {
+  const objects = editor.changeable;
+  if (objects.length === 0) return;
+  const off = !notPrinted();
+  editor.change(() => {
+    for (const object of objects) object.not_printed = off || undefined;
+  });
+}
+
+/** Only for a single object. A scanner cannot read a flipped code. */
+export function canFlip(): boolean {
+  return editor.changeable.length === 1 && !isCode(editor.changeable[0]);
+}
+
+/** Flips the selected object, as the eye sees it. */
+export function flipSelected(direction: 'horizontal' | 'vertical') {
+  if (!canFlip()) return;
+  editor.change(() => {
+    const [object] = editor.changeable;
+    // The content is flipped before it is turned. On its side, left to right for
+    // the eye is top to bottom for the content.
+    const horizontal = (direction === 'horizontal') !== isSideways(object);
+    const flip = horizontal ? 'flip_horizontal' : 'flip_vertical';
+    object[flip] = !object[flip] || undefined;
+  });
+}
+
 /** Copies with ids and groups of their own. */
 function copiesOf(objects: FileObject[]): LabelObject[] {
   // A shallow copy is enough: every field of an object is a plain value.
-  const copies = objects.map((object) => ({ ...object, id: newId() }));
+  // A copy is not locked, so that it can be moved at once.
+  const copies = objects.map((object) => ({ ...object, id: newId(), locked: undefined }));
   // The copy of a group is a group of its own. The copy of a single object that
   // was selected inside a group stays in that group.
   for (const unit of units(copies)) {
@@ -154,9 +211,10 @@ export function addPasted(objects: FileObject[]) {
 }
 
 export function deleteSelected() {
-  if (editor.selected.length === 0) return;
+  const deleted = editor.changeable;
+  if (deleted.length === 0) return;
   editor.change((label) => {
-    label.objects = label.objects.filter((object) => !editor.selected.includes(object.id));
+    label.objects = label.objects.filter((object) => !deleted.includes(object));
   });
   editor.select([]);
 }

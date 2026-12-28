@@ -228,3 +228,48 @@ fn the_message_of_a_failing_lp_is_shown() {
         assert!(message.contains("does not exist"), "read={read}: {message}");
     }
 }
+
+/// What `wlabels print` gives to the fake `lp` for this label.
+fn sent(name: &str, json: &str) -> Vec<u8> {
+    let dir = temp_dir(name);
+    let file = write_label(&dir, json);
+    assert_succeeds(wlabels(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
+    fs::read(dir.join("stdin")).unwrap()
+}
+
+#[test]
+fn an_object_that_is_not_printed_changes_no_byte_of_the_print() {
+    let frame = rectangle([1.0, 1.0, 98.0, 58.0], 0.5);
+    let inner = rectangle([60.0, 10.0, 30.0, 20.0], 1.0);
+    let wrong = with(ean13([5.0, 30.0, 45.0, 22.0], "123"), "not_printed", true);
+    let with_it = label_json(100.0, 60.0, &[frame.clone(), wrong, inner.clone()]);
+    let without = label_json(100.0, 60.0, &[frame, inner]);
+    assert!(sent("not-printed-with", &with_it) == sent("not-printed-without", &without));
+}
+
+#[test]
+fn a_value_that_is_not_printed_does_not_stop_the_command() {
+    let area = [5.0, 5.0, 60.0, 12.0];
+    for content in ["{today}", "{price}"] {
+        let dir = temp_dir(&format!("not-printed-{}", content.trim_matches(['{', '}'])));
+        let fixed = text([5.0, 30.0, 60.0, 12.0], "a", 12.0);
+        let label = |value: Value| {
+            let json = label_json(100.0, 60.0, &[fixed.clone(), value]);
+            let mut json: Value = serde_json::from_str(&json).unwrap();
+            // `{price}` is a value only with a column that has a formula.
+            json["columns"] = serde_json::json!({ "price": { "formula": "1 + 1" } });
+            json.to_string()
+        };
+        let value = text(area, content, 12.0);
+
+        let file = write_label(&dir, &label(value.clone()));
+        assert_fails(wlabels(&dir).arg("preview").arg(&file).arg("a.png"));
+        assert_fails(wlabels(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
+        assert!(!dir.join("args").exists(), "lp was called");
+
+        let file = write_label(&dir, &label(with(value, "not_printed", true)));
+        assert_succeeds(wlabels(&dir).arg("preview").arg(&file).arg("a.png"));
+        assert_succeeds(wlabels(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
+        assert!(dir.join("stdin").exists());
+    }
+}

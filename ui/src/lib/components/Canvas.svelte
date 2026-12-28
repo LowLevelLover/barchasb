@@ -87,15 +87,16 @@
     return Array.from({ length: count }, (_, i) => [-i - 1, i + 1]).flat();
   });
 
-  /** The one selected object, which has resize handles. */
-  const single = $derived(
-    editor.selected.length === 1 ? editor.selectedObjects[0] : undefined,
-  );
+  /** The one selected object, which has resize handles. A locked one has none. */
+  const single = $derived(editor.selected.length === 1 ? editor.changeable[0] : undefined);
 
   /** Where the dragged objects are, seen from where they rest. */
   const drag = $derived(
     `translate(${snapToPixel(live.offset.x * scale)}px, ${snapToPixel(live.offset.y * scale)}px)`,
   );
+
+  /** The transform of what is being dragged, by the id of an object in it. */
+  const dragOf = (id: number) => (live.lifted.includes(id) ? drag : undefined);
 
   /** The groups that are selected as a whole. */
   const groups = $derived(editor.selectedUnits.filter((unit) => unit.length > 1));
@@ -358,12 +359,16 @@
   function press(object: LabelObject, event: PointerEvent) {
     if (event.button !== 0) return;
     grab(event);
+    // A locked object cannot be dragged: this begins a selection, as on the empty label.
+    if (object.locked) gesture = bandGesture(pressedAt.x, pressedAt.y, event.shiftKey);
     if (event.shiftKey) {
       editor.toggle(object.id);
     } else if (!editor.selected.includes(object.id)) {
       editor.selectWhole(object.id);
     }
-    if (editor.selected.includes(object.id)) gesture = moveGesture(object.id, event.shiftKey);
+    if (!object.locked && editor.selected.includes(object.id)) {
+      gesture = moveGesture(object.id, event.shiftKey);
+    }
   }
 
   function pressHandle(handle: Handle, event: PointerEvent) {
@@ -477,21 +482,22 @@
                   {object}
                   {scale}
                   selected={editor.selected.includes(object.id)}
-                  drag={live.lifted.includes(object.id) ? drag : undefined}
+                  drag={dragOf(object.id)}
                   onpointerdown={(event) => press(object, event)}
                   ondblclick={() => goInto(object)}
                 />
               {/each}
             </div>
             <div class="pointer-events-none absolute inset-0" bind:this={removed}></div>
-            <!-- The frames and handles move with the dragged objects. -->
+            <!-- A frame moves with its group: that of a locked one stays. -->
+            {#each groups as objects (objects[0].group)}
+              <GroupFrame {objects} {scale} drag={dragOf(objects[0].id)} />
+            {/each}
+            <!-- The handles move with the dragged object. -->
             <div
               class="pointer-events-none absolute inset-0 will-change-transform"
               style:transform={drag}
             >
-              {#each groups as objects (objects[0].group)}
-                <GroupFrame {objects} {scale} />
-              {/each}
               {#if single}
                 {#key single.id}
                   <Selection object={single} {scale} onpress={pressHandle} />

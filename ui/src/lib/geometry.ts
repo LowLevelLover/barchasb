@@ -253,7 +253,7 @@ export function resizeLocked(
   return { box: resized, guides: guidesOf(resized, handle, lines) };
 }
 
-/** Makes a locked object `factor` times as big, as far as it fits on the label. */
+/** Makes an object `factor` times as big in proportion, as far as it fits on the label. */
 function scale(object: LabelObject, factor: number, label: Label): void {
   const { width_mm, height_mm } = object;
   const smallest = smallestSide(object);
@@ -266,7 +266,7 @@ function scale(object: LabelObject, factor: number, label: Label): void {
   object.height_mm = height_mm * possible;
 }
 
-/** Sets the width or the height. In a locked object the other one follows. */
+/** Sets the width or the height. With `lock_aspect` the other one follows. */
 export function setSize(
   object: LabelObject,
   side: 'width_mm' | 'height_mm',
@@ -281,11 +281,13 @@ export type Side = 'start' | 'centre' | 'end' | 'top' | 'middle' | 'bottom';
 
 /**
  * Moves the boxes to one side. A single box is aligned to the label, several
- * to the box around them. `start` is the left side.
+ * to the box around them. With `fixed` boxes, which do not move, the boxes are
+ * aligned to the box around those. `start` is the left side.
  */
-export function align(boxes: Box[], side: Side, label: Label): void {
+export function align(boxes: Box[], side: Side, label: Label, fixed: Box[] = []): void {
   const whole = { x_mm: 0, y_mm: 0, width_mm: label.width_mm, height_mm: label.height_mm };
-  const target = boxes.length === 1 ? whole : around(boxes);
+  let target = boxes.length === 1 ? whole : around(boxes);
+  if (fixed.length > 0) target = around(fixed);
   const { x_mm: left, y_mm: top } = target;
   const right = left + target.width_mm;
   const bottom = top + target.height_mm;
@@ -316,9 +318,10 @@ export function addRotation(thing: { rotation?: Rotation }, degrees: Rotation): 
   else thing.rotation = rotation;
 }
 
-/** Whether the label lies on its side on the roll: its width runs along the roll. */
-export function isSideways(label: Label): boolean {
-  return label.rotation === 90 || label.rotation === 270;
+/** Whether a label or an object is turned by a quarter, so that it lies on its
+    side. The width of such a label runs along the roll. */
+export function isSideways(thing: { rotation?: Rotation }): boolean {
+  return thing.rotation === 90 || thing.rotation === 270;
 }
 
 /**
@@ -342,7 +345,8 @@ export function turnLabel(label: Label): void {
 
 /**
  * Corrects the label: its size stays printable and every object stays inside
- * it. An object that is too big is made smaller, a locked one in proportion.
+ * it. An object that is too big is made smaller, one with `lock_aspect` in
+ * proportion.
  */
 export function keepInside(label: Label): void {
   const sideways = isSideways(label);

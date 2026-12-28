@@ -61,10 +61,19 @@ function snapping(lines: Lines, event: PointerEvent): Snapping {
   return { lines: event.altKey ? NO_LINES : lines, reach: SNAP_PIXELS / view.scale };
 }
 
-/** Drags the selected objects. `pressed` is the one under the pointer. */
+/** Whether the pointer is still so near to where it was pressed that this is a click. */
+function isClick(dx: number, dy: number): boolean {
+  return Math.hypot(dx, dy) * view.scale < DRAG_START_PIXELS;
+}
+
+/**
+ * Drags the selected objects. `pressed` is the one under the pointer. Locked
+ * objects stay behind.
+ */
 export function moveGesture(pressed: number, addToSelection: boolean): Gesture {
-  const ids = [...editor.selected];
-  const start = around(editor.selectedObjects);
+  const dragged = editor.changeable;
+  const ids = dragged.map((object) => object.id);
+  const start = around(dragged);
   const lines = linesWithout(ids);
   let moved = false;
   /** How far the objects go at release. */
@@ -79,7 +88,7 @@ export function moveGesture(pressed: number, addToSelection: boolean): Gesture {
   return {
     move(dx, dy, event) {
       if (!moved) {
-        if (Math.hypot(dx, dy) * view.scale < DRAG_START_PIXELS) return;
+        if (isClick(dx, dy)) return;
         moved = true;
         live.lifted = ids;
       }
@@ -93,7 +102,7 @@ export function moveGesture(pressed: number, addToSelection: boolean): Gesture {
       if (moved) moveSelected(landing.x, landing.y);
       // A click on one of several selected objects selects just that one, with
       // its group. An object that is selected alone inside its group stays so.
-      else if (!addToSelection && ids.length > 1) editor.selectWhole(pressed);
+      else if (!addToSelection && editor.selected.length > 1) editor.selectWhole(pressed);
       end();
     },
     cancel: end,
@@ -151,6 +160,8 @@ export function bandGesture(x: number, y: number, add: boolean): Gesture {
 
   return {
     move(dx, dy) {
+      // A click on a locked object, which begins here too, must still select it.
+      if (!live.band && isClick(dx, dy)) return;
       const band = {
         x_mm: Math.min(x, x + dx),
         y_mm: Math.min(y, y + dy),

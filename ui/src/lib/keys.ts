@@ -82,7 +82,10 @@ function outsideFields(event: KeyboardEvent): (() => unknown) | undefined {
       case 'g':
         return event.shiftKey ? ungroupSelected : groupSelected;
       case 'a':
-        return () => editor.select(editor.label.objects.map((object) => object.id));
+        return () => {
+          const free = editor.label.objects.filter((object) => !object.locked);
+          editor.select(free.map((object) => object.id));
+        };
       case 'c':
         return copySelected;
       case 'x':

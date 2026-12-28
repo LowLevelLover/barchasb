@@ -62,6 +62,11 @@ class Editor {
     return this.label.objects.filter((object) => this.selected.includes(object.id));
   }
 
+  /** The selected objects that are not locked: only these can be moved, changed or deleted. */
+  get changeable(): LabelObject[] {
+    return this.selectedObjects.filter((object) => !object.locked);
+  }
+
   /** What is selected, by what acts as one: whole groups and single objects. */
   get selectedUnits(): LabelObject[][] {
     return units(this.selectedObjects);

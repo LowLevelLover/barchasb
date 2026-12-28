@@ -464,9 +464,12 @@ describe('the settings have room for all buttons', () => {
     await add(app, 'rectangle');
     await sleep(300);
     const sizes = await app.run(
-      (toFront: string, toBack: string, seeThrough: string) => {
+      (first: string[], seeThrough: string) => {
         const panel = document.querySelector('aside')!;
-        const row = document.querySelector(`[aria-label="${toFront}"]`)!.parentElement!;
+        // The rows of buttons, each found by its first button.
+        const rows = first.map((name) => {
+          return document.querySelector(`[aria-label="${name}"]`)!.parentElement!;
+        });
         const choice = [...panel.querySelectorAll('button')].find(
           (button) => button.textContent!.trim() === seeThrough,
         )!.parentElement!;
@@ -474,24 +477,24 @@ describe('the settings have room for all buttons', () => {
           const [one, other] = [element.getBoundingClientRect(), panel.getBoundingClientRect()];
           return one.left >= other.left - 0.5 && one.right <= other.right + 0.5;
         };
-        const tops = [...row.children].map((child) => Math.round(child.getBoundingClientRect().top));
+        const lines = (row: Element) =>
+          new Set([...row.children].map((child) => Math.round(child.getBoundingClientRect().top)))
+            .size;
         return {
-          buttons: row.querySelectorAll('button').length,
-          lines: new Set(tops).size,
-          fits: [...row.children, choice].every(inside),
+          buttons: rows.map((row) => row.querySelectorAll('button').length),
+          lines: rows.map(lines),
+          fits: [...rows.flatMap((row) => [...row.children]), choice].every(inside),
           sideways: [panel, ...panel.querySelectorAll('*')].filter(
             (element) =>
               element.scrollWidth > element.clientWidth + 1 &&
               ['auto', 'scroll'].includes(getComputedStyle(element).overflowX),
           ).length,
-          back: row.querySelector(`[aria-label="${toBack}"]`) !== null,
         };
       },
-      texts.settings.toFront,
-      texts.settings.toBack,
+      [texts.settings.alignStart, texts.settings.rotate, texts.settings.lock],
       texts.settings.seeThrough,
     );
-    expect(sizes).toEqual({ buttons: 7, lines: 1, fits: true, sideways: 0, back: true });
+    expect(sizes).toEqual({ buttons: [6, 6, 5], lines: [1, 1, 1], fits: true, sideways: 0 });
     expect(await app.value(field(texts.settings.line))).not.toBe('');
   });
 });

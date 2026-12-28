@@ -83,8 +83,7 @@ impl<'a> Painter<'a> {
             return Err("The label is smaller than one dot. Make it wider or higher.".to_string());
         }
         let mut bitmap = Bitmap::new(width, height);
-        let drawn = self.draw_row(names, cells, fonts);
-        for (index, (object, drawn)) in self.label.objects.iter().zip(drawn).enumerate() {
+        for (index, object, drawn) in self.draw_row(names, cells, fonts) {
             let drawn = drawn.map_err(|problem| object.error(index, &problem))?;
             let (left, top) = corner(object);
             bitmap.add(&drawn.bitmap, left, top);
@@ -97,8 +96,7 @@ impl<'a> Painter<'a> {
     pub fn check(&self, names: &[String], cells: &[Cell], fonts: &mut FontSystem) -> Vec<Problem> {
         let mut problems = Vec::new();
         let mut placed = Vec::new();
-        let drawn = self.draw_row(names, cells, fonts);
-        for (index, (object, drawn)) in self.label.objects.iter().zip(drawn).enumerate() {
+        for (index, object, drawn) in self.draw_row(names, cells, fonts) {
             let drawn = match drawn {
                 Ok(drawn) => drawn,
                 Err(message) => {
@@ -123,22 +121,29 @@ impl<'a> Painter<'a> {
         problems
     }
 
+    /// The printed objects, each with its index in the label and its drawing for
+    /// one row.
     fn draw_row(
         &self,
         names: &[String],
         cells: &[Cell],
         fonts: &mut FontSystem,
-    ) -> Vec<Result<Drawn, String>> {
+    ) -> Vec<(usize, &'a Object, Result<Drawn, String>)> {
         let has_list = self.label.list.is_some();
         self.label
             .objects
             .iter()
             .zip(&self.fixed)
-            .map(|(object, fixed)| match fixed {
-                Some(drawn) => drawn.clone(),
-                None => {
-                    fill(object, names, cells, has_list).and_then(|filled| draw(&filled, fonts))
-                }
+            .enumerate()
+            .filter(|(_, (object, _))| !object.area().not_printed)
+            .map(|(index, (object, fixed))| {
+                let drawn = match fixed {
+                    Some(drawn) => drawn.clone(),
+                    None => {
+                        fill(object, names, cells, has_list).and_then(|filled| draw(&filled, fonts))
+                    }
+                };
+                (index, object, drawn)
             })
             .collect()
     }
@@ -225,10 +230,7 @@ fn corner(object: &Object) -> (i32, i32) {
 /// The dots of an object that no other object may make black. A barcode or QR
 /// code needs its white border, so there it is the whole box.
 fn dots_to_keep_free(object: &Object, mut drawn: Bitmap) -> Bitmap {
-    if matches!(
-        object,
-        Object::Code128(_) | Object::Qr(_) | Object::Ean13(_) | Object::Barcode(_)
-    ) {
+    if object.is_code() {
         drawn.fill_black(0, 0, drawn.width as i32, drawn.height as i32);
     }
     drawn

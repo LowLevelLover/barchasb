@@ -7,7 +7,7 @@ use serde_json::Value;
 use wlabels::bitmap::mm_to_dots;
 
 use crate::helpers::*;
-use crate::picture::l_shape;
+use crate::picture::{l_shape, png_of};
 
 /// An object and the size of its box when it is not turned.
 type Maker = (&'static str, [f32; 2], fn(Box4) -> Value);
@@ -203,4 +203,112 @@ fn every_type_in_a_box_smaller_than_a_dot_is_drawn_or_an_error_never_a_crash() {
             }
         }
     }
+}
+
+/// The dots flipped left to right, top to bottom, or both.
+fn flipped(mut dots: Vec<Vec<bool>>, horizontal: bool, vertical: bool) -> Vec<Vec<bool>> {
+    if horizontal {
+        dots.iter_mut().for_each(|row| row.reverse());
+    }
+    if vertical {
+        dots.reverse();
+    }
+    dots
+}
+
+fn flip(object: Value, horizontal: bool, vertical: bool) -> Value {
+    let object = with(object, "flip_horizontal", horizontal);
+    with(object, "flip_vertical", vertical)
+}
+
+#[test]
+fn the_black_corner_of_a_picture_goes_where_the_flips_and_the_turn_take_it() {
+    // Black only in the top left corner, in the shape of the box.
+    let corner = png_of(120, 80, |x, y| if x < 40 && y < 30 { 0 } else { 255 });
+    for (horizontal, vertical, rotation, black) in [
+        (false, false, 0, "top left"),
+        (true, false, 0, "top right"),
+        (false, true, 0, "bottom left"),
+        (true, true, 0, "bottom right"),
+        // Flipped first, then turned clockwise.
+        (false, false, 90, "top right"),
+        (true, false, 90, "bottom right"),
+        (false, true, 90, "top left"),
+        (true, true, 90, "bottom left"),
+    ] {
+        let area = seen_box(10.0, 5.0, [30.0, 20.0], rotation);
+        let object = with(image(area, &corner), "rotation", rotation);
+        let drawn = draw_alone(flip(object, horizontal, vertical)).unwrap();
+        let (right, bottom) = (drawn.width - 1, drawn.height - 1);
+        let corners = [
+            ("top left", drawn.is_black(0, 0)),
+            ("top right", drawn.is_black(right, 0)),
+            ("bottom left", drawn.is_black(0, bottom)),
+            ("bottom right", drawn.is_black(right, bottom)),
+        ];
+        for (name, is_black) in corners {
+            assert_eq!(
+                is_black,
+                name == black,
+                "{name}, flips {horizontal} {vertical}, turned {rotation}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_flipped_object_is_exactly_the_flipped_plain_one_and_then_turned() {
+    let codes = ["code128", "qr", "ean13", "barcode"];
+    for (name, size, make) in makers() {
+        if codes.contains(&name) {
+            continue;
+        }
+        let plain = draw_alone(make(seen_box(10.0, 5.0, size, 0))).expect(name);
+        for (horizontal, vertical) in [(true, false), (false, true), (true, true)] {
+            for rotation in [0, 90, 180, 270] {
+                let object = make(seen_box(10.0, 5.0, size, rotation));
+                let object = with(object, "rotation", rotation);
+                let drawn = draw_alone(flip(object, horizontal, vertical)).expect(name);
+                let what = format!("{name} flipped {horizontal} {vertical} at {rotation}");
+                let expected = flipped(dots(&plain), horizontal, vertical);
+                assert_same(&drawn, &turned(expected, rotation / 90), &what);
+                // The greys for the screen move with the dots.
+                let mut picture = window_picture(&plain);
+                if horizontal {
+                    picture = imageops::flip_horizontal(&picture);
+                }
+                if vertical {
+                    picture = imageops::flip_vertical(&picture);
+                }
+                for _ in 0..rotation / 90 {
+                    picture = imageops::rotate90(&picture);
+                }
+                assert!(window_picture(&drawn) == picture, "{what}");
+            }
+        }
+    }
+}
+
+#[test]
+fn barcodes_and_qr_codes_are_never_flipped() {
+    let codes = ["code128", "qr", "ean13", "barcode"];
+    let mut checked = 0;
+    for (name, size, make) in makers() {
+        if !codes.contains(&name) {
+            continue;
+        }
+        for rotation in [0, 90] {
+            let object = make(seen_box(10.0, 5.0, size, rotation));
+            let object = with(object, "rotation", rotation);
+            let plain = draw_alone(object.clone()).expect(name);
+            let drawn = draw_alone(flip(object, true, true)).expect(name);
+            assert_same(&drawn, &dots(&plain), &format!("{name} at {rotation}"));
+            assert!(
+                window_picture(&drawn) == window_picture(&plain),
+                "{name} at {rotation}"
+            );
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, codes.len());
 }

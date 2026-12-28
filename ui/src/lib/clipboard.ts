@@ -5,6 +5,7 @@ import { addPasted, deleteSelected } from './actions';
 import { readObjects, toFileObject } from './backend';
 import { editor } from './editor.svelte';
 import { files } from './files.svelte';
+import type { LabelObject } from './label';
 
 /** One after the other, so that a paste right after a copy gets the copied objects. */
 let last: Promise<void> = Promise.resolve();
@@ -16,15 +17,20 @@ function inTurn(action: () => Promise<void>) {
   });
 }
 
-export function copySelected() {
-  if (editor.selected.length === 0) return;
+function copy(objects: LabelObject[]) {
+  if (objects.length === 0) return;
   // Made now: the objects can be other ones when its turn comes.
-  const text = JSON.stringify({ wlabels: 1, objects: editor.selectedObjects.map(toFileObject) });
+  const text = JSON.stringify({ wlabels: 1, objects: objects.map(toFileObject) });
   inTurn(() => writeText(text));
 }
 
+export function copySelected() {
+  copy(editor.selectedObjects);
+}
+
+/** A locked object stays on the label, so it is not copied either. */
 export function cutSelected() {
-  copySelected();
+  copy(editor.changeable);
   deleteSelected();
 }
 
