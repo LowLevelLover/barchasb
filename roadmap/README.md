@@ -80,6 +80,18 @@ The team lead copies these into the `design.md` of the session.
     beside the part in its plan.
 12. **As simple as possible.** Reuse what is there. No setting that nobody asked
     for, no dead code.
+13. **The page on GitHub.** Its description and topics must stay true. Change them
+    when something in them is no longer right, or when a feature is added that
+    people would search for: another printer language (ZPL), another system
+    (Windows, macOS), another kind of list or code, another language of the
+    window, or a new name. Small features and fixes do not belong there. Do it when
+    the change is pushed, not before, and tell the user the old and the new text:
+    ```sh
+    gh repo view --json description,repositoryTopics
+    gh repo edit --description "…" --add-topic zpl --remove-topic …
+    ```
+    The description is one or two short sentences. Every topic is a word that
+    people search for, and there can be at most 20.
 
 ## A new kind of object
 
