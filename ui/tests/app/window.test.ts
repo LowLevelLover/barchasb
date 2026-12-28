@@ -57,7 +57,7 @@ test('a picture that cannot be read says why and adds nothing', async () => {
   writeFileSync(path, 'this is no picture');
   await app.answerDialog('open', path);
   await add(app, 'image');
-  await app.see('wrong.png has a picture that is not a PNG or JPEG file.');
+  await app.see('wrong.png has a picture that is not a PNG, JPEG, BMP, GIF, WebP or SVG file.');
   await app.click(button(files.ok));
   await dialogGone(app);
   expect(await app.count('[data-object]')).toBe(0);

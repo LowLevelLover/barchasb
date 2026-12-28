@@ -69,7 +69,7 @@ fn filled(label: &Label) -> Vec<Object> {
     label
         .objects
         .iter()
-        .map(|object| fill(object, &values.names, &values.rows[0], false).unwrap())
+        .map(|object| fill(object, &values.names, &values.rows[0], None).unwrap())
         .collect()
 }
 
@@ -343,6 +343,7 @@ fn a_design_with_a_list_has_a_picture_without_what_needs_the_list() {
     let day = parse_day("2026-12-25").unwrap();
     let title = text([5.0, 5.0, 90.0, 12.0], "Saffron", 20.0);
     let barcode = ean13([5.0, 25.0, 50.0, 25.0], "{barcode}");
+    let from_list = with(image([60.0, 25.0, 30.0, 25.0], b""), "file", "{photo}");
     let with_list = |objects: &[serde_json::Value]| {
         let json = serde_json::from_str(&label_json(100.0, 60.0, objects)).unwrap();
         let list = serde_json::json!({ "file": "/no/such/list.csv" });
@@ -351,8 +352,10 @@ fn a_design_with_a_list_has_a_picture_without_what_needs_the_list() {
     let drawn = |label: &Label| {
         dots(&with_fonts(|fonts| picture(label, day, 200, fonts)).expect("no picture"))
     };
-    let both = drawn(&with_list(&[title.clone(), barcode]));
+    let both = drawn(&with_list(&[title.clone(), barcode.clone()]));
+    let with_image = drawn(&with_list(&[title.clone(), from_list]));
     let title_alone = drawn(&with_list(std::slice::from_ref(&title)));
     assert!(both.concat().contains(&true));
     assert!(both == title_alone, "the barcode is not left out");
+    assert!(with_image == title_alone, "the image is not left out");
 }

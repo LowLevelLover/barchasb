@@ -1,4 +1,4 @@
-//! Picture objects: reading PNG and JPEG files and drawing them.
+//! Picture objects: reading picture files and drawing them.
 
 use std::fmt::Display;
 use std::io::Cursor;
@@ -7,30 +7,67 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use image::imageops::{self, FilterType};
 use image::{DynamicImage, GrayImage, ImageDecoder, ImageFormat, ImageReader, Limits, Luma};
+use resvg::usvg::Tree;
 use serde::Serialize;
 
 use crate::bitmap::{Bitmap, covered};
 use crate::dots::dots;
 use crate::label::{Image, ImageStyle};
 use crate::smooth::smooth;
+use crate::svg::{draw_svg, is_svg, read_svg};
 
 /// A picture file, ready to be put into an image object.
 #[derive(Debug, Serialize)]
 pub struct Picture {
     /// The file as base64, as the label file holds it.
     pub data: String,
-    /// The size in pixels, after turning it the right way up.
-    pub width: u32,
-    pub height: u32,
+    /// The size after turning it the right way up: pixels, or the size that an
+    /// SVG says, which can be below 1. Only the proportion matters.
+    pub width: f64,
+    pub height: f64,
 }
 
-/// Checks the bytes of a PNG or JPEG file.
+/// What a picture file must be.
+pub(crate) const UNKNOWN_KIND: &str =
+    "has a picture that is not a PNG, JPEG, BMP, GIF, WebP or SVG file.";
+
+/// The ending for the name of a picture file, by its bytes. Not set for a file
+/// that cannot be drawn.
+pub(crate) fn ending(file: &[u8]) -> Option<&'static str> {
+    match image::guess_format(file) {
+        Ok(ImageFormat::Png) => Some("png"),
+        Ok(ImageFormat::Jpeg) => Some("jpg"),
+        Ok(ImageFormat::Bmp) => Some("bmp"),
+        Ok(ImageFormat::Gif) => Some("gif"),
+        Ok(ImageFormat::WebP) => Some("webp"),
+        _ => is_svg(file).then_some("svg"),
+    }
+}
+
+/// A picture that was read from its file.
+pub(crate) enum Opened {
+    Pixels(DynamicImage),
+    // Boxed: it is much bigger than the pixels.
+    Svg(Box<Tree>),
+}
+
+impl Opened {
+    /// The width and height.
+    fn size(&self) -> (f64, f64) {
+        match self {
+            Opened::Pixels(picture) => (picture.width().into(), picture.height().into()),
+            Opened::Svg(tree) => (tree.size().width().into(), tree.size().height().into()),
+        }
+    }
+}
+
+/// Checks the bytes of a picture file.
 pub fn read_picture(file: &[u8]) -> Result<Picture, String> {
-    let picture = open(file)?;
+    let (width, height) = open(file)?.size();
     Ok(Picture {
         data: STANDARD.encode(file),
-        width: picture.width(),
-        height: picture.height(),
+        width,
+        height,
     })
 }
 
@@ -40,19 +77,29 @@ const HALF: u8 = 128;
 /// Draws the picture as big as fits in the bitmap without distortion, centred.
 pub fn draw_image(bitmap: &mut Bitmap, image: &Image) -> Result<(), String> {
     if image.data.is_empty() {
-        return Err("has no picture.".to_string());
+        if image.file.is_empty() {
+            return Err("has no picture.".to_string());
+        }
+        // The row has no value for the picture, so nothing is drawn.
+        return Ok(());
     }
     let file = STANDARD.decode(&image.data).map_err(damaged)?;
-    let grey = grey_on_white(open(&file)?);
+    let picture = open(&file)?;
     // Keeps the shape of the picture: it becomes as big as fits in the box.
+    let (picture_width, picture_height) = picture.size();
     let bigger = f64::min(
-        bitmap.width as f64 / f64::from(grey.width()),
-        bitmap.height as f64 / f64::from(grey.height()),
+        bitmap.width as f64 / picture_width,
+        bitmap.height as f64 / picture_height,
     );
-    let side = |pixels: u32| ((f64::from(pixels) * bigger).round() as u32).max(1);
-    let (width, height) = (side(grey.width()), side(grey.height()));
+    let side = |pixels: f64| ((pixels * bigger).round() as u32).max(1);
+    let (width, height) = (side(picture_width), side(picture_height));
     let left = (bitmap.width as i32 - width as i32) / 2;
     let top = (bitmap.height as i32 - height as i32) / 2;
+    let (grey, bigger) = match picture {
+        Opened::Pixels(pixels) => (grey_on_white(pixels), bigger),
+        // It is drawn in its size on the label, so nothing makes it bigger.
+        Opened::Svg(tree) => (draw_svg(&tree, width, height)?, 1.0),
+    };
 
     match image.style {
         ImageStyle::Sharp => {
@@ -118,14 +165,20 @@ fn distance_inside(picture: &GrayImage, x: u32, y: u32) -> f32 {
     (f32::from(HALF) - 0.5 - here) / across.hypot(along)
 }
 
-/// Reads a PNG or JPEG file and turns a phone photo the right way up.
-fn open(file: &[u8]) -> Result<DynamicImage, String> {
+/// Reads a picture file.
+pub(crate) fn open(file: &[u8]) -> Result<Opened, String> {
+    match ending(file) {
+        None => Err(UNKNOWN_KIND.to_string()),
+        Some("svg") => read_svg(file).map(|tree| Opened::Svg(Box::new(tree))),
+        Some(_) => open_pixels(file).map(Opened::Pixels),
+    }
+}
+
+/// Reads a file with pixels and turns a phone photo the right way up.
+fn open_pixels(file: &[u8]) -> Result<DynamicImage, String> {
     let reader = ImageReader::new(Cursor::new(file))
         .with_guessed_format()
         .map_err(damaged)?;
-    if !matches!(reader.format(), Some(ImageFormat::Png | ImageFormat::Jpeg)) {
-        return Err("has a picture that is not a PNG or JPEG file.".to_string());
-    }
     let mut decoder = reader.into_decoder().map_err(damaged)?;
     // Unlike `ImageReader::decode`, this way does not check the size by itself.
     Limits::default()
@@ -138,7 +191,7 @@ fn open(file: &[u8]) -> Result<DynamicImage, String> {
 }
 
 /// The one sentence for a picture that cannot be read.
-fn damaged(error: impl Display) -> String {
+pub(crate) fn damaged(error: impl Display) -> String {
     format!("has a damaged or too big picture. ({error})")
 }
 

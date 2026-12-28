@@ -67,8 +67,8 @@
   function picture(content: string): Promise<string> {
     let url = pictures.get(content);
     if (!url) {
-      const { object, names, cells, hasList } = JSON.parse(content);
-      url = drawObject(object, names, cells, hasList, halvingsAt(scale)).then((png) =>
+      const { object, names, cells, list: listFile } = JSON.parse(content);
+      url = drawObject(object, names, cells, listFile, halvingsAt(scale)).then((png) =>
         URL.createObjectURL(new Blob([png], { type: 'image/png' })),
       );
       pictures.set(content, url);

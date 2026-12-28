@@ -18,12 +18,12 @@ use std::path::Path;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use image::ImageFormat;
 use serde::{Deserialize, Serialize};
 use zip::result::ZipResult;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
+use crate::image::ending;
 use crate::label::{Label, Object};
 
 /// The newest version of the format that can be read. It must grow with every
@@ -95,10 +95,8 @@ pub fn write_label(label: &Label, path: &Path) -> Result<Vec<u8>, String> {
         let Ok(picture) = STANDARD.decode(&image.data) else {
             continue;
         };
-        let extension = match image::guess_format(&picture) {
-            Ok(ImageFormat::Png) => "png",
-            Ok(ImageFormat::Jpeg) => "jpg",
-            _ => continue,
+        let Some(extension) = ending(&picture) else {
+            continue;
         };
         let name = format!("{PICTURES}{}.{extension}", pictures.len() + 1);
         let data = std::mem::replace(&mut image.data, name.clone());

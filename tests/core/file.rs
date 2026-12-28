@@ -66,7 +66,12 @@ fn assert_refused(file: &[u8], message: &str) {
 
 #[test]
 fn the_examples_are_the_same_after_saving_and_opening() {
-    for name in ["test-label", "all-objects", "products"] {
+    for name in [
+        "test-label",
+        "all-objects",
+        "products",
+        "products-with-pictures",
+    ] {
         let path = format!("{}/examples/{name}.json", env!("CARGO_MANIFEST_DIR"));
         let label = read_label(&fs::read(path).unwrap()).unwrap();
         let again = read_label(&write(&label)).unwrap();
@@ -104,6 +109,35 @@ fn pictures_are_files_of_their_own_and_kept_once() {
         [data(0), data(1), data(3)],
         ["pictures/1.png", "pictures/2.jpg", "pictures/1.png"].map(|name| json!(name))
     );
+    assert_eq!(read_label(&file).unwrap().to_json(), label.to_json());
+}
+
+#[test]
+fn the_other_kinds_of_pictures_are_kept_as_they_are_too() {
+    let of = |format| {
+        let mut file = Cursor::new(Vec::new());
+        image::RgbImage::new(8, 8)
+            .write_to(&mut file, format)
+            .unwrap();
+        file.into_inner()
+    };
+    use image::ImageFormat::{Bmp, Gif, WebP};
+    let pictures = [crate::svg::square_svg(), of(Bmp), of(Gif), of(WebP)];
+    let label = label(&pictures.each_ref().map(|picture| image(AREA, picture)));
+    let file = write(&label);
+    let parts = parts(&file);
+    let names: Vec<&str> = parts[3..].iter().map(|(name, _)| name.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "pictures/1.svg",
+            "pictures/2.bmp",
+            "pictures/3.gif",
+            "pictures/4.webp"
+        ]
+    );
+    let kept: Vec<&Vec<u8>> = parts[3..].iter().map(|(_, content)| content).collect();
+    assert_eq!(kept, pictures.iter().collect::<Vec<_>>());
     assert_eq!(read_label(&file).unwrap().to_json(), label.to_json());
 }
 

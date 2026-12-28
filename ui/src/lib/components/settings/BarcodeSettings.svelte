@@ -1,10 +1,7 @@
 <!-- What a barcode or a QR code holds, and how the value of a barcode is written. -->
 <script lang="ts">
-  import InsertColumns from '$lib/components/list/InsertColumns.svelte';
-  import { Input } from '$lib/components/ui/input';
   import * as Select from '$lib/components/ui/select';
   import { Switch } from '$lib/components/ui/switch';
-  import { editor } from '$lib/editor.svelte';
   import { leaveField } from '$lib/files.svelte';
   import {
     KIND_GROUPS,
@@ -18,13 +15,12 @@
   } from '$lib/label';
   import { texts } from '$lib/texts';
   import Choice from './Choice.svelte';
+  import DataField from './DataField.svelte';
   import { changeObject } from './fields';
   import FontPicker from './FontPicker.svelte';
   import NumberField from './NumberField.svelte';
 
   let { object }: { object: CodeObject } = $props();
-
-  let field = $state<HTMLInputElement | null>(null);
 
   const places = [
     { value: 'below', name: texts.settings.below },
@@ -68,20 +64,11 @@
   </div>
 {/if}
 
-<label class="grid gap-1.5">
-  <span class="text-muted-foreground text-xs">{texts.settings.data}</span>
-  <!-- One stay in the field is one undo step. -->
-  <Input
-    bind:ref={field}
-    dir="auto"
-    value={object.data}
-    onfocus={() => editor.begin()}
-    oninput={(event) => changeObject(object, { data: event.currentTarget.value })}
-    onblur={() => editor.end()}
-  />
-</label>
-
-<InsertColumns {field} onchange={(data) => changeObject(object, { data })} />
+<DataField
+  label={texts.settings.data}
+  value={object.data}
+  onchange={(data) => changeObject(object, { data })}
+/>
 
 {#if object.type !== 'qr'}
   <label class="flex items-center justify-between gap-2 text-sm">

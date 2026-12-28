@@ -47,6 +47,13 @@ pub struct Cell {
     pub error: Option<String>,
 }
 
+impl Cell {
+    /// Whether nothing of it would be seen on the label.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.shown.trim().is_empty()
+    }
+}
+
 /// The names of the columns and the cells of each row.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 pub struct Values {

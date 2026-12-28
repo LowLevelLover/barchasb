@@ -1,6 +1,7 @@
 //! The label model: what a label file holds, and the checks on it.
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
@@ -49,6 +50,13 @@ pub struct ListFile {
     /// Only for Excel files.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sheet: Option<String>,
+}
+
+impl ListFile {
+    /// The folder that the list lies in.
+    pub(crate) fn folder(&self) -> &Path {
+        Path::new(&self.file).parent().unwrap_or(Path::new(""))
+    }
 }
 
 /// How one column is put on the label. Fields that do not belong to `show` are
@@ -311,8 +319,14 @@ pub struct Line {
 pub struct Image {
     #[serde(flatten)]
     pub area: Area,
-    /// A PNG or JPEG file as base64.
+    /// A picture file as base64. Not used with a `file`.
+    #[serde(default)]
     pub data: String,
+    /// The path of the picture, for a picture from the list. It can hold
+    /// {values}. A path that is not a full one starts at the folder of the list.
+    /// Empty: the picture is in `data`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub file: String,
     #[serde(default)]
     pub style: ImageStyle,
     /// From -100 to 100: above 0, fewer greys become black.
@@ -611,8 +625,8 @@ impl Object {
         Ok(())
     }
 
-    /// What a value can be put into: a text, or the data of a barcode or QR
-    /// code.
+    /// What a value can be put into: a text, the data of a barcode or QR code,
+    /// or the path of a picture.
     pub(crate) fn content(&self) -> Option<&str> {
         match self {
             Object::Text(text) => Some(&text.text),
@@ -620,6 +634,7 @@ impl Object {
             Object::Qr(qr) => Some(&qr.data),
             Object::Ean13(barcode) => Some(&barcode.data),
             Object::Barcode(barcode) => Some(&barcode.data),
+            Object::Image(image) => Some(&image.file),
             _ => None,
         }
     }

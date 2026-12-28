@@ -1,5 +1,6 @@
 // A long list must not make the window slow: typing on the label, dragging, and
 // opening and scrolling the list. The numbers are printed for people to read.
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { App, Key, ROOT, sleep, waitFor, type Point } from './driver';
@@ -70,6 +71,72 @@ test('1000 rows: typing on the label stays fast, also while the rows are checked
     expect(times.median, `pause ${pause}`).toBeLessThan(50);
   }
 }, 90_000);
+
+/** Five different photos of 2000 x 1500 pixels, written by the window itself. */
+async function photos(app: App, folder: string) {
+  for (let i = 0; i < 5; i++) {
+    const url = await app.run((seed: number) => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: 2000, height: 1500 });
+      const context = canvas.getContext('2d')!;
+      for (let y = 0; y < 1500; y += 10) {
+        for (let x = 0; x < 2000; x += 10) {
+          const shade = ((x * 7 + y * 13 + seed * 50) % 256) ^ ((x * y) % 97);
+          context.fillStyle = `rgb(${shade}, ${(shade + seed * 40) % 256}, ${255 - shade})`;
+          context.fillRect(x, y, 10, 10);
+        }
+      }
+      return canvas.toDataURL('image/jpeg', 0.9);
+    }, i);
+    expect(url.startsWith('data:image/jpeg;base64,')).toBe(true);
+    writeFileSync(join(folder, `photo-${i}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
+  }
+}
+
+test('C18 1000 rows with photos: typing on the label stays fast while the rows are checked', async () => {
+  app = await App.start({ motion: true });
+  const folder = mkdtempSync(join(app.folder, 'photos-'));
+  await photos(app, folder);
+  const rows = Array.from({ length: 1000 }, (_, i) => `p${i + 1},photo-${i % 5}.jpg`);
+  writeFileSync(join(folder, 'list.csv'), ['name,photo', ...rows, ''].join('\r\n'));
+  const box = (x: number, y: number, width: number, height: number) => ({
+    x_mm: x,
+    y_mm: y,
+    width_mm: width,
+    height_mm: height,
+  });
+  const label = join(folder, 'label.json');
+  writeFileSync(
+    label,
+    JSON.stringify({
+      width_mm: 100,
+      height_mm: 60,
+      gap_mm: 2,
+      list: { file: 'list.csv' },
+      objects: [
+        { type: 'text', ...box(5, 5, 45, 20), text: '{name}', font: 'Dastkhat', size_pt: 14, weight: 400, vertical_align: 'middle' },
+        { type: 'image', ...box(52, 10, 45, 40), data: '', file: '{photo}' },
+      ],
+    }),
+  );
+  await app.answerDialog('open', label);
+  await app.click(`button[title="${topBar.listHint}"]`);
+  await app.click(icon(topBar.open));
+  await waitFor(() => app.count('[data-list] [data-row]'), 'the rows', 30_000);
+  await selectName();
+  // A short pause lets no new check start, a long one starts it between two keys.
+  for (const pause of [60, 450]) {
+    const times = await typing(app, pause);
+    console.log(`typing with 1000 photos, pause ${pause} ms:`, times);
+    expect(times.median, `pause ${pause}`).toBeLessThan(150);
+  }
+  // The check must still have been running, or nothing was measured.
+  await app.click(`//button[normalize-space()="${topBar.print}"]`);
+  await waitFor(() => app.count('[role="dialog"] button[type="submit"]'), 'the print window');
+  const said = await app.run(() => document.querySelector<HTMLElement>('[role="dialog"]')!.innerText);
+  const progress = /Checking [\d,]+ of [\d,]+/.exec(said)?.[0];
+  console.log('after typing:', progress ?? 'every row was checked');
+  expect(progress, 'the rows were still being checked').toBeDefined();
+}, 180_000);
 
 test('1000 rows: a drag adds, removes and draws nothing, also while rows are checked', async () => {
   await open(1000);

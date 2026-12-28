@@ -17,7 +17,7 @@ the label but its list:
 | `mimetype` | `application/x-barchasb`, first and not compressed |
 | `barchasb.json` | The version of the format: `{"version":1}`. A file with a higher version is refused. |
 | `label.json` | The label, as described below |
-| `pictures/` | The pictures, as PNG and JPEG files. `data` of an image is the name of its picture, such as `pictures/1.png`. |
+| `pictures/` | The pictures, as the files that were added. `data` of an image is the name of its picture, such as `pictures/1.png` or `pictures/2.svg`. |
 
 A label can also be a plain `.json` file, which is easy to write by hand or with
 another program. It has the same content as `label.json`, only with the pictures
@@ -180,8 +180,27 @@ thickness of the line.
 
 ### Images
 
-**Image** (`"type": "image"`): `data` is a PNG or JPEG file written as base64, or
-in a `.barchasb` file the name of the picture.
+**Image** (`"type": "image"`): `data` is a PNG, JPEG, BMP, GIF, WebP or SVG file
+written as base64, or in a `.barchasb` file the name of the picture. Of a GIF or
+WebP that moves, the first picture is used. An SVG is sharp at every size. It
+must have no text in it (save the text as paths), and it cannot reach other
+files: a picture that it names by a path is missing.
+
+An image can take another picture for every row of the list instead. Then
+`file` is the path of the picture, with the values of the row in it, such as
+`"{photo}"` or `"pictures/{code}.jpg"`, and `data` is empty or left out. A path
+that is not a full one starts at the folder of the list. The pictures are not
+stored in the label: they are read from these files when a row is drawn and
+printed. A row with an empty value in the path has no picture, and a row whose
+file cannot be read cannot be printed.
+[examples/products-with-pictures.json](../examples/products-with-pictures.json)
+is such a label:
+
+```json
+{ "type": "image", "x_mm": 5, "y_mm": 10, "width_mm": 40, "height_mm": 40,
+  "file": "{picture}" }
+```
+
 The picture is as big as fits in the box, in its own shape, and in the middle.
 See-through parts are white. A phone photo is turned the right way up. `style`
 says how it becomes black and white: `sharp` (the default, for logos) makes

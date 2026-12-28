@@ -88,8 +88,8 @@
       const next = waiting;
       waiting = undefined;
       try {
-        const { object: asked, names, cells, hasList } = JSON.parse(next.content);
-        const png = await drawObject(asked, names, cells, hasList, next.halvings);
+        const { object: asked, names, cells, list: listFile } = JSON.parse(next.content);
+        const png = await drawObject(asked, names, cells, listFile, next.halvings);
         const picture = await createImageBitmap(new Blob([png], { type: 'image/png' }));
         if (gone) return drawn();
         show(picture, asked.rotation ?? 0);
@@ -162,7 +162,7 @@
     <p
       dir={texts.direction}
       class={[
-        'animate-in fade-in-0 bg-popover text-destructive pointer-events-none absolute left-0 w-max max-w-56 rounded-md border px-2 py-1 text-xs shadow-sm',
+        'animate-in fade-in-0 bg-popover text-destructive pointer-events-none absolute left-0 w-max max-w-56 rounded-md border px-2 py-1 text-xs wrap-anywhere shadow-sm',
         messageAbove ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
       ]}
     >

@@ -6,7 +6,7 @@ import * as backend from '$lib/backend';
 import type { Table, Values } from '$lib/backend';
 import { editor } from '$lib/editor.svelte';
 import { files } from '$lib/files.svelte';
-import { emptyLabel } from '$lib/label';
+import { emptyLabel, newObject, type Label } from '$lib/label';
 import { list } from '$lib/list.svelte';
 
 // The others, such as `today`, stay as they are.
@@ -136,4 +136,64 @@ test('a label that is broken when it is opened again leaves everything, and Prin
   expect(editor.label).toBe(label);
   // Print is off as long as this is true or a row has no result.
   expect([list.checking, list.problems]).toEqual([false, [[], []]]);
+});
+
+/** Opens the label again with a text and an image, which `image` changes. */
+async function openWithPicture(image: object) {
+  const label: Label = { ...emptyLabel(), list: { file: '/l/a.csv' } };
+  const objects = [
+    { ...newObject('text', label), text: '{price}' },
+    { ...newObject('image', label), ...image },
+  ];
+  vi.mocked(backend.openLabel).mockResolvedValue({ ...label, objects });
+  await editor.open('/l/label.json');
+  await wait();
+  expect(list.checking).toBe(false);
+  vi.mocked(backend.checkRows).mockClear();
+}
+
+const contents = () => editor.label.objects.map((object) => list.content(object));
+
+test.each(['{price}.png', 'logo.png', ''])(
+  '"Read again" draws a picture from the list again and checks all rows: "%s"',
+  async (file) => {
+    await openWithPicture({ file });
+    const [text, image] = contents();
+
+    await files.readListAgain();
+    expect(list.checking).toBe(true);
+    await wait();
+    expect(backend.checkRows).toHaveBeenCalledOnce();
+    expect(vi.mocked(backend.checkRows).mock.calls[0][1].rows).toHaveLength(2);
+    expect(list.checking).toBe(false);
+    expect(contents()[0]).toBe(text);
+    expect(contents()[1]).not.toBe(image);
+
+    // Each time, not only the first.
+    const second = contents()[1];
+    await files.readListAgain();
+    await wait();
+    expect(backend.checkRows).toHaveBeenCalledTimes(2);
+    expect(contents()[1]).not.toBe(second);
+  },
+);
+
+test('"Read again" of an unchanged list checks nothing without a picture from the list', async () => {
+  await openWithPicture({ data: 'cGljdHVyZQ==' });
+  const before = contents();
+  await files.readListAgain();
+  await wait();
+  expect(backend.checkRows).not.toHaveBeenCalled();
+  expect(contents()).toEqual(before);
+});
+
+test('the print window and Print do not read the pictures again', async () => {
+  await openWithPicture({ file: '{price}.png' });
+  const before = contents();
+  await files.askPrint();
+  await wait();
+  expect(await files.listUnchanged()).toBe(true);
+  await wait();
+  expect(backend.checkRows).not.toHaveBeenCalled();
+  expect(contents()).toEqual(before);
 });

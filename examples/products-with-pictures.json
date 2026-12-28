@@ -1,0 +1,40 @@
+{
+  "width_mm": 100,
+  "height_mm": 60,
+  "gap_mm": 2,
+  "list": { "file": "products-with-pictures.csv" },
+  "columns": {
+    "price": { "show": "number", "persian_digits": true, "thousands": true }
+  },
+  "objects": [
+    {
+      "type": "rectangle",
+      "x_mm": 1.5, "y_mm": 1.5, "width_mm": 97, "height_mm": 57,
+      "line_mm": 0.5,
+      "corner_mm": 3
+    },
+    {
+      "type": "image",
+      "x_mm": 5, "y_mm": 10, "width_mm": 40, "height_mm": 40,
+      "file": "{picture}"
+    },
+    {
+      "type": "text",
+      "x_mm": 48, "y_mm": 9, "width_mm": 47, "height_mm": 20,
+      "text": "{name}",
+      "size_pt": 22,
+      "weight": 700
+    },
+    {
+      "type": "line",
+      "x_mm": 48, "y_mm": 31, "width_mm": 47, "height_mm": 0.5
+    },
+    {
+      "type": "text",
+      "x_mm": 48, "y_mm": 35, "width_mm": 47, "height_mm": 16,
+      "text": "{price} تومان",
+      "size_pt": 18,
+      "weight": 700
+    }
+  ]
+}

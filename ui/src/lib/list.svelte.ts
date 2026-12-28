@@ -17,7 +17,7 @@ import {
 import { editor } from './editor.svelte';
 import { files, leaveField } from './files.svelte';
 import { live } from './gestures.svelte';
-import { isCode, type LabelObject } from './label';
+import { fromList, isCode, type LabelObject, type ListFile } from './label';
 import { texts } from './texts';
 
 /** The check starts this long after the last change, in milliseconds. */
@@ -52,6 +52,8 @@ class List {
 
   #current = $state(0);
   #calculating = $state(false);
+  /** Counts how often the files of the pictures were read again. */
+  #reads = $state(0);
   /** What the last check has looked at. Not set while the next one waits. */
   #checkedValues = $state.raw<Values>();
   #checkedVersion = $state<number>();
@@ -118,17 +120,19 @@ class List {
   drawnWith(
     object: LabelObject,
     index = this.current,
-  ): { names: string[]; cells: Cell[]; hasList: boolean } {
+  ): { names: string[]; cells: Cell[]; list?: ListFile } {
     let written = '';
     if (object.type === 'text') written = object.text;
     else if (isCode(object)) written = object.data;
+    else if (object.type === 'image') written = object.file ?? '';
     const used = [...written.matchAll(NAMES)].map((match) => match[1]);
     const row = this.values?.rows[index];
     // Without a row, as of a list that is missing, the names stay as written.
-    if (used.length === 0 || !row) return { names: [], cells: [], hasList: false };
+    // A picture from the list needs the list also without a name: for its folder.
+    if ((used.length === 0 && !fromList(object)) || !row) return { names: [], cells: [] };
     const names = used.filter((name) => this.values!.names.includes(name));
     const cells = names.map((name) => row[this.values!.names.indexOf(name)]);
-    return { names, cells, hasList: this.hasList };
+    return { names, cells, list: editor.label.list };
   }
 
   /**
@@ -146,7 +150,18 @@ class List {
         not_printed: undefined,
       },
       ...this.drawnWith(object, row),
+      // The file of a picture can be another one, with the same path.
+      reads: fromList(object) ? this.#reads : undefined,
     });
+  }
+
+  /** The files of the pictures from the list may be others now: draws them and
+      checks all rows again. */
+  readPicturesAgain() {
+    if (!this.values || !editor.label.objects.some(fromList)) return;
+    this.#reads += 1;
+    // The same values in a new object, so that the check starts again.
+    this.values = { ...this.values };
   }
 
   /** Shows the next row of this colour, after the last one the first again. */

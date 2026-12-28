@@ -5,8 +5,8 @@ use serde::Serialize;
 
 use crate::bitmap::{Bitmap, DOTS_PER_INCH, mm_to_dots};
 use crate::columns::Cell;
-use crate::fill::{fill, names_in};
-use crate::label::{Label, Object};
+use crate::fill::{fill, names_in, values_of};
+use crate::label::{Label, ListFile, Object};
 use crate::render::draw_with_size;
 use crate::text::Shrunk;
 
@@ -64,7 +64,7 @@ impl<'a> Painter<'a> {
                 let takes_values = object
                     .content()
                     .is_some_and(|content| !names_in(content).is_empty());
-                (!takes_values).then(|| draw(object, fonts))
+                (!takes_values).then(|| draw(object, &[], &[], label.list.as_ref(), fonts))
             })
             .collect();
         Painter { label, fixed }
@@ -129,7 +129,7 @@ impl<'a> Painter<'a> {
         cells: &[Cell],
         fonts: &mut FontSystem,
     ) -> Vec<(usize, &'a Object, Result<Drawn, String>)> {
-        let has_list = self.label.list.is_some();
+        let list = self.label.list.as_ref();
         self.label
             .objects
             .iter()
@@ -139,9 +139,7 @@ impl<'a> Painter<'a> {
             .map(|(index, (object, fixed))| {
                 let drawn = match fixed {
                     Some(drawn) => drawn.clone(),
-                    None => {
-                        fill(object, names, cells, has_list).and_then(|filled| draw(&filled, fonts))
-                    }
+                    None => draw(object, names, cells, list, fonts),
                 };
                 (index, object, drawn)
             })
@@ -149,23 +147,17 @@ impl<'a> Painter<'a> {
     }
 }
 
-fn draw(object: &Object, fonts: &mut FontSystem) -> Result<Drawn, String> {
-    let (bitmap, shrunk) = draw_with_size(object, fonts)?;
-    Ok(Drawn { bitmap, shrunk })
-}
-
-/// The columns that the object takes values from, each with its cell.
-fn values_of<'a>(
+/// Fills the object with the values of one row and draws it.
+fn draw(
     object: &Object,
-    names: &'a [String],
-    cells: &'a [Cell],
-) -> Vec<(&'a String, &'a Cell)> {
-    let used = object.content().map(names_in).unwrap_or_default();
-    names
-        .iter()
-        .zip(cells)
-        .filter(|(name, _)| used.contains(&name.as_str()))
-        .collect()
+    names: &[String],
+    cells: &[Cell],
+    list: Option<&ListFile>,
+    fonts: &mut FontSystem,
+) -> Result<Drawn, String> {
+    let filled = fill(object, names, cells, list)?;
+    let (bitmap, shrunk) = draw_with_size(&filled, fonts)?;
+    Ok(Drawn { bitmap, shrunk })
 }
 
 /// What is wrong with the values of an object that could be drawn.
@@ -185,7 +177,7 @@ fn value_problems(
         });
     }
     for (name, cell) in values {
-        if cell.shown.trim().is_empty() {
+        if cell.is_empty() {
             problems.push(Problem::Empty {
                 object: index,
                 column: name.to_string(),

@@ -116,6 +116,9 @@ export type LineObject = Area & { type: 'line' };
 export type ImageObject = Area & {
   type: 'image';
   data: string;
+  /** The path of the picture for each row, such as `{photo}`. Not set: the
+      picture is in `data`. */
+  file?: string;
   style: 'sharp' | 'smooth' | 'dots';
   /** From -100 to 100: above 0, fewer greys become black. */
   lightness: number;
@@ -152,6 +155,11 @@ export function isCode(object: LabelObject): object is CodeObject {
     object.type === 'ean13' ||
     object.type === 'barcode'
   );
+}
+
+/** An image that takes another picture for every row of the list. */
+export function fromList(object: LabelObject): boolean {
+  return object.type === 'image' && object.file !== undefined;
 }
 
 /** A CSV or Excel file with one label in each row. In the window `file` is the

@@ -22,5 +22,6 @@ pub mod render;
 pub mod settings;
 pub mod shapes;
 mod smooth;
+mod svg;
 pub mod text;
 pub mod tspl;

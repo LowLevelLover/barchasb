@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- A pistachio: the two halves of the shell are open and show the nut. -->
+  <g transform="rotate(30 50 50)">
+    <path d="M50 94 C22 92 12 66 17 46 C22 24 34 12 45 6 C32 30 32 72 50 94 Z"/>
+    <path d="M50 94 C78 92 88 66 83 46 C78 24 66 12 55 6 C68 30 68 72 50 94 Z"/>
+    <path d="M50 20 C58 28 61 40 60 52 C59 66 55 74 50 80 C45 74 41 66 40 52 C39 40 42 28 50 20 Z"/>
+  </g>
+</svg>

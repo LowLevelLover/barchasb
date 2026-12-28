@@ -71,12 +71,12 @@ fn the_sample_list_gives_three_labels_without_a_problem() {
             let texts: Vec<String> = label
                 .objects
                 .iter()
-                .filter_map(
-                    |object| match fill(object, &values.names, cells, true).unwrap() {
+                .filter_map(|object| {
+                    match fill(object, &values.names, cells, label.list.as_ref()).unwrap() {
                         Object::Text(text) => Some(text.text),
                         _ => None,
-                    },
-                )
+                    }
+                })
                 .collect();
             let expected = [
                 name.to_string(),
@@ -92,4 +92,50 @@ fn the_sample_list_gives_three_labels_without_a_problem() {
             assert_eq!(zbar(&picture), format!("{barcode}\n"), "{name}");
         }
     });
+}
+
+#[test]
+fn the_sample_with_pictures_gives_three_labels_without_a_problem() {
+    let folder = Path::new(EXAMPLES);
+    let json = fs::read_to_string(folder.join("products-with-pictures.json")).unwrap();
+    let mut label = Label::from_json(&json).unwrap();
+    assert_eq!((label.width_mm, label.height_mm), (100.0, 60.0));
+    let list = label.list.as_mut().unwrap();
+    let list_file = folder.join(&list.file);
+    // As the app does when it opens the label: the pictures are beside the list.
+    list.file = list_file.to_str().unwrap().to_string();
+    assert!(
+        fs::read(&list_file)
+            .unwrap()
+            .starts_with("\u{feff}".as_bytes()),
+        "Excel needs the BOM"
+    );
+    let table = read_list(&list_file, None).unwrap().table;
+    assert_eq!(table.names, ["name", "price", "picture"]);
+    let products = read_list(&folder.join("products.csv"), None).unwrap().table;
+    let day = parse_day("2026-12-25").unwrap();
+    let values = calculate(&table, &label.columns, day);
+
+    // The same label with the pictures hidden.
+    let mut without = label.clone();
+    without
+        .objects
+        .retain(|object| !matches!(object, Object::Image(_)));
+    assert_eq!(without.objects.len() + 1, label.objects.len());
+
+    let mut painted = Vec::new();
+    with_fonts(|fonts| {
+        let painter = Painter::new(&label, fonts);
+        let plain = Painter::new(&without, fonts);
+        for (row, cells) in values.rows.iter().enumerate() {
+            assert_eq!(painter.check(&values.names, cells, fonts), [], "row {row}");
+            assert_eq!(table.rows[row][0], products.rows[row][0]);
+            let bitmap = dots(&painter.paint(&values.names, cells, fonts).unwrap());
+            let empty = dots(&plain.paint(&values.names, cells, fonts).unwrap());
+            assert_ne!(bitmap, empty, "row {row} has no picture");
+            painted.push(bitmap);
+        }
+    });
+    assert_eq!(painted.len(), 3);
+    assert!(painted[0] != painted[1] && painted[1] != painted[2] && painted[0] != painted[2]);
 }

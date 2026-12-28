@@ -77,7 +77,7 @@ test('the pager and Page Up and Down go through the rows', async () => {
   await app.press('\uE00F'); // Page Down
   await app.press('\uE00F');
   expect(await on()).toContain(`${pager.row} 3 ${pager.of} 3`);
-  await app.press('\uE00E'); // Page Up
+  await app.press(Key.PageUp);
   expect(await on()).toContain(`${pager.row} 2 ${pager.of} 3`);
   await app.click('[data-row="1"] [role="rowheader"]');
   expect(await on()).toContain(`${pager.row} 1 ${pager.of} 3`);

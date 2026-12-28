@@ -157,6 +157,7 @@ class Files {
       const { file, sheet } = editor.label.list!;
       // Ticks are row numbers: in a changed file they can mean other products.
       if (editor.readAgain(await readList(file, sheet))) list.ticked.clear();
+      list.readPicturesAgain();
     });
   }
 
@@ -191,7 +192,12 @@ class Files {
   pickPicture(use: (picture: Picture) => void) {
     return this.run(async () => {
       const path = await open({
-        filters: [{ name: texts.files.pictures, extensions: ['png', 'jpg', 'jpeg'] }],
+        filters: [
+          {
+            name: texts.files.pictures,
+            extensions: ['png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp', 'svg'],
+          },
+        ],
       });
       if (path) use(await readPicture(path));
     });

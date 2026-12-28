@@ -107,7 +107,7 @@ pub fn picture(
     let cells = &values.rows[0];
     // An object that cannot be drawn without the list is left out.
     label.objects.retain(|object| {
-        fill(object, &values.names, cells, false)
+        fill(object, &values.names, cells, None)
             .and_then(|filled| draw_object(&filled, fonts))
             .is_ok()
     });

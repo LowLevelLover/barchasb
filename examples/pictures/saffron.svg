@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- A saffron flower: three petals, three red threads and a stem. -->
+  <path d="M47 66 C24 66 8 50 8 30 C30 30 45 44 47 66 Z"/>
+  <path d="M53 66 C76 66 92 50 92 30 C70 30 55 44 53 66 Z"/>
+  <path d="M50 66 C38 52 36 36 40 26 C48 34 52 34 60 26 C64 36 62 52 50 66 Z"/>
+  <path d="M46 26 L34 8 M50 28 V6 M54 26 L66 8" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+  <path d="M50 66 V95" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/>
+  <path d="M50 92 C52 78 62 72 76 72 C74 86 64 92 50 92 Z"/>
+</svg>

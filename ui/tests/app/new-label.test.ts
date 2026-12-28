@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { useTexts } from '../../src/lib/texts';
 import { App, Key, ROOT, sleep, waitFor } from './driver';
 import { writeSample } from './list';
-import { add, button, DIALOG, dialogGone, EMPTY, icon, newWindow, number } from './ui';
+import { add, button, DIALOG, dialogGone, EMPTY, icon, menuItem, newWindow, number } from './ui';
 import { object, saveAs, saveMenu, setNumber, takeEmpty, texts } from './ui';
 
 const PICTURE = join(ROOT, 'app/icons/32x32.png');
@@ -300,6 +300,8 @@ test('C11: a design keeps its picture and its list', async () => {
   await waitFor(async () => (await objects()) === 7, 'the label');
   await app.answerDialog('open', PICTURE);
   await add(app, 'image');
+  // The label has a list, so the button asks first where the picture comes from.
+  await waitFor(() => app.click(menuItem(texts.settings.onePicture)).then(() => true), 'the menu');
   await waitFor(async () => (await objects()) === 8, 'the picture');
   await saveDesign('full');
 

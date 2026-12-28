@@ -8,6 +8,7 @@ import {
   type FileObject,
   type Label,
   type LabelObject,
+  type ListFile,
 } from './label';
 
 /** A picture file that was read: the file as base64 and its size in pixels. */
@@ -145,10 +146,10 @@ export function drawObject(
   object: FileObject,
   names: string[],
   cells: Cell[],
-  hasList: boolean,
+  list: ListFile | undefined,
   halvings: number,
 ): Promise<ArrayBuffer> {
-  return invoke('draw_object', { object, names, cells, hasList, halvings });
+  return invoke('draw_object', { object, names, cells, list, halvings });
 }
 
 /** Checks the label with every row. `onrow` gets each row when it is done. A

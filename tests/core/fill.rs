@@ -5,7 +5,7 @@ use barchasb::bitmap::Bitmap;
 use barchasb::columns::{Cell, calculate};
 use barchasb::dates::parse_day;
 use barchasb::fill::{fill, names_in};
-use barchasb::label::Label;
+use barchasb::label::{Label, ListFile};
 use barchasb::painter::{Painter, Problem};
 use serde_json::{Value, json};
 
@@ -48,11 +48,17 @@ fn list_label(objects: &[Value]) -> Label {
     Label::from_json(&json.to_string()).unwrap()
 }
 
+/// A list for `fill`, which only needs to know that there is one.
+fn a_list() -> ListFile {
+    serde_json::from_value(json!({ "file": "list.csv" })).unwrap()
+}
+
 /// What the object holds after the row was put in.
 fn filled(object: Value, has_list: bool) -> Result<String, String> {
     let label = Label::from_json(&label_json(100.0, 60.0, &[object])).unwrap();
     let (names, cells) = sample_row();
-    let object = fill(&label.objects[0], &names, &cells, has_list)?;
+    let list = has_list.then(a_list);
+    let object = fill(&label.objects[0], &names, &cells, list.as_ref())?;
     let value = serde_json::to_value(object).unwrap();
     let content = if value["type"] == "text" {
         "text"
@@ -99,7 +105,7 @@ fn a_name_without_a_column_is_an_error_with_a_list_and_stays_without_one() {
 fn a_value_that_looks_like_a_name_is_not_filled_again() {
     let label = list_label(&[text(AREA, "{a} {b}", 10.0)]);
     let (names, cells) = row(&[("a", "{b}", "{b}"), ("b", "{a}", "{a}")]);
-    let object = fill(&label.objects[0], &names, &cells, true).unwrap();
+    let object = fill(&label.objects[0], &names, &cells, Some(&a_list())).unwrap();
     assert_eq!(serde_json::to_value(object).unwrap()["text"], "{b} {a}");
 }
 
@@ -108,9 +114,9 @@ fn a_cell_with_an_error_stops_the_object_that_uses_it() {
     let label = list_label(&[text(AREA, "{a}", 10.0), text(AREA, "{b}", 10.0)]);
     let (names, mut cells) = row(&[("a", "x", "x"), ("b", "y", "y")]);
     cells[0].error = Some("a is wrong".into());
-    let message = fill(&label.objects[0], &names, &cells, true).unwrap_err();
+    let message = fill(&label.objects[0], &names, &cells, Some(&a_list())).unwrap_err();
     assert_eq!(message, "has a wrong value: a is wrong.");
-    fill(&label.objects[1], &names, &cells, true).unwrap();
+    fill(&label.objects[1], &names, &cells, Some(&a_list())).unwrap();
 }
 
 #[test]
@@ -118,7 +124,7 @@ fn a_barcode_from_a_list_needs_all_13_digits() {
     let label = list_label(&[ean13(AREA, "{code}")]);
     let fill_with = |code: &str| {
         let (names, cells) = row(&[("code", code, code)]);
-        fill(&label.objects[0], &names, &cells, true)
+        fill(&label.objects[0], &names, &cells, Some(&a_list()))
     };
     fill_with("2000000000015").unwrap();
     assert_eq!(
@@ -163,7 +169,7 @@ fn a_shop_or_carton_code_from_a_list_needs_all_its_digits() {
         let label = list_label(std::slice::from_ref(&object));
         let fill_with = |code: &str| {
             let (names, cells) = row(&[("code", code, code)]);
-            fill(&label.objects[0], &names, &cells, true).map(|_| ())
+            fill(&label.objects[0], &names, &cells, Some(&a_list())).map(|_| ())
         };
         let short_message = format!(
             "needs {wanted} digits, but the list gives {}. \
@@ -270,7 +276,7 @@ fn the_other_codes_are_just_filled() {
         let object = barcode(AREA, kind, "{name}");
         let (names, cells) = row(&[("name", value, "shown")]);
         let label = list_label(std::slice::from_ref(&object));
-        let object = fill(&label.objects[0], &names, &cells, true).unwrap();
+        let object = fill(&label.objects[0], &names, &cells, Some(&a_list())).unwrap();
         assert_eq!(
             serde_json::to_value(object).unwrap()["data"],
             value,

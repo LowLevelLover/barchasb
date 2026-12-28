@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- A glass of tea on its saucer, with steam. -->
+  <path d="M26 40 H66 C66 52 60 56 60 62 C60 68 64 70 64 78 C64 82 60 84 56 84 H36 C32 84 28 82 28 78 C28 70 32 68 32 62 C32 56 26 52 26 40 Z"/>
+  <path d="M64 50 C84 46 86 72 62 72" fill="none" stroke="#000" stroke-width="6"/>
+  <path d="M10 86 H82 C76 96 16 96 10 86 Z"/>
+  <path d="M36 32 C28 24 44 18 36 8 M54 32 C46 24 62 18 54 8" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>
+</svg>

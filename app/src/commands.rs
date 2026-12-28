@@ -18,7 +18,7 @@ use barchasb::designs::{self, Design};
 use barchasb::disk::write_safely;
 use barchasb::fill::fill;
 use barchasb::image::Picture;
-use barchasb::label::{Column, Label, Object};
+use barchasb::label::{Column, Label, ListFile, Object};
 use barchasb::list::{self, OpenList, Table};
 use barchasb::log::Printed;
 use barchasb::painter::{Painter, Problem};
@@ -108,11 +108,11 @@ pub async fn draw_object(
     object: Object,
     names: Vec<String>,
     cells: Vec<Cell>,
-    has_list: bool,
+    list: Option<ListFile>,
     halvings: u8,
     fonts: Fonts<'_>,
 ) -> Result<Response, String> {
-    let object = fill(&object, &names, &cells, has_list)?;
+    let object = fill(&object, &names, &cells, list.as_ref())?;
     let mut bitmap = render::draw_object(&object, &mut lock(&fonts))?;
     for _ in 0..halvings {
         bitmap = bitmap.halved();

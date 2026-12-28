@@ -37,7 +37,8 @@ an account.
   ready-made designs for price tags, shelves, food, addresses, assets and boxes.
   Save your own designs too.
 - **Labels from a list.** Open a CSV or Excel file, write `{name}` or `{price}`
-  on the label, and print one label for each row.
+  on the label, and print one label for each row, also with another picture on
+  each.
 - **Formulas.** Calculate prices and dates: `round({price} * 1.1, -3)` or
   `months({today}, 6)`.
 - **A check before every print.** You see each label first. A value that cannot
@@ -48,8 +49,8 @@ an account.
   ITF-14, Code 39, Code 93 and Codabar.
 - **A real editor.** Snapping, groups, locks, alignment, undo, copy and paste
   between windows, and italic, underlined or white-on-black text.
-- **Pictures for thermal paper.** Three ways to turn logos and photos into clean
-  black and white.
+- **Pictures for thermal paper.** PNG, JPEG, BMP, GIF, WebP and SVG files, and
+  three ways to turn logos and photos into clean black and white.
 - **Persian and English.** Both in the window and on the label, with right-to-left
   text, Persian digits and the Persian calendar.
 - **Open files.** A `.barchasb` file is a ZIP file with JSON and pictures inside,
@@ -172,7 +173,7 @@ These features are planned, not built yet. Each area has a complete
 |---|---|
 | [Barcodes](roadmap/barcodes.md) | Data Matrix, PDF417, Aztec, the GS1 codes, MSI and postal codes |
 | [Editing](roadmap/editing.md) | Recent files, a grid, and inches |
-| [Shapes and pictures](roadmap/shapes-and-pictures.md) | SVG, BMP, GIF and WebP, a picture for each row, more lines and shapes, shadows, tables |
+| [Shapes and pictures](roadmap/shapes-and-pictures.md) | More lines and shapes, shadows, tables |
 | [Text](roadmap/text.md) | Several styles in one text, lines without a value left out, symbols, text effects, text around shapes |
 | [Data](roadmap/data.md) | The time and more dates, conditions, own values without a list, values asked for or scanned when printing, serial numbers |
 | [Printing and labels](roadmap/printing.md) | PDF and PNG files, several labels side by side, round labels and continuous rolls, 203 and 600 dpi, ZPL, normal printers, sheets |

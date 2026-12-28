@@ -7,7 +7,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 
 | Part | What | Type this |
 |---|---|---|
-| 1 | SVG, BMP, GIF, WebP, and a picture per row | `/agent-team Build part 1 of roadmap/shapes-and-pictures.md, 2 review rounds` |
+| 1 | SVG, BMP, GIF, WebP, and a picture per row. **Done** | `/agent-team Build part 1 of roadmap/shapes-and-pictures.md, 2 review rounds` |
 | 2 | Diagonal and dashed lines, more shapes, shadows | `/agent-team Build part 2 of roadmap/shapes-and-pictures.md, 1 review round` |
 | 3 | Tables | `/agent-team Build part 3 of roadmap/shapes-and-pictures.md, 1 review round` |
 
@@ -24,13 +24,14 @@ Part 2 needs the white inside of [Editing, part 1](editing.md).
 
 ## What is there today
 
-- `src/image.rs`: `open` (122) takes only PNG and JPEG; the file stands in the label as
-  base64 (`Image.data`, `src/label.rs:216`). `draw_image` (41) fits it into the box.
+- `src/image.rs`: `open` takes PNG, JPEG, BMP, GIF, WebP and SVG (`src/svg.rs`); the file
+  stands in the label as base64 (`Image.data`), or the picture is named by `Image.file`.
+  `draw_image` fits it into the box.
 - `src/shapes.rs`: `fill_shape` (66) fills a shape from its distance function.
   `draw_line` (54) makes the whole box black, so a line is always straight.
 - `zeno` 0.3 is already a dependency. It fills and strokes any path, also dashed.
 - `Object::content` (`src/label.rs:470`) gives one text that can hold `{values}`.
-- `files.pickPicture` (`ui/src/lib/files.svelte.ts:162`) with a filter for the endings.
+- `files.pickPicture` (`ui/src/lib/files.svelte.ts`) with a filter for the endings.
 
 ## Design of part 1
 
@@ -47,7 +48,7 @@ Part 2 needs the white inside of [Editing, part 1](editing.md).
   Then `style`, `lightness` and the rest work as for every picture. Its own size is that
   of its `viewBox`.
 - **An SVG must not reach other files.** `usvg` opens pictures that an SVG names by their
-  path. Switch that off: `image_href_resolver.resolve_string` always gives `None`.
+  path. Switch that off: `resolvers.image_href.resolve_string` always gives `None`.
   Pictures inside the SVG file (`data:`) may stay.
 - **An SVG with `<text>` is refused** with a clear message. Without the text feature of
   `resvg` the words would be missing on the label, and with it all fonts would be loaded a
@@ -56,29 +57,31 @@ Part 2 needs the white inside of [Editing, part 1](editing.md).
 ### Another picture for every row
 
 - New field `file: String` of `Image`, empty by default. It can hold values:
-  `{photo}` or `pictures/{code}.jpg`. With a `file`, `data` is empty and not used.
-- A path that is not a full one starts at the folder of the list.
-- `content()` gives `file` for an image, so it takes values like a text; `fill` puts the
-  plain value in. `drawnWith` in `list.svelte.ts` does the same.
-- **Reading the file:** `render::draw_object` and `Painter` get the folder of the list.
-  `Painter::new` takes it from `label.list`, where the window always has the full path;
-  the command `draw_object` gets a new argument `folder`. `draw_image` reads the file,
-  then goes on as with `data`.
+  `{photo}` or `pictures/{code}.jpg`. With a `file`, `data` is empty in the label.
+- A path that is not a full one starts at the folder of the list. A label names a picture
+  by its path only with a list.
+- `content()` gives `file` for an image, so it takes values like a text. `drawnWith` in
+  `list.svelte.ts` does the same.
+- **Reading the file:** `fill` gets the list, for its folder, and reads the file of the row
+  into `data`; `file` stays as written. It takes the plain value, or the shown one if only
+  that file exists (a name with Persian digits). The command `draw_object` gets the list.
 - An empty value draws nothing and is yellow (`Problem::Empty`, as today). A file that
   is missing or broken is red.
 - **Nothing is remembered between two reads.** The print always reads the files again. The
-  window draws again when the value changes or the list is read again
-  (`list.content` gets the count of reads).
-- **Window:** in `ImageSettings`, a `Choice` **Picture** (`تصویر`): `One picture`
+  window draws again and checks all rows again when the value changes or **Read again** is
+  pressed (`list.content` gets the count of reads), not when the print window opens.
+- **Window:** with a list, the button **Image** opens a menu: **One picture** or **From
+  the list**. In `ImageSettings`, a `Choice` **Picture** (`تصویر`): `One picture`
   (`یک تصویر`) or `From the list` (`از روی لیست`). The second shows a field with the
   buttons of `InsertColumns`. A new object of this kind is 20 x 20 mm; the picture keeps
   its own shape inside the box, as today.
 
 | English | Persian |
 |---|---|
-| `has a picture that is not a PNG, JPEG, BMP, GIF, WebP or SVG file.` | `تصویری دارد که PNG، JPEG، BMP، GIF، WebP یا SVG نیست.` |
-| `has an SVG picture with text in it. Save it with the text as paths.` | `تصویر SVG نوشته دارد. آن را طوری ذخیره کنید که نوشته به شکل (path) تبدیل شود.` |
+| `has a picture that is not a PNG, JPEG, BMP, GIF, WebP or SVG file.` | `فایل PNG، JPEG، BMP، GIF، WebP یا SVG نیست.` |
+| `has an SVG picture with text in it. Save it with the text as paths.` | `نوشته دارد. آن را طوری ذخیره کنید که نوشته به شکل (path) تبدیل شود.` |
 | `needs the picture {path}, which cannot be read: {error}` | `به تصویر {path} نیاز دارد که خوانده نمی‌شود: {error!}` |
+| `needs a row of a list for its picture.` | `برای تصویرش به یک ردیف از لیست نیاز دارد.` |
 
 ## Design of part 2
 
@@ -186,8 +189,8 @@ One new type, because they differ only in their points:
 **Part 1**
 
 1. Core: more formats and SVG in `src/image.rs`.
-2. Core: `file`, and the folder in `render.rs`, `painter.rs` and `fill.rs`.
-3. App: the argument `folder` of `draw_object`; the endings in `pickPicture`.
+2. Core: `file` in `label.rs`, `fill.rs` and `painter.rs`.
+3. App: the argument `list` of `draw_object`; the endings in `pickPicture`.
 4. Window: `ImageSettings`, `drawnWith`, reading again.
 5. Texts, documents, an example list with pictures.
 
@@ -244,14 +247,15 @@ Part 3:
 
 ## Known limits
 
-- No text in SVG files, no moving GIFs, no PDF or EPS pictures.
+- No text in SVG files, no compressed SVG (`.svgz`), no moving pictures, no PDF or EPS
+  pictures. A BMP picture inside an SVG file is missing from the drawing: the library does
+  not draw it.
 - A picture from a list is not stored in the label: the files must stay where they are.
+  Paths with `\` do not work on Linux.
 - Shadows only for shapes, not for texts and pictures.
 - Cells cannot be joined, and all cells have the same font and size.
 
 ## Open questions
 
-1. Part 1: may a label name pictures by their path also without a list, so that a logo
-   that was changed is used by all labels? Recommended: no, as it is today.
-2. Part 3: should a cell also be able to hold a barcode? Recommended: no, a barcode
+1. Part 3: should a cell also be able to hold a barcode? Recommended: no, a barcode
    object can be put on top of an empty cell.

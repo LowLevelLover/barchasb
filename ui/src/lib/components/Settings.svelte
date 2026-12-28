@@ -38,7 +38,7 @@
     <!-- Fresh fields for every object. -->
     {#key object.id}
       {#if editor.errors[object.id]}
-        <p class="text-destructive text-sm">
+        <p class="text-destructive text-sm wrap-anywhere">
           {texts.objectError(object.type, editor.errors[object.id])}
         </p>
       {/if}

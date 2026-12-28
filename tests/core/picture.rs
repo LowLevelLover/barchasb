@@ -4,20 +4,21 @@ use std::io::Cursor;
 
 use barchasb::bitmap::{Bitmap, mm_to_dots};
 use barchasb::image::read_picture;
-use image::{DynamicImage, GrayImage, ImageFormat, Luma, Rgba, RgbaImage};
+use image::codecs::gif::GifEncoder;
+use image::{DynamicImage, Frame, GrayImage, ImageFormat, Luma, Rgba, RgbaImage};
 
 use crate::helpers::*;
 
 const WIDE: Box4 = [10.0, 10.0, 40.0, 20.0];
 
-fn file_of(picture: DynamicImage, format: ImageFormat) -> Vec<u8> {
+pub fn file_of(picture: DynamicImage, format: ImageFormat) -> Vec<u8> {
     let mut file = Cursor::new(Vec::new());
     picture.write_to(&mut file, format).unwrap();
     file.into_inner()
 }
 
 /// A grey picture: `shade` says how light each pixel is.
-fn grey(width: u32, height: u32, shade: impl Fn(u32, u32) -> u8) -> DynamicImage {
+pub fn grey(width: u32, height: u32, shade: impl Fn(u32, u32) -> u8) -> DynamicImage {
     GrayImage::from_fn(width, height, |x, y| Luma([shade(x, y)])).into()
 }
 
@@ -63,6 +64,45 @@ fn png_and_jpeg_are_drawn() {
         let (left, right) = halves(&bitmap);
         assert!(left > 0.99 && right < 0.01, "{format:?}: {left} {right}");
     }
+}
+
+#[test]
+fn bmp_gif_and_webp_give_the_dots_of_png_in_every_style() {
+    // Sharp black and white, with a slope, so that the styles have edges to work on.
+    let drawing = DynamicImage::from(
+        grey(90, 40, |x, y| {
+            if x < 20 || y > 30 || x > y * 3 {
+                0
+            } else {
+                255
+            }
+        })
+        .to_rgb8(),
+    );
+    for style in ["sharp", "smooth", "dots"] {
+        let in_style = |format| {
+            let file = file_of(drawing.clone(), format);
+            draw_alone(with(image(WIDE, &file), "style", style)).unwrap()
+        };
+        let png = dots(&in_style(ImageFormat::Png));
+        for format in [ImageFormat::Bmp, ImageFormat::Gif, ImageFormat::WebP] {
+            assert_same(&in_style(format), &png, &format!("{format:?} {style}"));
+        }
+    }
+}
+
+#[test]
+fn of_a_gif_that_moves_the_first_picture_is_drawn() {
+    let mut file = Vec::new();
+    let frames = [0, 255].map(|shade| {
+        Frame::new(RgbaImage::from_pixel(
+            8,
+            4,
+            Rgba([shade, shade, shade, 255]),
+        ))
+    });
+    GifEncoder::new(&mut file).encode_frames(frames).unwrap();
+    assert_eq!(black_share(&drawn(WIDE, &file)), 1.0);
 }
 
 #[test]
@@ -613,10 +653,12 @@ fn a_turned_phone_photo_is_turned_the_right_way_up() {
 #[test]
 fn reading_a_picture_file_gives_its_data_and_size_the_right_way_up() {
     let jpeg = file_of(grey(80, 40, |_, _| 0), ImageFormat::Jpeg);
+    let bmp = file_of(grey(8, 4, |_, _| 0), ImageFormat::Bmp);
     for (file, size) in [
-        (jpeg.clone(), (80, 40)),
-        (with_orientation(&jpeg, 6), (40, 80)),
-        (l_shape(30, 20), (30, 20)),
+        (jpeg.clone(), (80.0, 40.0)),
+        (with_orientation(&jpeg, 6), (40.0, 80.0)),
+        (l_shape(30, 20), (30.0, 20.0)),
+        (bmp, (8.0, 4.0)),
     ] {
         let picture = read_picture(&file).unwrap();
         assert_eq!((picture.width, picture.height), size);
@@ -643,7 +685,7 @@ fn crc32(bytes: &[u8]) -> u32 {
 }
 
 /// A tiny PNG file that says it is `width` x `height` pixels.
-fn png_that_claims(width: u32, height: u32) -> Vec<u8> {
+pub fn png_that_claims(width: u32, height: u32) -> Vec<u8> {
     let mut file = b"\x89PNG\r\n\x1a\n".to_vec();
     let mut header = width.to_be_bytes().to_vec();
     header.extend(height.to_be_bytes());
@@ -672,7 +714,13 @@ fn damaged_and_unknown_pictures_are_clear_errors() {
         ("half a png", png[..png.len() / 2].to_vec()),
         ("only a png start", png[..8].to_vec()),
         ("only a jpeg start", jpeg[..20].to_vec()),
-        ("gif", b"GIF89a\x01\0\x01\0\0\0\0;".to_vec()),
+        (
+            "gif without a picture",
+            b"GIF89a\x01\0\x01\0\0\0\0;".to_vec(),
+        ),
+        ("only a gif start", b"GIF89a".to_vec()),
+        ("only a bmp start", b"BM\0\0\0\0".to_vec()),
+        ("only a webp start", b"RIFF\x10\0\0\0WEBPVP8L".to_vec()),
         ("no pixels", png_that_claims(0, 0)),
         ("far too big", png_that_claims(100_000, 100_000)),
         ("too big for numbers", png_that_claims(u32::MAX, u32::MAX)),
@@ -696,5 +744,11 @@ fn damaged_and_unknown_pictures_are_clear_errors() {
             "{name}: {message}"
         );
         assert!(!message.contains("not a picture"), "{name}: {message}");
+    }
+    for format in [ImageFormat::Bmp, ImageFormat::Gif, ImageFormat::WebP] {
+        let file = file_of(grey(40, 40, |x, _| x as u8).to_rgb8().into(), format);
+        let message = draw(image(WIDE, &file[..file.len() / 2])).map(|_| ());
+        let message = message.expect_err(&format!("half a {format:?}"));
+        assert!(message.contains("damaged"), "{format:?}: {message}");
     }
 }

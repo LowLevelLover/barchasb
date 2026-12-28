@@ -51,8 +51,12 @@ const MESSAGES: [english: string, persian: string][] = [
     'برنامهٔ دیگری لیست را تغییر داده است. چیزی ذخیره نشد. لیست را دوباره بخوانید.',
   ],
   [
-    'The file {path} has a picture that is not a PNG or JPEG file.',
-    'فایل {path} تصویر PNG یا JPEG نیست.',
+    'The file {path} has a picture that is not a PNG, JPEG, BMP, GIF, WebP or SVG file.',
+    'فایل {path} تصویر PNG، JPEG، BMP، GIF، WebP یا SVG نیست.',
+  ],
+  [
+    'The file {path} has an SVG picture with text in it. Save it with the text as paths.',
+    'فایل {path} نوشته دارد. آن را طوری ذخیره کنید که نوشته به شکل (path) تبدیل شود.',
   ],
   [
     'The file {path} has a damaged or too big picture. ({error})',
@@ -168,7 +172,19 @@ const MESSAGES: [english: string, persian: string][] = [
     'به ستون «{name}» نیاز دارد، ولی لیست این ستون را ندارد.',
   ],
   ['has no picture.', 'تصویری ندارد.'],
-  ['has a picture that is not a PNG or JPEG file.', 'فایل PNG یا JPEG نیست.'],
+  [
+    'has a picture that is not a PNG, JPEG, BMP, GIF, WebP or SVG file.',
+    'فایل PNG، JPEG، BMP، GIF، WebP یا SVG نیست.',
+  ],
+  [
+    'has an SVG picture with text in it. Save it with the text as paths.',
+    'نوشته دارد. آن را طوری ذخیره کنید که نوشته به شکل (path) تبدیل شود.',
+  ],
+  [
+    'needs the picture {path}, which cannot be read: {error}',
+    'به تصویر {path} نیاز دارد که خوانده نمی‌شود: {error!}',
+  ],
+  ['needs a row of a list for its picture.', 'برای تصویرش به یک ردیف از لیست نیاز دارد.'],
   [
     'has a damaged or too big picture. ({error})',
     'خراب یا بیش از حد بزرگ است. ({error})',

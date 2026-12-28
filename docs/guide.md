@@ -59,6 +59,11 @@ With **Lock aspect ratio** in its settings, an object keeps its width and height
 in proportion when you change its size, with the mouse or in the fields. A new
 picture is locked from the start.
 
+The button **Image** adds a picture from a PNG, JPEG, BMP, GIF, WebP or SVG file;
+of a GIF or WebP that moves, the first picture is taken. The picture is stored in
+the label. An SVG file is sharp at every size, but it must not have text in it:
+save it with the text as paths. A file that an SVG names by its path is not read.
+
 If you do not want the movements of the window, switch off the animations in the
 settings of your system.
 
@@ -87,8 +92,9 @@ the food label are calculated from today.
 your own. A design with the same name is replaced, after the window has said so.
 The button on a design of your own deletes it, after a question. Your designs are
 label files in `~/.local/share/barchasb/designs/`, so you can copy them into the
-same folder on another computer. The pictures are inside them. A list is not: the
-design holds the full path of its file.
+same folder on another computer. The pictures are inside them, except
+[pictures from the list](#a-picture-for-every-row). A list is not: the design
+holds the full path of its file.
 
 ## Lists
 
@@ -127,6 +133,24 @@ joins texts, with each column as the label shows it. `round(x, digits)` rounds
 as in Excel, and `months(date, n)` adds Persian months. A date and a number
 give a date that many days later or earlier, and two dates subtracted give the
 number of days between them.
+
+### A picture for every row
+
+With a list, **Image** asks where the picture comes from. **One picture** is one
+file, as above. **From the list** adds a picture that can be another one for every
+row. In its settings, write the column with the file names, such as `{photo}`, or
+a path around a column, such as `pictures/{code}.jpg`. A path that is not a full
+one starts at the folder of the list. The setting **Picture** changes a picture
+from one kind to the other.
+
+These pictures are not stored in the label: the files must stay where they are. A
+row with an empty value has no picture and is yellow. A row whose file is missing,
+or is not a picture, is red. After you have changed a picture file, press **Read
+again**: until then the window can show the old one. The print itself always reads
+the files again.
+
+[examples/products-with-pictures.json](../examples/products-with-pictures.json)
+is a label with a picture for every row.
 
 ### Printing a list
 

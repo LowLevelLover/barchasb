@@ -2,13 +2,20 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button';
   import { files } from '$lib/files.svelte';
-  import type { ImageObject, LabelObject } from '$lib/label';
+  import { fromList, type ImageObject, type LabelObject } from '$lib/label';
+  import { list } from '$lib/list.svelte';
   import { texts } from '$lib/texts';
   import Choice from './Choice.svelte';
+  import DataField from './DataField.svelte';
   import { changeObject } from './fields';
   import SliderField from './SliderField.svelte';
 
   let { object }: { object: LabelObject & ImageObject } = $props();
+
+  const sources = [
+    { value: 'one', name: texts.settings.onePicture },
+    { value: 'list', name: texts.settings.fromList },
+  ] as const;
 
   const styles = [
     { value: 'sharp', name: texts.settings.sharp, hint: texts.settings.sharpHint },
@@ -20,15 +27,38 @@
     { value: 'medium', name: texts.settings.medium },
     { value: 'large', name: texts.settings.large },
   ] as const;
+
+  /** If the user chooses no file, nothing changes. */
+  function choosePicture() {
+    files.pickPicture(({ data }) => changeObject(object, { data, file: undefined }));
+  }
+
+  function chooseSource(source: 'one' | 'list') {
+    if (source === 'one') choosePicture();
+    else changeObject(object, { data: '', file: '' });
+  }
 </script>
 
-<Button
-  variant="outline"
-  disabled={files.busy}
-  onclick={() => files.pickPicture(({ data }) => changeObject(object, { data }))}
->
-  {texts.settings.replacePicture}
-</Button>
+{#if list.hasList || fromList(object)}
+  <Choice
+    label={texts.settings.picture}
+    value={fromList(object) ? 'list' : 'one'}
+    options={sources}
+    onchange={chooseSource}
+  />
+{/if}
+
+{#if fromList(object)}
+  <DataField
+    label={texts.settings.pictureFile}
+    value={object.file ?? ''}
+    onchange={(file) => changeObject(object, { file })}
+  />
+{:else}
+  <Button variant="outline" disabled={files.busy} onclick={choosePicture}>
+    {texts.settings.replacePicture}
+  </Button>
+{/if}
 
 <Choice
   label={texts.settings.style}

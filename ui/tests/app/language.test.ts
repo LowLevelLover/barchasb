@@ -100,7 +100,7 @@ test('messages of the app are in Persian: on the label, in a dialog and for a pr
   writeFileSync(path, 'this is no picture');
   await app.answerDialog('open', path);
   await add(app, 'image');
-  await app.see('تصویر PNG یا JPEG نیست.');
+  await app.see('تصویر PNG، JPEG، BMP، GIF، WebP یا SVG نیست.');
   await app.click(button(texts.files.ok));
   await dialogGone(app);
 });

@@ -96,8 +96,12 @@ test('a message inside a message is translated, and names stay as they are', () 
     'Row 12: Object 2 (qr) has no data.': 'ردیف ۱۲: مورد ۲ (کد QR) محتوایی ندارد.',
     'Could not read /home/a b/p 2.csv: No such file or directory (os error 2)':
       '/home/a b/p 2.csv خوانده نشد: چنین فایل یا پوشه‌ای وجود ندارد',
-    'The file /a b/x.png has a picture that is not a PNG or JPEG file.':
-      'فایل /a b/x.png تصویر PNG یا JPEG نیست.',
+    'The file /a b/x.png has a picture that is not a PNG, JPEG, BMP, GIF, WebP or SVG file.':
+      'فایل /a b/x.png تصویر PNG، JPEG، BMP، GIF، WebP یا SVG نیست.',
+    'The file /a b/x.svg has an SVG picture with text in it. Save it with the text as paths.':
+      'فایل /a b/x.svg نوشته دارد. آن را طوری ذخیره کنید که نوشته به شکل (path) تبدیل شود.',
+    'Row 3: Object 2 (image) needs the picture /a b/c, d.png, which cannot be read: No such file or directory (os error 2)':
+      'ردیف ۳: مورد ۲ (تصویر) به تصویر /a b/c, d.png نیاز دارد که خوانده نمی‌شود: چنین فایل یا پوشه‌ای وجود ندارد',
     'has a wrong value: "12x" in price 2 is not a number.':
       'مقدار اشتباهی دارد: «12x» در price 2 عدد نیست.',
     'Object 3 (upc_a) needs 11 or 12 digits.': 'مورد ۳ (بارکد UPC-A) باید ۱۱ یا ۱۲ رقم داشته باشد.',

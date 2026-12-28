@@ -38,6 +38,7 @@ export const Key = {
   Ctrl: '\uE009',
   Alt: '\uE00A',
   Escape: '\uE00C',
+  PageUp: '\uE00E',
   PageDown: '\uE00F',
   Left: '\uE012',
   Up: '\uE013',

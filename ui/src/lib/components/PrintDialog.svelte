@@ -232,7 +232,7 @@
     {/if}
   {/if}
   {#if error}
-    <p role="alert" class="text-destructive break-words select-text">{texts.message(error)}</p>
+    <p role="alert" class="text-destructive wrap-anywhere select-text">{texts.message(error)}</p>
   {/if}
   {#if sentTo}
     <p role="status" class="wrap-anywhere">{texts.print.sent(sentTo)}</p>
