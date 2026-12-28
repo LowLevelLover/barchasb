@@ -8,11 +8,13 @@
     label,
     value,
     min = -Infinity,
+    max = Infinity,
     onchange,
   }: {
     label: string;
     value: number;
     min?: number;
+    max?: number;
     onchange: (number: number) => void;
   } = $props();
 
@@ -21,7 +23,9 @@
 
   function commit() {
     const number = parseNumber(text);
-    if (number !== undefined && text !== showNumber(value)) onchange(Math.max(number, min));
+    if (number !== undefined && text !== showNumber(value)) {
+      onchange(Math.min(Math.max(number, min), max));
+    }
     // The label may have corrected the number, or it was none: show what holds now.
     text = showNumber(value);
   }

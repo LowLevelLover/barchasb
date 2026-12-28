@@ -12,8 +12,10 @@ default-members = ["."]
 [dependencies]
 base64 = "0.22"
 calamine = "0.41"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 cosmic-text = "0.19"
 csv = "1"
+dirs = "7"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 png = "0.18"
 rxing = { version = "0.9", default-features = false, features = ["encoders", "qrcode", "oned", "encoding_rs"] }

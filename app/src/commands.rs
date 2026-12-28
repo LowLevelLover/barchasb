@@ -5,8 +5,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
-use std::io::{ErrorKind, Write};
-use std::path::{Path, PathBuf};
+use std::io::ErrorKind;
+use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::thread;
@@ -14,12 +14,16 @@ use std::time::Duration;
 
 use barchasb::columns::{self, Cell, Values};
 use barchasb::dates::parse_day;
+use barchasb::disk::write_safely;
 use barchasb::fill::fill;
 use barchasb::image::Picture;
 use barchasb::label::{Column, Label, Object};
 use barchasb::list::{self, OpenList, Table};
+use barchasb::log::Printed;
 use barchasb::painter::{Painter, Problem};
-use barchasb::{clipboard, file, image, printer, render, text, tspl};
+use barchasb::printer::PrinterState;
+use barchasb::settings::PrinterSettings;
+use barchasb::{clipboard, file, image, log, printer, render, settings, text, tspl};
 use cosmic_text::FontSystem;
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -197,15 +201,18 @@ pub async fn check_rows(
 }
 
 /// Prints the rows in the given order as one job. If one of them is wrong,
-/// nothing at all is sent to the printer.
+/// nothing at all is sent to the printer. `path` is the file of the label, not
+/// set if it was never saved. Gives back why the print is not in the log, if the
+/// log could not be written: the labels are printed all the same.
 #[tauri::command]
 pub async fn print_labels(
     label: Label,
     values: Values,
     labels: Vec<Wanted>,
     printer: String,
+    path: Option<String>,
     fonts: Fonts<'_>,
-) -> Result<(), String> {
+) -> Result<Option<String>, String> {
     if labels.is_empty() || labels.iter().any(|wanted| wanted.copies == 0) {
         return Err("The number of copies must be a whole number of 1 or more.".to_string());
     }
@@ -216,6 +223,7 @@ pub async fn print_labels(
         ));
     }
     label.check()?;
+    let settings = settings::read(&printer)?;
 
     // Every row is drawn before the first byte goes to the printer. A row that
     // comes several times is drawn once.
@@ -235,14 +243,44 @@ pub async fn print_labels(
                 Some(_) => format!("Row {}: {problem}", row + 1),
                 None => problem,
             })?;
-        pictures.insert(row, tspl::picture(&label, &bitmap));
+        pictures.insert(row, tspl::picture(&label, &bitmap, &settings));
     }
 
-    let mut job = tspl::job_start(&label);
+    let mut job = tspl::job_start(&label, &settings);
     for wanted in &labels {
         tspl::add_label(&mut job, &pictures[&wanted.row], wanted.copies);
     }
-    printer::send(&printer, &job)
+    printer::send(&printer, &job)?;
+
+    // Without a list, the one row of the label says nothing.
+    let rows = match label.list {
+        Some(_) => log::row_ranges(labels.iter().map(|wanted| wanted.row)),
+        None => String::new(),
+    };
+    Ok(log::add(&printer, path.as_deref().unwrap_or(""), total, &rows).err())
+}
+
+#[tauri::command]
+pub async fn printer_settings(printer: String) -> Result<PrinterSettings, String> {
+    settings::read(&printer)
+}
+
+#[tauri::command]
+pub async fn save_printer_settings(
+    printer: String,
+    settings: PrinterSettings,
+) -> Result<(), String> {
+    settings::write(&printer, &settings)
+}
+
+#[tauri::command]
+pub async fn printer_state(printer: String) -> Option<PrinterState> {
+    printer::state(&printer)
+}
+
+#[tauri::command]
+pub async fn last_printed() -> Result<Vec<Printed>, String> {
+    log::last()
 }
 
 #[tauri::command]
@@ -262,28 +300,4 @@ fn folder_of(path: &str) -> &Path {
 fn lock<'a>(fonts: &'a Fonts) -> MutexGuard<'a, FontSystem> {
     // A crash while drawing does not harm the fonts, so later drawings go on.
     fonts.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
-/// Writes a new file next to the old one and then renames it over the old one,
-/// so a crash never destroys the old file.
-fn write_safely(path: &Path, content: &[u8]) -> std::io::Result<()> {
-    // A link stays a link: the file that it points to is replaced. A new file
-    // has no real path yet.
-    let path = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-    let mut temporary = path.as_os_str().to_owned();
-    // A name that is clearly ours, so no file of the user is written over.
-    temporary.push(".barchasb-tmp");
-    let temporary = PathBuf::from(temporary);
-
-    let mut file = fs::File::create(&temporary)?;
-    let replaced = file
-        .write_all(content)
-        // The content must be on the disk before the old file is replaced.
-        .and_then(|()| file.sync_all())
-        .and_then(|()| fs::rename(&temporary, &path));
-    if replaced.is_err() {
-        // The first error is the one to report, not a failed clean-up.
-        let _ = fs::remove_file(&temporary);
-    }
-    replaced
 }

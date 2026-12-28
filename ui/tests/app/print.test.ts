@@ -1,9 +1,9 @@
 // The print dialog. `lp` and `lpstat` are the fake ones: see the driver.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { App, CLI, FAKE_LP, Key, NO_SERVER, PRINTERS, sleep, waitFor } from './driver';
+import { App, CLI, commandEnvironment, Key, PRINTERS, sleep, waitFor } from './driver';
 import { add, button, dialogGone, field, icon, saveAs, texts } from './ui';
 
 const { print, topBar } = texts;
@@ -29,15 +29,7 @@ const disabled = () =>
 /** What the `barchasb` command gives to the fake `lp` for this label file. */
 function printedByTheCommand(label: string, printer: string, count: string): Buffer {
   const folder = join(app.folder, 'by-command');
-  mkdirSync(folder, { recursive: true });
-  execFileSync(CLI, ['print', label, printer, count], {
-    env: {
-      PATH: FAKE_LP,
-      CUPS_SERVER: NO_SERVER,
-      FAKE_LP_DIR: folder,
-      FAKE_LP_CAT: app.env.FAKE_LP_CAT,
-    },
-  });
+  execFileSync(CLI, ['print', label, printer, count], { env: commandEnvironment(folder) });
   return readFileSync(join(folder, 'stdin'));
 }
 

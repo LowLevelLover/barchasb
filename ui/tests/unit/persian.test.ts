@@ -63,7 +63,7 @@ test('every message of the app has a translation', () => {
   // stops the program. The two values are parts of "is not {wanted}". Names of
   // barcodes and the line above an ISBN are the same in every language.
   const others =
-    /^(a number|a date|could not start the window|lp was started with .*|(SIZE|CLS|PRINT|Column)\b.*|Code (39|93)|ISBN \{.*\}|(\{[\w:]+\}[- ]?)+)$/;
+    /^(a number|a date|could not start the window|lp was started with .*|(SIZE|CLS|PRINT|DENSITY|SPEED|Column)\b.*|%Y-%m-%d %H:%M:%S|Code (39|93)|ISBN \{.*\}|(\{[\w:]+\}[- ]?)+)$/;
   const messages = ['src', 'app/src'].flatMap((folder) =>
     readdirSync(join(ROOT, folder))
       // The command `barchasb` speaks English.
@@ -113,6 +113,11 @@ test('a message inside a message is translated, and names stay as they are', () 
     'there is no function "sum". A column is written as {name}':
       'تابعی به نام «sum» وجود ندارد. نام ستون را داخل { } بنویسید',
     'lp: The printer is on fire.': 'lp: The printer is on fire.',
+    'The home folder was not found.': 'پوشهٔ کاربر پیدا نشد.',
+    'The printer settings in /a b/printers.json are not valid: The darkness must be from 0 to 15.':
+      'تنظیمات چاپگرها در /a b/printers.json درست نیست: پررنگی باید از ۰ تا ۱۵ باشد.',
+    'The speed must be from 1 to 14 inches per second.': 'سرعت باید از ۱ تا ۱۴ اینچ در ثانیه باشد.',
+    'The shift must be from -10 to 10 mm.': 'جابه‌جایی باید از -۱۰ تا ۱۰ میلی‌متر باشد.',
   };
   for (const [english, persian] of Object.entries(cases)) {
     expect(seen(inPersian(english))).toBe(persian);

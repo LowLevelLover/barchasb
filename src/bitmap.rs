@@ -160,6 +160,14 @@ impl Bitmap {
         (left..right, top..bottom)
     }
 
+    /// A copy with every dot moved by `x` to the right and `y` down. Dots that
+    /// leave the bitmap are lost.
+    pub(crate) fn shifted(&self, x: i32, y: i32) -> Bitmap {
+        let mut bitmap = Bitmap::new(self.width, self.height);
+        bitmap.add(self, x, y);
+        bitmap
+    }
+
     /// A copy turned clockwise by 0, 90, 180 or 270 degrees.
     pub fn turned(&self, degrees: i32) -> Bitmap {
         let mut bitmap = self.clone();

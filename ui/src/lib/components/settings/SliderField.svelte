@@ -9,12 +9,14 @@
     value,
     min,
     max,
+    step = 5,
     onchange,
   }: {
     label: string;
     value: number;
     min: number;
     max: number;
+    step?: number;
     onchange: (number: number) => void;
   } = $props();
 </script>
@@ -31,7 +33,7 @@
     dir={texts.direction}
     {min}
     {max}
-    step={5}
+    {step}
     {value}
     onpointerdown={(event) => event.button === 0 && editor.begin()}
     onValueChange={(number: number) => number !== value && onchange(number)}

@@ -28,6 +28,24 @@ export type Problem =
   | { kind: 'overlaps'; object: number; other: number }
   | { kind: 'empty'; object: number; column: string };
 
+/** How a printer prints. Without a darkness or speed, the printer keeps its own. */
+export type PrinterSettings = {
+  darkness?: number;
+  speed?: number;
+  shift_x_mm: number;
+  shift_y_mm: number;
+};
+/** What the print system says about a printer. An alert is a word of CUPS, such as "media-empty". */
+export type PrinterState = { status: 'idle' | 'printing' | 'stopped'; alerts: string[] };
+/** One print of the log. */
+export type Printed = {
+  time: string;
+  printer: string;
+  label: string;
+  labels: number;
+  rows: string;
+};
+
 function toFile(label: Label): FileLabel {
   return { ...label, objects: label.objects.map(toFileObject) };
 }
@@ -114,18 +132,38 @@ export function checkRows(
 }
 
 /** Prints these labels in this order, or nothing if one of the rows is wrong.
-    `row` counts from 0. */
+    `row` counts from 0. `path` is the file of the label, for the log. If the
+    labels were printed but the log could not be written, this gives why. */
 export function printLabels(
   label: Label,
   values: Values,
   labels: { row: number; copies: number }[],
   printer: string,
-): Promise<void> {
-  return invoke('print_labels', { label: toFile(label), values, labels, printer });
+  path?: string,
+): Promise<string | null> {
+  return invoke('print_labels', { label: toFile(label), values, labels, printer, path });
 }
 
 export function printerNames(): Promise<string[]> {
   return invoke('printer_names');
+}
+
+export function printerSettings(printer: string): Promise<PrinterSettings> {
+  return invoke('printer_settings', { printer });
+}
+
+export function savePrinterSettings(printer: string, settings: PrinterSettings): Promise<void> {
+  return invoke('save_printer_settings', { printer, settings });
+}
+
+/** `null` if the print system says nothing that is understood. */
+export function printerState(printer: string): Promise<PrinterState | null> {
+  return invoke('printer_state', { printer });
+}
+
+/** The last 100 prints, the newest first. */
+export function lastPrinted(): Promise<Printed[]> {
+  return invoke('last_printed');
 }
 
 export function fontNames(): Promise<string[]> {

@@ -2,6 +2,7 @@
 
 use barchasb::bitmap::{Bitmap, mm_to_dots};
 use barchasb::label::Label;
+use barchasb::settings::PrinterSettings;
 use barchasb::tspl::to_tspl;
 
 use crate::helpers::*;
@@ -315,13 +316,17 @@ fn a_turned_label_prints_the_hidden_dots_white() {
             bitmap.fill_black(x as i32, y as i32, 1, 1);
         }
     }
-    let sent = to_tspl(&label, &draw_json(&json).unwrap(), 1);
+    let none = PrinterSettings::default();
+    let sent = to_tspl(&label, &draw_json(&json).unwrap(), 1, &none);
     assert!(
-        sent == to_tspl(&label, &bitmap, 1),
+        sent == to_tspl(&label, &bitmap, 1, &none),
         "the printer gets other dots"
     );
     let see_through = draw_json(&sideways(&[square, cover])).unwrap();
-    assert!(sent != to_tspl(&label, &see_through, 1), "nothing hidden");
+    assert!(
+        sent != to_tspl(&label, &see_through, 1, &none),
+        "nothing hidden"
+    );
 }
 
 #[test]

@@ -52,6 +52,10 @@ fn main() {
             commands::check_rows,
             commands::print_labels,
             commands::printer_names,
+            commands::printer_settings,
+            commands::save_printer_settings,
+            commands::printer_state,
+            commands::last_printed,
             commands::font_names,
         ])
         .on_page_load(|page, load| {

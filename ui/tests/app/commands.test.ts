@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { App, CLI, FAKE_LP, NO_SERVER, PRINTERS, ROOT } from './driver';
+import { App, CLI, commandEnvironment, PRINTERS, ROOT } from './driver';
 
 const EXAMPLE = join(ROOT, 'examples/test-label.json');
 const ALL_OBJECTS = join(ROOT, 'examples/all-objects.json');
@@ -34,15 +34,7 @@ const draw = (object: unknown) =>
 /** What the `barchasb` command gives to the fake `lp` for this label file. */
 function printedByTheCommand(label: string, printer: string, copies: number): Buffer {
   const folder = file('by-command');
-  mkdirSync(folder, { recursive: true });
-  execFileSync(CLI, ['print', label, printer, `${copies}`], {
-    env: {
-      PATH: FAKE_LP,
-      CUPS_SERVER: NO_SERVER,
-      FAKE_LP_DIR: folder,
-      FAKE_LP_CAT: app.env.FAKE_LP_CAT,
-    },
-  });
+  execFileSync(CLI, ['print', label, printer, `${copies}`], { env: commandEnvironment(folder) });
   return readFileSync(join(folder, 'stdin'));
 }
 

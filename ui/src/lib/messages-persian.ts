@@ -115,6 +115,14 @@ const MESSAGES: [english: string, persian: string][] = [
   ['Could not make the PNG picture: {error}', 'تصویر PNG ساخته نشد: {error}'],
   ['Could not tell the window: {error}', 'خبر به پنجره نرسید: {error}'],
   ['{today} is not a date.', '{today} تاریخ نیست.'],
+  ['The home folder was not found.', 'پوشهٔ کاربر پیدا نشد.'],
+  [
+    'The printer settings in {path} are not valid: {error}',
+    'تنظیمات چاپگرها در {path} درست نیست: {error!}',
+  ],
+  ['The darkness must be from 0 to 15.', 'پررنگی باید از ۰ تا ۱۵ باشد.'],
+  ['The speed must be from 1 to 14 inches per second.', 'سرعت باید از ۱ تا ۱۴ اینچ در ثانیه باشد.'],
+  ['The shift must be from -10 to 10 mm.', 'جابه‌جایی باید از \u2066-۱۰\u2069 تا ۱۰ میلی‌متر باشد.'],
 
   // About one object: they go on after its name, "This QR code has no data."
   ['has no data.', 'محتوایی ندارد.'],

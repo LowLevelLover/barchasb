@@ -7,7 +7,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 
 | Part | What | Type this |
 |---|---|---|
-| 1 | Darkness, speed, position, status, log | `/agent-team Build part 1 of roadmap/printing.md, 2 review rounds` |
+| 1 | Darkness, speed, position, status, log. **Done** | `/agent-team Build part 1 of roadmap/printing.md, 2 review rounds` |
 | 2 | PDF and PNG, side by side on a roll | `/agent-team Build part 2 of roadmap/printing.md, 2 review rounds` |
 | 3 | Round labels, continuous rolls, black marks | `/agent-team Build part 3 of roadmap/printing.md, 1 review round` |
 | 4 | Other printers: 203 and 600 dpi, ZPL, normal printers | `/agent-team Build part 4 of roadmap/printing.md, 2 review rounds` |
@@ -28,11 +28,16 @@ Part 5 needs parts 2 and 4.
 
 ## What is there today
 
-- `src/tspl.rs`: `job_start` (14) sends `SIZE`, `GAP`, `SET TEAR ON`, `SET CUTTER OFF`, `SET PEEL
-  OFF`; `picture` (30) turns the bitmap the way it lies on the roll and sends `CLS` and `BITMAP`;
-  `add_label` (45) sends `PRINT 1,n`. No darkness and no speed: the printer keeps its own.
-- `src/printer.rs`: `names` with `lpstat -e`, `send` with `lp -d <printer> -o raw`.
-- `print_labels` (`app/src/commands.rs:189`): draws every row first, then builds one job.
+- `src/tspl.rs`: `job_start` sends `SIZE`, `GAP`, `SET TEAR ON`, `SET CUTTER OFF`, `SET PEEL OFF`,
+  and `DENSITY` and `SPEED` if the settings of the printer have them; `picture` turns the bitmap the
+  way it lies on the roll, moves it by the shift of the settings and sends `CLS` and `BITMAP`;
+  `add_label` sends `PRINT 1,n`. `to_tspl` makes the whole job for one label.
+- `src/printer.rs`: `names` with `lpstat -e`, `state` with `lpstat -l -p <printer>`, `send` with
+  `lp -d <printer> -o raw`.
+- `print_labels` (`app/src/commands.rs`): reads the settings of the printer, draws every row first,
+  then builds one job, sends it and writes the log.
+- `src/settings.rs` (`printers.json`, the settings of each printer), `src/log.rs` (`log.csv`, written
+  by the window and the command) and `src/disk.rs` (their folders, and `write_safely`).
 - 300 dpi is one constant (`DOTS_PER_INCH`, `src/bitmap.rs:5`), used by `mm_to_dots`, `text.rs`,
   `ean.rs`, `painter.rs`, and as `DOTS_PER_MM` in `ui/src/lib/label.ts:10`.
 - `MAX_ACROSS_MM` 108 and `MAX_ALONG_MM` 2286 (`src/label.rs:10`).
@@ -86,7 +91,7 @@ they stand in a file of their own, `printers.json` in the settings folder of the
 #[serde(default, deny_unknown_fields)]
 pub struct PrinterSettings {
     pub darkness: Option<u8>,   // 0 to 15. Not set: the printer keeps its own.
-    pub speed: Option<f32>,     // inches per second, above 0 and at most 14
+    pub speed: Option<f32>,     // inches per second, from 1 to 14
     pub shift_x_mm: f32,        // -10 to 10
     pub shift_y_mm: f32,
 }
@@ -108,15 +113,18 @@ pub fn write(printer: &str, settings: &PrinterSettings) -> Result<(), String>
 ### State and log
 
 - **State:** `lpstat -l -p <printer>` with `LC_ALL=C`: `idle`, `now printing`, `disabled`, and the words
-  behind `Alerts:`. `media-empty` becomes "No paper", `door-open` "Open", every other word that is not
-  known is shown as it is. It is asked when the print window opens and every 5 seconds while it is
-  open.
+  behind `Alerts:`, without the endings `-error`, `-warning` and `-report`; `none` and `paused` are left
+  out. `media-empty` becomes "No paper", `door-open` "Open", `offline` "Offline",
+  `connecting-to-device` "Connecting", every other word is shown as it is. It is asked when the print
+  window opens, and again 5 seconds after each answer while it is open.
 - The state is a hint and never blocks a print: CUPS can keep an old `media-empty`. The text says
   **The print system reports: …** (`سیستم چاپ می‌گوید: …`).
 - **Log:** `log.csv` in the data folder (`~/.local/share/barchasb/`), one line per job: time, printer,
-  label file, number of labels, rows. No values from the list. A list with serial numbers adds the
-  first and the last one. The line is written after `lp` has taken the job. If the log cannot be
-  written, the print counts as done and the window says so.
+  label file, number of labels, rows. No values from the list, and no line with the column names. It is
+  written for every print, always, without a switch, also for the prints of the `barchasb` command
+  (`chrono` gives the local time). The line is written after `lp` has taken the job. If the log cannot
+  be written, the print counts as done, and the window and the command say so. Serial numbers come with
+  [Data, part 3](data.md).
 - **Window:** a button **Printed so far** (`چاپ‌شده‌ها`) in the print window shows the last 100 lines.
 
 ## Design of part 2
@@ -331,7 +339,6 @@ a shift of 2 mm.
 
 ## Open questions
 
-1. Part 1: is the log wanted for every print (recommended), or only when it is switched on?
-2. Part 3: does the user have rolls with black marks or without gaps, so that they can be tried?
-3. Part 4: is there a Zebra printer, or one with 203 or 600 dpi, to try it on? Without one, this part is
+1. Part 3: does the user have rolls with black marks or without gaps, so that they can be tried?
+2. Part 4: is there a Zebra printer, or one with 203 or 600 dpi, to try it on? Without one, this part is
    marked as not tested.

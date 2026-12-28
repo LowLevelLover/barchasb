@@ -3,6 +3,8 @@
 //! No test may reach the real printer. Every run of the program has:
 //! a PATH that holds only the fake `lp` (or nothing),
 //! a printer name that does not exist, and a print server that nobody listens on.
+//! Its printer settings and its log are in the folder of the test, never the
+//! user's own.
 
 use std::fs;
 use std::io::Cursor;
@@ -12,6 +14,7 @@ use std::process::{Command, Output};
 use barchasb::file;
 use barchasb::label::Label;
 use barchasb::render::render;
+use barchasb::settings::PrinterSettings;
 use barchasb::text::load_fonts;
 use barchasb::tspl::to_tspl;
 use serde_json::Value;
@@ -33,6 +36,8 @@ fn barchasb(dir: &Path) -> Command {
         .env("PATH", FAKE_LP)
         .env("CUPS_SERVER", NO_SERVER)
         .env("FAKE_LP_DIR", dir)
+        .env("XDG_CONFIG_HOME", dir.join("config"))
+        .env("XDG_DATA_HOME", dir.join("data"))
         .env("FAKE_LP_CAT", cat)
         .env_remove("FAKE_LP_FAIL")
         .env_remove("FAKE_LP_READ");
@@ -195,7 +200,7 @@ fn print_gives_lp_the_printer_and_the_exact_tspl_bytes() {
         assert_eq!(args, format!("-d\n{printer}\n-o\nraw\n"));
         let sent = fs::read(dir.join("stdin")).unwrap();
         assert!(
-            sent == to_tspl(&label, &bitmap, 2),
+            sent == to_tspl(&label, &bitmap, 2, &PrinterSettings::default()),
             "lp got other bytes ({})",
             sent.len()
         );
@@ -284,4 +289,189 @@ fn a_value_that_is_not_printed_does_not_stop_the_command() {
         assert_succeeds(barchasb(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
         assert!(dir.join("stdin").exists());
     }
+}
+
+/// Writes the printer settings file of a test.
+fn write_settings(dir: &Path, content: &str) -> PathBuf {
+    let folder = dir.join("config/barchasb");
+    fs::create_dir_all(&folder).unwrap();
+    let file = folder.join("printers.json");
+    fs::write(&file, content).unwrap();
+    file
+}
+
+fn log_file(dir: &Path) -> PathBuf {
+    dir.join("data/barchasb/log.csv")
+}
+
+/// The fields of each line of the log.
+fn log_lines(dir: &Path) -> Vec<Vec<String>> {
+    csv::ReaderBuilder::new()
+        .has_headers(false)
+        .from_path(log_file(dir))
+        .unwrap()
+        .records()
+        .map(|record| record.unwrap().iter().map(str::to_string).collect())
+        .collect()
+}
+
+#[test]
+fn printer_settings_that_are_not_valid_stop_the_print() {
+    let dir = temp_dir("bad-settings");
+    // Each wrong value for the printer that is used, and for another one: one
+    // wrong value makes the whole file wrong.
+    let wrong_values = [
+        (r#""darkness": 16"#, "The darkness must be from 0 to 15."),
+        (r#""darkness": -1"#, ""),
+        (
+            r#""speed": 0.5"#,
+            "The speed must be from 1 to 14 inches per second.",
+        ),
+        (
+            r#""speed": 15"#,
+            "The speed must be from 1 to 14 inches per second.",
+        ),
+        (
+            r#""shift_x_mm": 11"#,
+            "The shift must be from -10 to 10 mm.",
+        ),
+        (
+            r#""shift_y_mm": -10.5"#,
+            "The shift must be from -10 to 10 mm.",
+        ),
+        (r#""heat": 3"#, "heat"),
+    ];
+    let mut cases = vec![("{ broken".to_string(), "")];
+    for (value, part) in wrong_values {
+        cases.push((format!(r#"{{ "{PRINTER}": {{ {value} }} }}"#), part));
+        cases.push((
+            format!(r#"{{ "{PRINTER}": {{}}, "Other": {{ {value} }} }}"#),
+            part,
+        ));
+    }
+    for (content, part) in cases {
+        let file = write_settings(&dir, &content);
+        let message = assert_fails(barchasb(&dir).args(["print", EXAMPLE, PRINTER, "1"]));
+        let start = format!("The printer settings in {} are not valid: ", file.display());
+        assert!(
+            message.contains(&start) && message.contains(part),
+            "{content}: {message}"
+        );
+        assert_eq!(fs::read_to_string(&file).unwrap(), content);
+        assert!(!dir.join("args").exists(), "lp was called for {content}");
+        assert!(!log_file(&dir).exists(), "a log for {content}");
+    }
+
+    // A file that is there but cannot be read is not the same as no file.
+    let dir = temp_dir("unreadable-settings");
+    fs::create_dir_all(dir.join("config/barchasb/printers.json")).unwrap();
+    let message = assert_fails(barchasb(&dir).args(["print", EXAMPLE, PRINTER, "1"]));
+    assert!(
+        message.contains("Could not read") && message.contains("printers.json"),
+        "{message}"
+    );
+    assert!(!dir.join("args").exists(), "lp was called");
+}
+
+#[test]
+fn each_printer_prints_with_its_own_settings() {
+    let dir = temp_dir("own-settings");
+    write_settings(
+        &dir,
+        r#"{
+            "First": { "darkness": 15, "speed": 14, "shift_x_mm": 10, "shift_y_mm": -10 },
+            "Second": { "darkness": 0, "speed": 1 }
+        }"#,
+    );
+    let label = Label::from_json(&fs::read_to_string(EXAMPLE).unwrap()).unwrap();
+    let bitmap = render(&label, &mut load_fonts()).unwrap();
+    let first = PrinterSettings {
+        darkness: Some(15),
+        speed: Some(14.0),
+        shift_x_mm: 10.0,
+        shift_y_mm: -10.0,
+    };
+    let second = PrinterSettings {
+        darkness: Some(0),
+        speed: Some(1.0),
+        ..PrinterSettings::default()
+    };
+    for (printer, settings) in [
+        ("First", first),
+        ("Second", second),
+        ("Third", PrinterSettings::default()),
+    ] {
+        assert_succeeds(barchasb(&dir).args(["print", EXAMPLE, printer, "1"]));
+        let sent = fs::read(dir.join("stdin")).unwrap();
+        assert!(
+            sent == to_tspl(&label, &bitmap, 1, &settings),
+            "{printer} got other bytes"
+        );
+    }
+}
+
+#[test]
+fn each_print_adds_a_line_to_the_log() {
+    let dir = temp_dir("log-lines");
+    // A comma, a quote and Persian letters must not break the lines of the file.
+    let name = "قیمت, \"نو\".json";
+    fs::copy(EXAMPLE, dir.join(name)).unwrap();
+    fs::copy(EXAMPLE, dir.join("second.json")).unwrap();
+    let now = || chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string();
+
+    let before = now();
+    assert_succeeds(barchasb(&dir).args(["print", name, PRINTER, "2"]));
+    assert_succeeds(
+        barchasb(&dir)
+            .arg("print")
+            .arg(dir.join("second.json"))
+            .args(["Other", "9"]),
+    );
+    let after = now();
+
+    // No line with the names of the columns.
+    let text = fs::read_to_string(log_file(&dir)).unwrap();
+    assert_eq!(text.lines().count(), 2, "{text}");
+    let lines = log_lines(&dir);
+    let full = |name: &str| dir.join(name).to_str().unwrap().to_string();
+    assert_eq!(lines[0][1..], [PRINTER, &full(name), "2", ""]);
+    assert_eq!(lines[1][1..], ["Other", &full("second.json"), "9", ""]);
+    for line in lines {
+        assert!(
+            line[0].len() == before.len() && before <= line[0] && line[0] <= after,
+            "the time {} is not between {before} and {after}",
+            line[0]
+        );
+    }
+
+    // A print that fails is not in the log.
+    assert_fails(
+        barchasb(&dir)
+            .env("FAKE_LP_FAIL", "lp: no")
+            .args(["print", name, PRINTER, "1"]),
+    );
+    assert_eq!(fs::read_to_string(log_file(&dir)).unwrap(), text);
+}
+
+#[test]
+fn a_log_that_cannot_be_written_does_not_fail_the_print() {
+    let dir = temp_dir("log-is-a-folder");
+    fs::create_dir_all(log_file(&dir)).unwrap();
+    let output = barchasb(&dir)
+        .args(["print", EXAMPLE, PRINTER, "1"])
+        .output()
+        .unwrap();
+    let message = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{message}");
+    assert!(
+        message.contains("The labels are printed, but this print is not in the log.")
+            && message.contains("Could not save")
+            && message.contains("log.csv"),
+        "{message}"
+    );
+    assert!(
+        fs::read(dir.join("stdin"))
+            .unwrap()
+            .ends_with(b"PRINT 1,1\r\n")
+    );
 }

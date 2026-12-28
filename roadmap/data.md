@@ -163,6 +163,7 @@ Build them in this order.
   4. If the file cannot be written, nothing is printed.
   5. If `lp` fails afterwards, the numbers are lost. A gap is better than a number that is used
      twice. The message says which numbers were not printed.
+- The line in the log (`src/log.rs`) also gets the first and the last number.
 - **Printing some again:** the print window has the field **First number** (`شمارهٔ اول`), with `next`
   in it. A smaller number prints old ones again. Afterwards `next` is the higher one of the old
   `next` and the number after the last printed one (with a step below 0, the lower one).

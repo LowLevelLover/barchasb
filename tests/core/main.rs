@@ -12,6 +12,7 @@ mod helpers;
 mod install;
 mod label;
 mod lists;
+mod log;
 mod names;
 mod numbers;
 mod picture;

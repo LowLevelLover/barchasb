@@ -5,8 +5,10 @@ use std::process::ExitCode;
 use barchasb::bitmap::Bitmap;
 use barchasb::file::read_label;
 use barchasb::label::Label;
+use barchasb::log;
 use barchasb::printer;
 use barchasb::render::render;
+use barchasb::settings;
 use barchasb::text::load_fonts;
 use barchasb::tspl::to_tspl;
 
@@ -53,8 +55,20 @@ fn print(label_file: &str, printer_name: &str, copies: &str) -> Result<(), Strin
         Ok(number) if number >= 1 => number,
         _ => return Err("The number of copies must be a whole number of 1 or more.".to_string()),
     };
+    let settings = settings::read(printer_name)?;
     let (label, bitmap) = draw(label_file)?;
-    printer::send(printer_name, &to_tspl(&label, &bitmap, copies))
+    printer::send(printer_name, &to_tspl(&label, &bitmap, copies, &settings))?;
+
+    // The log has the full path, or the name as typed if there is none.
+    let path = std::path::absolute(label_file).map_or_else(
+        |_| label_file.to_string(),
+        |path| path.to_string_lossy().into_owned(),
+    );
+    // The labels are printed, so a log that cannot be written is no failure.
+    if let Err(error) = log::add(printer_name, &path, u64::from(copies), "") {
+        eprintln!("The labels are printed, but this print is not in the log. {error}");
+    }
+    Ok(())
 }
 
 /// Reads a label file and draws the label.

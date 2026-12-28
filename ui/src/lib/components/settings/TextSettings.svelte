@@ -94,7 +94,8 @@
     label={texts.settings.lineSpacing}
     value={object.line_spacing ?? 1}
     min={0.5}
-    onchange={(number) => changeObject(object, { line_spacing: Math.min(number, 3) })}
+    max={3}
+    onchange={(number) => changeObject(object, { line_spacing: number })}
   />
 </div>
 

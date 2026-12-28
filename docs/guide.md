@@ -4,6 +4,7 @@
 
 - [The window](#the-window)
 - [Lists](#lists): one label for every product, with [formulas](#columns-and-formulas)
+- [The printer](#the-printer): its settings, its state, and the log of the prints
 - [The command](#the-command)
 
 ## The window
@@ -112,6 +113,31 @@ labels come out. Every row to print is shown as a picture:
   with a barcode was made smaller to fit, a value lies on another object or is
   hidden under one, or a value is empty.
 
+## The printer
+
+In the print window, the gear beside the printer opens its settings. They are
+kept for each printer, in `~/.config/barchasb/printers.json`.
+
+- **Darkness** (0 to 15) and **Speed** (1 to 14 inches per second). With **as in
+  the printer** (the default), nothing is sent for it, so the printer keeps what
+  it was told last.
+- **Shift right** and **Shift down** move the print by up to 10 mm, for a print
+  that does not sit well on the label. Right and down are meant with the edge that
+  comes out of the printer first at the top; a shift below 0 goes left or up.
+  What is moved over the edge of the label is not printed, and the preview does
+  not show the shift.
+
+Under the printer, **The print system reports** says whether it is ready,
+printing or stopped, and what is wrong, such as no paper. It is only a hint and
+never stops a print: it can be old, and go on saying "No paper" after paper was
+put in.
+
+Every print is written into the log, `~/.local/share/barchasb/log.csv`, one line
+with: the time, the printer, the full path of the label file (empty if it was
+never saved), how many labels, and the rows of the list. It holds no values of
+the list. **Printed so far** shows the last 100 prints. You can delete the file
+at any time.
+
 ## The command
 
 ```sh
@@ -122,7 +148,8 @@ barchasb preview examples/test-label.json label.png
 barchasb print examples/test-label.json MY-PRINTER 1
 ```
 
-`lpstat -e` lists the names of your printers.
+`lpstat -e` lists the names of your printers. The command uses the settings of
+the printer, and its prints are in the log too.
 
 The command cannot fill in values. It refuses a label with a list, a formula or
 `{today}`: print such a label from the window.

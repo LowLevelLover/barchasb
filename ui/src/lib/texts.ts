@@ -288,6 +288,43 @@ const english = {
     overlaps: (name: string, other: string) => `${name} and ${other} overlap`,
     empty: (column: string) => `${column} is empty`,
     theObject: (type: ObjectType) => `the ${namesInSentence[type]}`,
+    printedSoFar: 'Printed so far',
+    reports: 'The print system reports:',
+    statuses: { idle: 'Ready', printing: 'Printing', stopped: 'Stopped' },
+    /** A word of the print system that is not here is shown as it is. */
+    alerts: {
+      'media-empty': 'No paper',
+      'door-open': 'Open',
+      offline: 'Offline',
+      'connecting-to-device': 'Connecting',
+    } as Record<string, string>,
+    notLogged: 'This print is not in the log:',
+  },
+  /** The settings of one printer. */
+  printer: {
+    title: (printer: string) => `Settings of ${printer}`,
+    darkness: 'Darkness',
+    darknessAsIs: 'Darkness: as in the printer',
+    speed: 'Speed (inches per second)',
+    speedAsIs: 'Speed: as in the printer',
+    shiftRight: 'Shift right (mm)',
+    shiftDown: 'Shift down (mm)',
+    shiftHint:
+      'Right and down are meant with the edge that comes out of the printer first at the top. ' +
+      'A shift below 0 goes left or up.',
+    cancel: 'Cancel',
+    save: 'Save',
+  },
+  /** The log of what was printed. */
+  printed: {
+    title: 'Printed so far',
+    last: 'The last 100 prints, the newest first.',
+    nothing: 'Nothing was printed yet.',
+    time: 'Time',
+    printer: 'Printer',
+    label: 'Label',
+    labels: 'Labels',
+    rows: 'Rows',
   },
 };
 

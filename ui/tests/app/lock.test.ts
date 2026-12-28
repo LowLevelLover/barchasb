@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { useTexts } from '../../src/lib/texts';
-import { App, CLI, FAKE_LP, Key, NO_SERVER, PRINTERS, sleep, waitFor, type Point } from './driver';
+import { App, CLI, commandEnvironment, Key, PRINTERS, sleep, waitFor, type Point } from './driver';
 import { PRODUCTS, writeSample } from './list';
 import { button, DIALOG, dialogGone, icon, newLabel, object, picture, saveAs, texts } from './ui';
 
@@ -594,15 +594,7 @@ const dashed = () =>
 /** What the `barchasb` command gives to the fake `lp` for this label file. */
 function printedByTheCommand(label: string): Buffer {
   const folder = join(app.folder, 'by-command');
-  mkdirSync(folder, { recursive: true });
-  execFileSync(CLI, ['print', label, PRINTERS[0], '1'], {
-    env: {
-      PATH: FAKE_LP,
-      CUPS_SERVER: NO_SERVER,
-      FAKE_LP_DIR: folder,
-      FAKE_LP_CAT: app.env.FAKE_LP_CAT,
-    },
-  });
+  execFileSync(CLI, ['print', label, PRINTERS[0], '1'], { env: commandEnvironment(folder) });
   return readFileSync(join(folder, 'stdin'));
 }
 

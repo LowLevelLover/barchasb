@@ -39,6 +39,8 @@ an account.
   `months({today}, 6)`.
 - **A check before every print.** You see each label first. A value that cannot
   be printed stops the print, and a text that had to shrink is marked.
+- **Settings for each printer.** Darkness, speed and a small shift, what the print
+  system says about the printer, and a log of every print.
 - **Eleven kinds of codes.** QR, Code 128, EAN-13, EAN-8, UPC-A, UPC-E, ISBN,
   ITF-14, Code 39, Code 93 and Codabar.
 - **A real editor.** Snapping, groups, locks, alignment, undo, copy and paste
@@ -120,7 +122,7 @@ printed from the window.
 
 | Page | What is in it |
 |---|---|
-| [User guide](docs/guide.md) | The window and its keys, lists, formulas, and the command |
+| [User guide](docs/guide.md) | The window and its keys, lists, formulas, the printer, and the command |
 | [Label files](docs/label-files.md) | Every field of a label, to write one by hand or from another program |
 | [راهنمای فارسی](README.fa.md) | The user guide in Persian |
 | [Examples](examples) | Labels to open and change |
@@ -169,7 +171,7 @@ These features are planned, not built yet. Each area has a complete
 | [Shapes and pictures](roadmap/shapes-and-pictures.md) | SVG, BMP, GIF and WebP, a picture for each row, more lines and shapes, shadows, tables |
 | [Text](roadmap/text.md) | Several styles in one text, lines without a value left out, symbols, text effects, text around shapes |
 | [Data](roadmap/data.md) | The time and more dates, conditions, own values without a list, values asked for or scanned when printing, serial numbers |
-| [Printing and labels](roadmap/printing.md) | Darkness, speed and position, printer state, a print log, PDF and PNG files, several labels side by side, round labels and continuous rolls, 203 and 600 dpi, ZPL, normal printers, sheets |
+| [Printing and labels](roadmap/printing.md) | PDF and PNG files, several labels side by side, round labels and continuous rolls, 203 and 600 dpi, ZPL, normal printers, sheets |
 | [Templates and platforms](roadmap/templates-and-platform.md) | Common sizes, ready-made designs, lists in the command, Windows and macOS |
 
 ## Licence

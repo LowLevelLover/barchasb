@@ -1,6 +1,7 @@
 <!-- Choose what to print and how often, and print. With a list, every row to
      print is shown as a picture, and one wrong row stops the whole print. -->
 <script lang="ts">
+  import SettingsIcon from '@lucide/svelte/icons/settings';
   import { onDestroy } from 'svelte';
   import { printerNames, printLabels } from '$lib/backend';
   import { Button } from '$lib/components/ui/button';
@@ -12,7 +13,11 @@
   import { list } from '$lib/list.svelte';
   import { chosenRows, labelOrder, wholeNumber, type Choices } from '$lib/print-order';
   import { texts } from '$lib/texts';
+  import IconButton from './IconButton.svelte';
   import PrintChoices from './PrintChoices.svelte';
+  import PrintedDialog from './PrintedDialog.svelte';
+  import PrinterSettingsDialog from './PrinterSettingsDialog.svelte';
+  import PrinterStatus from './PrinterStatus.svelte';
   import PrintPreview from './PrintPreview.svelte';
 
   /** Where the last used printer is remembered. */
@@ -26,7 +31,14 @@
   let printers = $state<string[]>();
   let printer = $state('');
   let error = $state('');
-  let sent = $state(false);
+  /** The printer that got the labels. Empty until they are sent. */
+  let sentTo = $state('');
+  /** Set if the labels were printed but are not in the log: why not. */
+  let notLogged = $state('');
+  /** The two dialogs that open over this one. */
+  let showPrinted = $state(false);
+  let showSettings = $state(false);
+  let form = $state<HTMLFormElement>();
 
   async function findPrinters() {
     printers = undefined;
@@ -106,13 +118,20 @@
       total === 0 ||
       total > MOST_LABELS ||
       files.busy ||
-      sent,
+      sentTo !== '',
   );
   const buttonText = $derived(total > 0 ? texts.print.printLabels(total) : texts.print.print);
 
   const close = () => (files.printDialogOpen = false);
   let closing: ReturnType<typeof setTimeout>;
   onDestroy(() => clearTimeout(closing));
+
+  /** The focus goes into the form and not to the button in the heading, so
+      that Enter still prints. */
+  function focusForm(event: Event) {
+    event.preventDefault();
+    form!.querySelector<HTMLElement>('input, button')!.focus();
+  }
 
   function showRow(row: number) {
     list.current = row;
@@ -130,16 +149,29 @@
       try {
         // Another program can have changed the list since this dialog opened.
         if (!(await files.listUnchanged())) return;
-        await printLabels(editor.label, list.values!, labels, printer);
+        const reason = await printLabels(editor.label, list.values!, labels, printer, editor.path);
         localStorage.setItem(REMEMBERED, printer);
-        sent = true;
-        closing = setTimeout(close, CLOSE_AFTER);
+        sentTo = printer;
+        // A reason has to be read, so then the dialog stays.
+        if (reason) notLogged = reason;
+        // Not while one of the dialogs over this one is open.
+        else closing = setTimeout(() => !showPrinted && !showSettings && close(), CLOSE_AFTER);
       } catch (message) {
         error = String(message);
       }
     });
   }
 </script>
+
+<!-- `spacing` keeps it clear of the edge, and of the button that closes the dialog. -->
+{#snippet heading(spacing: string)}
+  <Dialog.Header class={['flex-row items-center justify-between', spacing]}>
+    <Dialog.Title>{texts.print.title}</Dialog.Title>
+    <Button variant="ghost" size="sm" class="-my-1.5" onclick={() => (showPrinted = true)}>
+      {texts.print.printedSoFar}
+    </Button>
+  </Dialog.Header>
+{/snippet}
 
 {#snippet printerChoice()}
   {#if printers === undefined}
@@ -150,18 +182,25 @@
       <Button variant="outline" onclick={findPrinters}>{texts.print.lookAgain}</Button>
     </div>
   {:else}
-    <div class="grid gap-1.5">
+    <!-- `min-w-0`: a long printer name is cut short and does not push the gear out. -->
+    <div class="grid min-w-0 grid-cols-1 gap-1.5">
       <span class="text-muted-foreground text-xs">{texts.print.printer}</span>
-      <Select.Root type="single" bind:value={printer}>
-        <Select.Trigger class="w-full" aria-label={texts.print.printer}>
-          {printer}
-        </Select.Trigger>
-        <Select.Content>
-          {#each printers as name (name)}
-            <Select.Item value={name} label={name} />
-          {/each}
-        </Select.Content>
-      </Select.Root>
+      <div class="flex items-center gap-1">
+        <Select.Root type="single" bind:value={printer}>
+          <Select.Trigger class="min-w-0 flex-1" aria-label={texts.print.printer}>
+            <span class="truncate">{printer}</span>
+          </Select.Trigger>
+          <Select.Content>
+            {#each printers as name (name)}
+              <Select.Item value={name} label={name} />
+            {/each}
+          </Select.Content>
+        </Select.Root>
+        <IconButton tooltip={texts.printer.title(printer)} onclick={() => (showSettings = true)}>
+          <SettingsIcon />
+        </IconButton>
+      </div>
+      <PrinterStatus {printer} />
     </div>
   {/if}
 {/snippet}
@@ -195,8 +234,14 @@
   {#if error}
     <p role="alert" class="text-destructive break-words select-text">{texts.message(error)}</p>
   {/if}
-  {#if sent}
-    <p role="status">{texts.print.sent(printer)}</p>
+  {#if sentTo}
+    <p role="status" class="wrap-anywhere">{texts.print.sent(sentTo)}</p>
+  {/if}
+  {#if notLogged}
+    <p role="alert" class="text-destructive wrap-anywhere select-text">
+      {texts.print.notLogged}
+      {texts.message(notLogged)}
+    </p>
   {/if}
 {/snippet}
 
@@ -205,16 +250,15 @@
   <Dialog.Content
     class={list.hasList
       ? 'flex h-[calc(100vh-3rem)] gap-0 overflow-hidden p-0 sm:max-w-[min(84rem,calc(100vw-3rem))]'
-      : ''}
+      : 'grid-cols-1'}
+    onOpenAutoFocus={focusForm}
   >
     <!-- With a list: the choices beside the pictures of the chosen rows. -->
     {#if list.hasList}
       <div class="flex w-80 shrink-0 flex-col border-e">
-        <Dialog.Header class="p-4 pb-0">
-          <Dialog.Title>{texts.print.title}</Dialog.Title>
-        </Dialog.Header>
-        <form class="flex min-h-0 flex-1 flex-col" onsubmit={print}>
-          <div class="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-4">
+        {@render heading('p-4 pb-0')}
+        <form bind:this={form} class="flex min-h-0 flex-1 flex-col" onsubmit={print}>
+          <div class="grid min-h-0 flex-1 grid-cols-1 content-start gap-4 overflow-y-auto p-4">
             {@render printerChoice()}
             <PrintChoices bind:choices {count} />
           </div>
@@ -231,10 +275,8 @@
       </div>
       <PrintPreview rows={printed} {badCopies} onshow={showRow} />
     {:else}
-      <Dialog.Header>
-        <Dialog.Title>{texts.print.title}</Dialog.Title>
-      </Dialog.Header>
-      <form class="grid gap-4" onsubmit={print}>
+      {@render heading('pe-8')}
+      <form bind:this={form} class="grid min-w-0 grid-cols-1 gap-4" onsubmit={print}>
         {@render printerChoice()}
         <label class="grid gap-1.5">
           <span class="text-muted-foreground text-xs">{texts.print.copies}</span>
@@ -253,3 +295,10 @@
     {/if}
   </Dialog.Content>
 </Dialog.Root>
+
+{#if showPrinted}
+  <PrintedDialog onclose={() => (showPrinted = false)} />
+{/if}
+{#if showSettings}
+  <PrinterSettingsDialog {printer} onclose={() => (showSettings = false)} />
+{/if}

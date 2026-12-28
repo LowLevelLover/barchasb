@@ -1,19 +1,20 @@
 //! Turns a bitmap into TSPL printer commands.
 
-use crate::bitmap::Bitmap;
+use crate::bitmap::{Bitmap, mm_to_dots};
 use crate::label::{Label, turned_size};
+use crate::settings::PrinterSettings;
 
 /// The same commands the printer's own driver sends, for one label.
-pub fn to_tspl(label: &Label, bitmap: &Bitmap, copies: u32) -> Vec<u8> {
-    let mut job = job_start(label);
-    add_label(&mut job, &picture(label, bitmap), copies);
+pub fn to_tspl(label: &Label, bitmap: &Bitmap, copies: u32, settings: &PrinterSettings) -> Vec<u8> {
+    let mut job = job_start(label, settings);
+    add_label(&mut job, &picture(label, bitmap, settings), copies);
     job
 }
 
 /// The start of a job. It is sent once, also when the job has many labels.
-pub fn job_start(label: &Label) -> Vec<u8> {
+pub fn job_start(label: &Label, settings: &PrinterSettings) -> Vec<u8> {
     let (width_mm, height_mm) = turned_size(label.rotation, label.width_mm, label.height_mm);
-    let start = format!(
+    let mut start = format!(
         "SIZE {:.1} mm, {:.1} mm\r\n\
          GAP {} mm, 0 mm\r\n\
          SET TEAR ON\r\n\
@@ -21,14 +22,24 @@ pub fn job_start(label: &Label) -> Vec<u8> {
          SET PEEL OFF\r\n",
         width_mm, height_mm, label.gap_mm
     );
+    // Without a setting, the printer keeps its own darkness and speed.
+    if let Some(darkness) = settings.darkness {
+        start += &format!("DENSITY {darkness}\r\n");
+    }
+    if let Some(speed) = settings.speed {
+        start += &format!("SPEED {speed}\r\n");
+    }
     start.into_bytes()
 }
 
 /// The commands that put one label into the printer's memory. The bitmap shows
 /// the label as it is read. Here it is turned the way the label lies on the
-/// roll.
-pub fn picture(label: &Label, bitmap: &Bitmap) -> Vec<u8> {
-    let bitmap = bitmap.turned(label.rotation);
+/// roll, and then moved by the shift of the printer.
+pub fn picture(label: &Label, bitmap: &Bitmap, settings: &PrinterSettings) -> Vec<u8> {
+    let bitmap = bitmap.turned(label.rotation).shifted(
+        mm_to_dots(settings.shift_x_mm),
+        mm_to_dots(settings.shift_y_mm),
+    );
     let bytes_per_row = bitmap.width.div_ceil(8);
     let mut commands =
         format!("CLS\r\nBITMAP 0,0,{bytes_per_row},{},1,", bitmap.height).into_bytes();

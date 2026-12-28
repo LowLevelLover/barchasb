@@ -1,13 +1,38 @@
 #!/bin/sh
 # A fake "lpstat" for the tests. It never talks to a printer.
-# Only "lpstat -e" (the names of the printers) is known.
-# FAKE_LPSTAT_PRINTERS: what it prints. FAKE_LPSTAT_FAIL: if set, print it as an error and fail.
-if [ "$*" != "-e" ]; then
+# Only "lpstat -e" (the names of the printers) and "lpstat -l -p NAME" (the state
+# of one printer) are known.
+# FAKE_LPSTAT_PRINTERS: what -e prints. FAKE_LPSTAT_FAIL: if set, print it as an error and fail.
+# FAKE_LP_DIR: -l -p NAME prints the file "state-NAME" of this folder, so a test
+# can change it while the app runs. Without that file the printer is idle. A file
+# "state-fail" makes -l -p fail with its text.
+
+fail() {
+    echo "$1" >&2
+    exit 1
+}
+
+if [ "$*" = "-e" ]; then
+    [ -z "$FAKE_LPSTAT_FAIL" ] || fail "$FAKE_LPSTAT_FAIL"
+    printf '%s' "$FAKE_LPSTAT_PRINTERS"
+    exit 0
+fi
+if [ "$#" -ne 3 ] || [ "$1" != "-l" ] || [ "$2" != "-p" ]; then
     echo "fake lpstat: unknown arguments: $*" >&2
     exit 2
 fi
-if [ -n "$FAKE_LPSTAT_FAIL" ]; then
-    echo "$FAKE_LPSTAT_FAIL" >&2
-    exit 1
+# A real lpstat answers in the language of the computer, which cannot be read.
+if [ "$LC_ALL" != "C" ]; then
+    printf "l'imprimante %s est inactive.\n" "$3"
+    exit 0
 fi
-printf '%s' "$FAKE_LPSTAT_PRINTERS"
+if [ -n "$FAKE_LP_DIR" ] && [ -f "$FAKE_LP_DIR/state-fail" ]; then
+    fail "$("$FAKE_LP_CAT" "$FAKE_LP_DIR/state-fail")"
+fi
+if [ -n "$FAKE_LP_DIR" ] && [ -f "$FAKE_LP_DIR/state-$3" ]; then
+    "$FAKE_LP_CAT" "$FAKE_LP_DIR/state-$3"
+    exit 0
+fi
+printf 'printer %s is idle.  enabled since Sat Dec 26 04:42:31 2026\n' "$3"
+printf '\tForm mounted:\n\tContent types: any\n\tPrinter types: unknown\n'
+printf '\tDescription: %s\n\tAlerts: none\n\tLocation: \n' "$3"

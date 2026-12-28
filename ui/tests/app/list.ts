@@ -4,9 +4,9 @@
 // typed in, printed by the `barchasb` command. So a wrong value, a value of
 // another row or a `{name}` on paper gives other bytes.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CLI, FAKE_LP, NO_SERVER, ROOT, type App } from './driver';
+import { CLI, commandEnvironment, ROOT, type App } from './driver';
 
 export const LISTS = join(ROOT, 'tests/data/lists');
 
@@ -165,15 +165,8 @@ export function commandBytes(app: App, label: object, printer = 'Test_printer', 
   const folder = mkdtempSync(join(app.folder, 'command-'));
   const file = join(folder, 'label.json');
   writeFileSync(file, JSON.stringify(label));
-  mkdirSync(join(folder, 'lp'));
-  execFileSync(CLI, ['print', file, printer, String(copies)], {
-    env: {
-      PATH: FAKE_LP,
-      CUPS_SERVER: NO_SERVER,
-      FAKE_LP_DIR: join(folder, 'lp'),
-      FAKE_LP_CAT: app.env.FAKE_LP_CAT,
-    },
-  });
+  const env = commandEnvironment(join(folder, 'lp'));
+  execFileSync(CLI, ['print', file, printer, String(copies)], { env });
   return readFileSync(join(folder, 'lp', 'stdin'));
 }
 

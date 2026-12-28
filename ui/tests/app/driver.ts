@@ -7,6 +7,9 @@
 // `startApp` only, which puts the fake `lp` and `lpstat` first in PATH, sets
 // CUPS_SERVER to an address that nobody listens on, and checks both in the
 // running app.
+//
+// SAFETY: the printer settings and the print log are the user's own files. The
+// app and every run of the command have their own XDG folders for them.
 import { spawn, type ChildProcess } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync } from 'node:fs';
 import { readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -46,12 +49,32 @@ export const Key = {
 export type Point = { x: number; y: number };
 export type Rect = Point & { width: number; height: number };
 
-/** What no test may change: the fake printer programs and a server that is not there. */
+/**
+ * What no test may change: the fake printer programs, a server that is not
+ * there, and folders of the test for the settings and the log.
+ */
 function sealed(folder: string) {
   return {
     PATH: `${FAKE_LP}${delimiter}${process.env.PATH}`,
     CUPS_SERVER: NO_SERVER,
     FAKE_LP_DIR: folder,
+    XDG_CONFIG_HOME: join(folder, 'config'),
+    XDG_DATA_HOME: join(folder, 'data'),
+  };
+}
+
+/**
+ * The variables of a run of the `barchasb` command. The fake `lp` saves into
+ * `folder`, and the command has its settings and its log in there too.
+ */
+export function commandEnvironment(folder: string) {
+  mkdirSync(folder, { recursive: true });
+  if (!existsSync(join(folder, 'data/fonts'))) keepUserFonts(folder);
+  return {
+    ...sealed(folder),
+    PATH: FAKE_LP,
+    HOME: folder,
+    FAKE_LP_CAT: which('cat'),
   };
 }
 
@@ -63,8 +86,6 @@ function environment(folder: string): Record<string, string> {
     FAKE_LP_CAT: which('cat'),
     FAKE_LPSTAT_PRINTERS: PRINTERS.join('\n'),
     HOME: folder,
-    XDG_CONFIG_HOME: join(folder, 'config'),
-    XDG_DATA_HOME: join(folder, 'data'),
     XDG_CACHE_HOME: join(folder, 'cache'),
     XDG_RUNTIME_DIR: join(folder, 'run'),
     // Without the session bus no system window can open on the user's screen.
@@ -161,8 +182,8 @@ function findApp(parent: number): number | undefined {
   });
 }
 
-/** Reads the variables of the running app and stops if the printer is not sealed off. */
-function checkSealed(pid: number): Record<string, string> {
+/** Reads the variables of the running app and stops if it is not sealed off. */
+function checkSealed(pid: number, folder: string): Record<string, string> {
   const env = Object.fromEntries(
     readFileSync(`/proc/${pid}/environ`, 'utf8')
       .split('\0')
@@ -171,6 +192,10 @@ function checkSealed(pid: number): Record<string, string> {
   );
   if (env.PATH?.split(delimiter)[0] !== FAKE_LP || env.CUPS_SERVER !== NO_SERVER) {
     throw new Error(`The app is not sealed off from the printer: ${env.CUPS_SERVER} ${env.PATH}`);
+  }
+  const { XDG_CONFIG_HOME, XDG_DATA_HOME } = sealed(folder);
+  if (env.XDG_CONFIG_HOME !== XDG_CONFIG_HOME || env.XDG_DATA_HOME !== XDG_DATA_HOME) {
+    throw new Error(`The app is not sealed off from the user's files: ${env.XDG_CONFIG_HOME}`);
   }
   return env;
 }
@@ -234,7 +259,7 @@ export class App {
         },
       });
       const pid = await waitFor(() => findApp(cage.pid!), 'the app process');
-      const app = new App(folder, cage, `${url}/session/${session.sessionId}`, checkSealed(pid));
+      const app = new App(folder, cage, `${url}/session/${session.sessionId}`, checkSealed(pid, folder));
       await waitFor(
         () => app.run(() => document.readyState === 'complete' && location.href !== 'about:blank'),
         'the window',
