@@ -1,6 +1,6 @@
 # Roadmap
 
-What wlabels gets next, compared with gLabels, Label LIVE and BarTender
+What Barchasb gets next, compared with gLabels, Label LIVE and BarTender
 UltraLite. Each plan is complete enough to be built in sessions of its own.
 
 | Order | Plan | Parts |
@@ -50,7 +50,7 @@ The team lead copies these into the `design.md` of the session.
 3. **Old label files stay as they are.** They open, look and print exactly as
    before, byte for byte. A new field has a default that means "as before", and it
    is not written when it has its default (`skip_serializing_if`, as in
-   `src/label.rs:113`). An older wlabels refuses a file with a new field. That is
+   `src/label.rs:113`). An older Barchasb refuses a file with a new field. That is
    accepted.
 4. **What you see is what is printed.** The window shows the bitmap of the core
    (`render::draw_object`). Nothing is drawn a second time in the window.

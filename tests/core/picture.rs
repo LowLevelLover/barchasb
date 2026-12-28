@@ -2,9 +2,9 @@
 
 use std::io::Cursor;
 
+use barchasb::bitmap::{Bitmap, mm_to_dots};
+use barchasb::image::read_picture;
 use image::{DynamicImage, GrayImage, ImageFormat, Luma, Rgba, RgbaImage};
-use wlabels::bitmap::{Bitmap, mm_to_dots};
-use wlabels::image::read_picture;
 
 use crate::helpers::*;
 

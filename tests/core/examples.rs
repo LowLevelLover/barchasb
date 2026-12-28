@@ -4,12 +4,12 @@
 use std::fs;
 use std::path::Path;
 
-use wlabels::columns::calculate;
-use wlabels::dates::parse_day;
-use wlabels::fill::fill;
-use wlabels::label::{Label, Object};
-use wlabels::list::read_list;
-use wlabels::painter::Painter;
+use barchasb::columns::calculate;
+use barchasb::dates::parse_day;
+use barchasb::fill::fill;
+use barchasb::label::{Label, Object};
+use barchasb::list::read_list;
+use barchasb::painter::Painter;
 
 use crate::helpers::*;
 

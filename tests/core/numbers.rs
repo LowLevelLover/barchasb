@@ -1,6 +1,6 @@
 //! Phone and card numbers inside a Persian line keep their groups in the typed order.
 
-use wlabels::numbers::keep_numbers_in_order;
+use barchasb::numbers::keep_numbers_in_order;
 
 use crate::helpers::*;
 

@@ -1,4 +1,4 @@
-//! The `wlabels` program.
+//! The `barchasb` program.
 //!
 //! No test may reach the real printer. Every run of the program has:
 //! a PATH that holds only the fake `lp` (or nothing),
@@ -9,24 +9,24 @@ use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use barchasb::label::Label;
+use barchasb::render::render;
+use barchasb::text::load_fonts;
+use barchasb::tspl::to_tspl;
 use serde_json::Value;
-use wlabels::label::Label;
-use wlabels::render::render;
-use wlabels::text::load_fonts;
-use wlabels::tspl::to_tspl;
 
 use crate::helpers::*;
 
-const PRINTER: &str = "wlabels-test-no-such-printer";
+const PRINTER: &str = "barchasb-test-no-such-printer";
 const EXAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/examples/test-label.json");
 
 /// The program, sealed off from the real printer. The fake `lp` saves into `dir`.
-fn wlabels(dir: &Path) -> Command {
+fn barchasb(dir: &Path) -> Command {
     let cat = std::env::split_paths(&std::env::var_os("PATH").unwrap())
         .map(|folder| folder.join("cat"))
         .find(|file| file.is_file())
         .expect("`cat` is not installed");
-    let mut command = Command::new(env!("CARGO_BIN_EXE_wlabels"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_barchasb"));
     command
         .current_dir(dir)
         .env("PATH", FAKE_LP)
@@ -75,8 +75,8 @@ fn png_size(file: &Path) -> (u32, u32) {
 #[test]
 fn preview_of_the_example_has_the_right_size_and_readable_barcodes() {
     let dir = temp_dir("preview-example");
-    assert_succeeds(wlabels(&dir).args(["preview", EXAMPLE, "a.png"]));
-    assert_succeeds(wlabels(&dir).args(["preview", EXAMPLE, "b.png"]));
+    assert_succeeds(barchasb(&dir).args(["preview", EXAMPLE, "a.png"]));
+    assert_succeeds(barchasb(&dir).args(["preview", EXAMPLE, "b.png"]));
 
     assert_eq!(png_size(&dir.join("a.png")), (1181, 708));
     assert_eq!(
@@ -117,10 +117,10 @@ fn wrong_arguments_show_how_to_use_the_command() {
         &["print", EXAMPLE, PRINTER, "1", "more"],
         &["show", EXAMPLE, "a.png"],
     ] {
-        let message = assert_fails(wlabels(&dir).args(args));
+        let message = assert_fails(barchasb(&dir).args(args));
         assert!(
-            message.contains("wlabels preview <label.json> <picture.png>")
-                && message.contains("wlabels print <label.json> <printer> <copies>"),
+            message.contains("barchasb preview <label.json> <picture.png>")
+                && message.contains("barchasb print <label.json> <printer> <copies>"),
             "{args:?}: {message}"
         );
     }
@@ -145,22 +145,22 @@ fn wrong_input_is_an_error_and_nothing_is_printed() {
     ];
     for json in bad_labels {
         let file = write_label(&dir, &json);
-        assert_fails(wlabels(&dir).arg("preview").arg(&file).arg("a.png"));
-        assert_fails(wlabels(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
+        assert_fails(barchasb(&dir).arg("preview").arg(&file).arg("a.png"));
+        assert_fails(barchasb(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
         assert!(
             !dir.join("a.png").exists(),
             "a picture was saved for {json}"
         );
     }
-    assert_fails(wlabels(&dir).args(["preview", "no-such-file.json", "a.png"]));
-    assert_fails(wlabels(&dir).args(["print", "no-such-file.json", PRINTER, "1"]));
-    assert_fails(wlabels(&dir).args(["preview", EXAMPLE, "no-such-folder/a.png"]));
+    assert_fails(barchasb(&dir).args(["preview", "no-such-file.json", "a.png"]));
+    assert_fails(barchasb(&dir).args(["print", "no-such-file.json", PRINTER, "1"]));
+    assert_fails(barchasb(&dir).args(["preview", EXAMPLE, "no-such-folder/a.png"]));
     for copies in ["0", "-1", "1.5", "two", "", "99999999999999999999"] {
-        assert_fails(wlabels(&dir).args(["print", EXAMPLE, PRINTER, copies]));
+        assert_fails(barchasb(&dir).args(["print", EXAMPLE, PRINTER, copies]));
     }
     // lp could take an empty name as "the default printer".
     for printer in ["", "  "] {
-        assert_fails(wlabels(&dir).args(["print", EXAMPLE, printer, "1"]));
+        assert_fails(barchasb(&dir).args(["print", EXAMPLE, printer, "1"]));
     }
     assert!(!dir.join("args").exists(), "lp was called");
 }
@@ -171,7 +171,7 @@ fn preview_only_writes_png_names_so_the_label_is_not_overwritten() {
     let json = fs::read_to_string(EXAMPLE).unwrap();
     write_label(&dir, &json);
     for picture in ["label.json", "picture.jpg", "picture"] {
-        assert_fails(wlabels(&dir).args(["preview", "label.json", picture]));
+        assert_fails(barchasb(&dir).args(["preview", "label.json", picture]));
     }
     assert_eq!(fs::read_to_string(dir.join("label.json")).unwrap(), json);
     assert!(!dir.join("picture.jpg").exists() && !dir.join("picture").exists());
@@ -188,7 +188,7 @@ fn print_gives_lp_the_printer_and_the_exact_tspl_bytes() {
         .enumerate()
     {
         let dir = temp_dir(&format!("print-{i}"));
-        assert_succeeds(wlabels(&dir).args(["print", EXAMPLE, printer, "2"]));
+        assert_succeeds(barchasb(&dir).args(["print", EXAMPLE, printer, "2"]));
 
         let args = fs::read_to_string(dir.join("args")).unwrap();
         assert_eq!(args, format!("-d\n{printer}\n-o\nraw\n"));
@@ -207,7 +207,7 @@ fn a_missing_lp_is_an_error() {
     let dir = temp_dir("lp-missing");
     let empty = temp_dir("lp-missing-path");
     let message = assert_fails(
-        wlabels(&dir)
+        barchasb(&dir)
             .env("PATH", &empty)
             .args(["print", EXAMPLE, PRINTER, "1"]),
     );
@@ -220,7 +220,7 @@ fn the_message_of_a_failing_lp_is_shown() {
     for read in ["yes", "no"] {
         let dir = temp_dir(&format!("lp-fails-{read}"));
         let message = assert_fails(
-            wlabels(&dir)
+            barchasb(&dir)
                 .env("FAKE_LP_FAIL", "lp: The printer or class does not exist.")
                 .env("FAKE_LP_READ", read)
                 .args(["print", EXAMPLE, PRINTER, "1"]),
@@ -229,11 +229,11 @@ fn the_message_of_a_failing_lp_is_shown() {
     }
 }
 
-/// What `wlabels print` gives to the fake `lp` for this label.
+/// What `barchasb print` gives to the fake `lp` for this label.
 fn sent(name: &str, json: &str) -> Vec<u8> {
     let dir = temp_dir(name);
     let file = write_label(&dir, json);
-    assert_succeeds(wlabels(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
+    assert_succeeds(barchasb(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
     fs::read(dir.join("stdin")).unwrap()
 }
 
@@ -263,13 +263,13 @@ fn a_value_that_is_not_printed_does_not_stop_the_command() {
         let value = text(area, content, 12.0);
 
         let file = write_label(&dir, &label(value.clone()));
-        assert_fails(wlabels(&dir).arg("preview").arg(&file).arg("a.png"));
-        assert_fails(wlabels(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
+        assert_fails(barchasb(&dir).arg("preview").arg(&file).arg("a.png"));
+        assert_fails(barchasb(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
         assert!(!dir.join("args").exists(), "lp was called");
 
         let file = write_label(&dir, &label(with(value, "not_printed", true)));
-        assert_succeeds(wlabels(&dir).arg("preview").arg(&file).arg("a.png"));
-        assert_succeeds(wlabels(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
+        assert_succeeds(barchasb(&dir).arg("preview").arg(&file).arg("a.png"));
+        assert_succeeds(barchasb(&dir).arg("print").arg(&file).args([PRINTER, "1"]));
         assert!(dir.join("stdin").exists());
     }
 }

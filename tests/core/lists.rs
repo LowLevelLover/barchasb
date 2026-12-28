@@ -5,7 +5,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use wlabels::list::{OpenList, Table, read_list, to_csv};
+use barchasb::list::{OpenList, Table, read_list, to_csv};
 
 use crate::helpers::*;
 

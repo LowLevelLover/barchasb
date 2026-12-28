@@ -31,7 +31,7 @@ const print = async (label: unknown, printer: string, copies: number, on = app) 
 const draw = (object: unknown) =>
   app.invoke<Buffer>('draw_object', { object, names: [], cells: [], hasList: false, halvings: 0 });
 
-/** What the `wlabels` command gives to the fake `lp` for this label file. */
+/** What the `barchasb` command gives to the fake `lp` for this label file. */
 function printedByTheCommand(label: string, printer: string, copies: number): Buffer {
   const folder = file('by-command');
   mkdirSync(folder, { recursive: true });
@@ -74,7 +74,7 @@ describe('files', () => {
     expect(readFileSync(file('kept.json.tmp'), 'utf8')).toBe('mine');
     const before = readFileSync(file('kept.json'), 'utf8');
     // A folder where the new file should be written first makes writing fail.
-    mkdirSync(file('kept.json.wlabels-tmp'));
+    mkdirSync(file('kept.json.barchasb-tmp'));
     await expect(save(file('kept.json'), { ...label, gap_mm: 7 })).rejects.toThrow(
       'Could not save',
     );
@@ -112,7 +112,7 @@ describe('drawing and printing', () => {
     await expect(draw({ ...object, type: 'qr', data: '' })).rejects.toThrow('has no data.');
   });
 
-  test('lp gets exactly the bytes of the wlabels command', async () => {
+  test('lp gets exactly the bytes of the barchasb command', async () => {
     const label = await open(ALL_OBJECTS);
     await print(label, PRINTERS[0], 3);
     const sent = app.printed()!;

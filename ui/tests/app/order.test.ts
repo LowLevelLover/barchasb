@@ -133,7 +133,7 @@ async function screen(places: [number, number][]): Promise<boolean[]> {
 }
 
 /**
- * The places, 1 mm apart, where the picture of the `wlabels` command is all black
+ * The places, 1 mm apart, where the picture of the `barchasb` command is all black
  * or all white 1 mm around, and the colour there. Places near the sides of the
  * `framed` boxes are left out: the window may draw a frame and handles there.
  */

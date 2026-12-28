@@ -477,7 +477,7 @@ describe('selecting', () => {
     await app.release();
     expect(await app.count('[data-band]')).toBe(0);
     expect(await selected()).toBe(1);
-    expect(await app.value(field(settings.data))).toBe('wlabels');
+    expect(await app.value(field(settings.data))).toBe('barchasb');
   });
 
   test('nothing zooms while the mouse is held', async () => {
@@ -512,6 +512,6 @@ describe('selecting', () => {
     await app.clickAt(await at(55, 35), 1, Key.Shift);
     await app.clickAt(await at(55, 35));
     expect(await selected()).toBe(1);
-    expect(await app.value(field(settings.data))).toBe('wlabels');
+    expect(await app.value(field(settings.data))).toBe('barchasb');
   });
 });

@@ -87,7 +87,7 @@ test('what the window shows is exactly what is printed', async () => {
 
   const label = JSON.parse(readFileSync(path, 'utf8'));
   // The pictures on the screen, put together at the places of the file, must
-  // be the picture that the `wlabels` command makes of the file.
+  // be the picture that the `barchasb` command makes of the file.
   const different = await app.run(
     async (
       objects: { type: string; x_mm: number; y_mm: number }[],

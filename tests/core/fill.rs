@@ -1,13 +1,13 @@
 //! `{name}` in an object gets the value of one row, and `Painter` draws and
 //! checks a label for a row.
 
+use barchasb::bitmap::Bitmap;
+use barchasb::columns::{Cell, calculate};
+use barchasb::dates::parse_day;
+use barchasb::fill::{fill, names_in};
+use barchasb::label::Label;
+use barchasb::painter::{Painter, Problem};
 use serde_json::{Value, json};
-use wlabels::bitmap::Bitmap;
-use wlabels::columns::{Cell, calculate};
-use wlabels::dates::parse_day;
-use wlabels::fill::{fill, names_in};
-use wlabels::label::Label;
-use wlabels::painter::{Painter, Problem};
 
 use crate::helpers::*;
 
@@ -319,7 +319,7 @@ fn a_painted_row_is_the_label_with_the_values_typed_in() {
             ]);
             let painted = painter.paint(&names, &cells, fonts).unwrap();
             let typed = label_with(name, code, price);
-            let expected = wlabels::render::render(&typed, fonts).unwrap();
+            let expected = barchasb::render::render(&typed, fonts).unwrap();
             assert_same(&painted, &dots(&expected), name);
         }
     });

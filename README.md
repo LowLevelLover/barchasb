@@ -1,21 +1,22 @@
-# wlabels
+# Barchasb (برچسب)
 
 [راهنمای فارسی](README.fa.md)
 
-wlabels is a label designer for TSPL label printers (300 dpi, up to 108 mm
-wide). It has a window, where you make a label with the mouse and print it, and
-a `wlabels` command, which previews and prints the same label files.
+Barchasb (Persian for “label”) is a label designer for TSPL label printers
+(300 dpi, up to 108 mm wide). It has a window, where you make a label with the
+mouse and print it, and a `barchasb` command, which previews and prints the same
+label files.
 
 ## Download
 
-[Releases](https://github.com/LowLevelLover/wlabels/releases) has both programs
+[Releases](https://github.com/LowLevelLover/barchasb/releases) has both programs
 for Linux (x86-64, Ubuntu 22.04 or newer, Debian 12 or newer). They need
 WebKitGTK for the window and CUPS for printing:
 
 ```sh
 sudo apt install libwebkit2gtk-4.1-0 cups-client
-tar -xzf wlabels-linux-x86_64.tar.gz
-./wlabels/wlabels-app
+tar -xzf barchasb-linux-x86_64.tar.gz
+./barchasb/barchasb-app
 ```
 
 ## Build
@@ -32,7 +33,7 @@ Build the window in the same shell, then start it there:
 ```sh
 npm ci --prefix ui
 cargo tauri build --no-bundle
-./target/release/wlabels-app
+./target/release/barchasb-app
 ```
 
 `cargo test` runs the tests of the library and the command. Run them inside the
@@ -141,10 +142,10 @@ labels come out. Every row to print is shown as a picture:
 
 ```sh
 # Save a picture of the label.
-./target/release/wlabels preview examples/test-label.json label.png
+./target/release/barchasb preview examples/test-label.json label.png
 
 # Print it: label file, printer name, number of copies.
-./target/release/wlabels print examples/test-label.json MY-PRINTER 1
+./target/release/barchasb print examples/test-label.json MY-PRINTER 1
 ```
 
 `lpstat -e` lists the names of your printers.
@@ -194,9 +195,9 @@ never flipped.
     { "type": "text", "x_mm": 5, "y_mm": 3, "width_mm": 90, "height_mm": 13,
       "text": "برچسب آزمایشی", "size_pt": 24, "weight": 700 },
     { "type": "code128", "x_mm": 15, "y_mm": 20, "width_mm": 70, "height_mm": 17,
-      "data": "WLABELS-0123456789" },
+      "data": "BARCHASB-0123456789" },
     { "type": "qr", "x_mm": 5, "y_mm": 40, "width_mm": 15, "height_mm": 15,
-      "data": "wlabels-test" }
+      "data": "barchasb-test" }
   ]
 }
 ```
@@ -363,12 +364,12 @@ Claude Code.
 
 - Common label sizes, and your own
 - Ready-made designs
-- Lists, formulas and values in the `wlabels` command
-- wlabels for Windows and macOS
+- Lists, formulas and values in the `barchasb` command
+- Barchasb for Windows and macOS
 
 ## Licence
 
-wlabels is free software under the [GNU General Public License](LICENSE),
+Barchasb is free software under the [GNU General Public License](LICENSE),
 version 3 or later.
 
 The built-in Dastkhat font is under the

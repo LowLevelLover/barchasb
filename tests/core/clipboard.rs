@@ -1,14 +1,14 @@
 //! The objects that the window puts on the clipboard.
 
+use barchasb::clipboard::read_objects;
+use barchasb::label::Object;
 use serde_json::{Value, json};
-use wlabels::clipboard::read_objects;
-use wlabels::label::Object;
 
 use crate::helpers::*;
 
 /// The text on the clipboard for these objects.
 fn copied(objects: &[Value]) -> String {
-    json!({ "wlabels": 1, "objects": objects }).to_string()
+    json!({ "barchasb": 1, "objects": objects }).to_string()
 }
 
 #[test]
@@ -43,8 +43,8 @@ fn other_texts_are_not_objects() {
         "[1]",
         "{}",
         r#"{"objects":[]}"#,
-        r#"{"wlabels":2,"objects":[]}"#,
-        r#"{"wlabels":"1","objects":[]}"#,
+        r#"{"barchasb":2,"objects":[]}"#,
+        r#"{"barchasb":"1","objects":[]}"#,
     ] {
         let read = read_objects(text).unwrap_or_else(|error| panic!("{text}: {error}"));
         assert!(read.is_none(), "{text}");

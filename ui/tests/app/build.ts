@@ -12,6 +12,6 @@ export default function build() {
   // Builds the window too, and puts its files into the program. A plain
   // `cargo build` would load them from the development server instead.
   execFileSync('cargo', ['tauri', 'build', '--no-bundle'], options);
-  // The `wlabels` command, to compare what the app prints with what it prints.
+  // The `barchasb` command, to compare what the app prints with what it prints.
   execFileSync('cargo', ['build', '--release'], options);
 }

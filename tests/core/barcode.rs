@@ -2,7 +2,7 @@
 
 use std::fs;
 
-use wlabels::bitmap::{Bitmap, mm_to_dots};
+use barchasb::bitmap::{Bitmap, mm_to_dots};
 
 use crate::helpers::*;
 

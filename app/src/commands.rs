@@ -12,18 +12,18 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::Duration;
 
+use barchasb::columns::{self, Cell, Values};
+use barchasb::dates::parse_day;
+use barchasb::fill::fill;
+use barchasb::image::Picture;
+use barchasb::label::{Column, Label, Object};
+use barchasb::list::{self, OpenList, Table};
+use barchasb::painter::{Painter, Problem};
+use barchasb::{clipboard, image, printer, render, text, tspl};
 use cosmic_text::FontSystem;
 use serde::{Deserialize, Serialize};
 use tauri::State;
 use tauri::ipc::{Channel, Response};
-use wlabels::columns::{self, Cell, Values};
-use wlabels::dates::parse_day;
-use wlabels::fill::fill;
-use wlabels::image::Picture;
-use wlabels::label::{Column, Label, Object};
-use wlabels::list::{self, OpenList, Table};
-use wlabels::painter::{Painter, Problem};
-use wlabels::{clipboard, image, printer, render, text, tspl};
 
 type Fonts<'a> = State<'a, Mutex<FontSystem>>;
 
@@ -84,7 +84,7 @@ pub async fn read_picture(path: String) -> Result<Picture, String> {
 }
 
 /// The objects in a text of the clipboard. Not set for a text that was not
-/// copied in wlabels.
+/// copied in Barchasb.
 #[tauri::command]
 pub async fn read_objects(text: String) -> Result<Option<Vec<Object>>, String> {
     clipboard::read_objects(&text)
@@ -266,7 +266,7 @@ fn write_safely(path: &Path, content: &[u8]) -> std::io::Result<()> {
     let path = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let mut temporary = path.as_os_str().to_owned();
     // A name that is clearly ours, so no file of the user is written over.
-    temporary.push(".wlabels-tmp");
+    temporary.push(".barchasb-tmp");
     let temporary = PathBuf::from(temporary);
 
     let mut file = fs::File::create(&temporary)?;

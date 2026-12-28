@@ -26,7 +26,7 @@ const disabled = () =>
     printButton(),
   );
 
-/** What the `wlabels` command gives to the fake `lp` for this label file. */
+/** What the `barchasb` command gives to the fake `lp` for this label file. */
 function printedByTheCommand(label: string, printer: string, count: string): Buffer {
   const folder = join(app.folder, 'by-command');
   mkdirSync(folder, { recursive: true });

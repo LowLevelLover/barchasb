@@ -2,10 +2,10 @@
 
 use std::collections::BTreeMap;
 
+use barchasb::columns::{Cell, Values, calculate};
+use barchasb::dates::parse_day;
+use barchasb::label::Column;
 use serde_json::{Value, json};
-use wlabels::columns::{Cell, Values, calculate};
-use wlabels::dates::parse_day;
-use wlabels::label::Column;
 
 use crate::helpers::*;
 

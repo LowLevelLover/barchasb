@@ -2,9 +2,9 @@
 
 use std::fs;
 
+use barchasb::bitmap::mm_to_dots;
 use image::imageops;
 use serde_json::Value;
-use wlabels::bitmap::mm_to_dots;
 
 use crate::helpers::*;
 use crate::picture::{l_shape, png_of};

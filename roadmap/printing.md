@@ -73,9 +73,9 @@ is used:**
 
 ### Settings of a printer
 
-They belong to the printer and not to the label, and the `wlabels` command needs them as well. So
+They belong to the printer and not to the label, and the `barchasb` command needs them as well. So
 they stand in a file of their own, `printers.json` in the settings folder of the user
-(`~/.config/wlabels/`; library `dirs` 7, which Tauri already uses):
+(`~/.config/barchasb/`; library `dirs` 7, which Tauri already uses):
 
 ```json
 { "4B-3044TH": { "darkness": 10, "speed": 3, "shift_x_mm": 0.5, "shift_y_mm": -1 } }
@@ -96,7 +96,7 @@ pub fn write(printer: &str, settings: &PrinterSettings) -> Result<(), String>
 
 - **Without settings the job is the same as today, byte for byte.**
 - `job_start` adds `DENSITY` and `SPEED` only if they are set.
-- **The shift** is done by wlabels and not by the printer: `Bitmap::shifted(x, y)` on the picture as
+- **The shift** is done by Barchasb and not by the printer: `Bitmap::shifted(x, y)` on the picture as
   it lies on the roll, in whole dots. What leaves the label is lost. It works the same on every
   printer.
 - A broken `printers.json` is an error that names the file. It is never overwritten.
@@ -113,7 +113,7 @@ pub fn write(printer: &str, settings: &PrinterSettings) -> Result<(), String>
   open.
 - The state is a hint and never blocks a print: CUPS can keep an old `media-empty`. The text says
   **The print system reports: …** (`سیستم چاپ می‌گوید: …`).
-- **Log:** `log.csv` in the data folder (`~/.local/share/wlabels/`), one line per job: time, printer,
+- **Log:** `log.csv` in the data folder (`~/.local/share/barchasb/`), one line per job: time, printer,
   label file, number of labels, rows. No values from the list. A list with serial numbers adds the
   first and the last one. The line is written after `lp` has taken the job. If the log cannot be
   written, the print counts as done and the window says so.
@@ -134,7 +134,7 @@ pub fn write(printer: &str, settings: &PrinterSettings) -> Result<(), String>
   user chooses a folder, and the files are called `label-0001.png` and so on; if one of them exists
   already, nothing is written. Copies are left out.
 - `src/export.rs` (new): `to_pdf(pages: &[&Bitmap], width_mm, height_mm) -> Result<Vec<u8>, String>`.
-- The command: `wlabels preview label.json file.pdf` works as with `.png`.
+- The command: `barchasb preview label.json file.pdf` works as with `.png`.
 
 ### Side by side
 

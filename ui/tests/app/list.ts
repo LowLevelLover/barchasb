@@ -1,7 +1,7 @@
 // A label with a list, and what the printer must get for it.
 //
 // The expected picture of a row is the same label with the values of the row
-// typed in, printed by the `wlabels` command. So a wrong value, a value of
+// typed in, printed by the `barchasb` command. So a wrong value, a value of
 // another row or a `{name}` on paper gives other bytes.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -160,7 +160,7 @@ export function parseJob(bytes: Buffer): Job {
   return { start, labels };
 }
 
-/** What the `wlabels` command sends to the fake `lp` for this label. */
+/** What the `barchasb` command sends to the fake `lp` for this label. */
 export function commandBytes(app: App, label: object, printer = 'Test_printer', copies = 1): Buffer {
   const folder = mkdtempSync(join(app.folder, 'command-'));
   const file = join(folder, 'label.json');

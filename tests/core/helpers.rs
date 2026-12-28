@@ -3,15 +3,15 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Mutex, PoisonError};
 
+use barchasb::bitmap::{Bitmap, mm_to_dots};
+use barchasb::label::Label;
+use barchasb::list::Table;
+use barchasb::render::{draw_object, render};
+use barchasb::text::load_fonts;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use cosmic_text::FontSystem;
 use serde_json::{Value, json};
-use wlabels::bitmap::{Bitmap, mm_to_dots};
-use wlabels::label::Label;
-use wlabels::list::Table;
-use wlabels::render::{draw_object, render};
-use wlabels::text::load_fonts;
 
 /// The folder with the fake `lp` and `lpstat`. Tests that run one of the two
 /// use it as their only PATH and set `CUPS_SERVER` to `NO_SERVER`, so nothing

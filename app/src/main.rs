@@ -1,4 +1,4 @@
-//! The designer window. It draws with the `wlabels` library and shows the
+//! The designer window. It draws with the `barchasb` library and shows the
 //! result in a web view.
 
 mod commands;
@@ -8,9 +8,9 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::thread;
 use std::time::Duration;
 
+use barchasb::text::load_fonts;
 use tauri::webview::PageLoadEvent;
 use tauri::{Window, WindowEvent, window::Color};
-use wlabels::text::load_fonts;
 
 /// Counts how often the window got its background back.
 static BACKGROUNDS: AtomicU32 = AtomicU32::new(0);

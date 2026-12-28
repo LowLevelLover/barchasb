@@ -172,7 +172,7 @@ One new type, because they differ only in their points:
   shrinking and Persian work as in every text. A cell that does not fit names itself in
   the message: `has no room for the text in row 2, column 1. Make the box bigger.`
 - **Right to left:** the first cell of a row stands on the left, as x does everywhere in
-  wlabels. The window offers **Turn the columns around** (`برعکس کردن ستون‌ها`) for Persian
+  Barchasb. The window offers **Turn the columns around** (`برعکس کردن ستون‌ها`) for Persian
   tables.
 - **Several texts in one object:** `Object::content` becomes `contents() -> Vec<&str>`,
   and `fill`, `names_in`, the painter and `drawnWith` go over all of them.

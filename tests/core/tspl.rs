@@ -1,8 +1,8 @@
 //! The bytes for the printer.
 
-use wlabels::bitmap::Bitmap;
-use wlabels::label::Label;
-use wlabels::tspl::{add_label, job_start, picture, to_tspl};
+use barchasb::bitmap::Bitmap;
+use barchasb::label::Label;
+use barchasb::tspl::{add_label, job_start, picture, to_tspl};
 
 use crate::helpers::*;
 

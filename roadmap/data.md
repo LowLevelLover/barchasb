@@ -255,7 +255,7 @@ Part 3:
 - Serial numbers have only digits, and do not start again every day.
 - Two people who print from the same file on a network drive at the very same moment could get the
   same number.
-- The `wlabels` command gets own values, asked values and serial numbers with
+- The `barchasb` command gets own values, asked values and serial numbers with
   [Templates, part 2](templates-and-platform.md).
 
 ## Open questions

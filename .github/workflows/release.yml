@@ -37,13 +37,13 @@ jobs:
 
       - name: Pack
         run: |
-          mkdir wlabels
-          cp target/release/wlabels target/release/wlabels-app wlabels/
-          cp README.md README.fa.md LICENSE wlabels/
-          cp assets/fonts/OFL.txt wlabels/Dastkhat-OFL.txt # the font is inside the programs
-          tar -czf wlabels-linux-x86_64.tar.gz wlabels
+          mkdir barchasb
+          cp target/release/barchasb target/release/barchasb-app barchasb/
+          cp README.md README.fa.md LICENSE barchasb/
+          cp assets/fonts/OFL.txt barchasb/Dastkhat-OFL.txt # the font is inside the programs
+          tar -czf barchasb-linux-x86_64.tar.gz barchasb
 
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" wlabels-linux-x86_64.tar.gz --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" barchasb-linux-x86_64.tar.gz --verify-tag --generate-notes

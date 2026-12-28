@@ -2,13 +2,13 @@
 
 use std::process::Command;
 
-use wlabels::printer;
-use wlabels::text::{font_names, load_fonts};
+use barchasb::printer;
+use barchasb::text::{font_names, load_fonts};
 
 use crate::helpers::*;
 
 /// Set in the extra run of this test program that asks for the printers.
-const ASK: &str = "WLABELS_TEST_ASK_PRINTERS";
+const ASK: &str = "BARCHASB_TEST_ASK_PRINTERS";
 
 #[test]
 fn font_names_are_sorted_each_once_and_every_one_can_be_used() {

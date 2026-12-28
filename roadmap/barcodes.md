@@ -1,6 +1,6 @@
 # Barcodes
 
-Every barcode that gLabels, Label LIVE and BarTender UltraLite have and wlabels
+Every barcode that gLabels, Label LIVE and BarTender UltraLite have and Barchasb
 does not. The bars come from libraries, not from encoders of our own.
 
 Read [the rules for every part](README.md#rules-for-every-part) first.
@@ -52,7 +52,7 @@ qrcode-ai-gs1 = "0.14.2"
 
 `anyd` and `qrcode-ai-gs1` are young and have few users. So their bars are checked
 against fixed patterns from Zint in the tests, and `Cargo.lock` holds the exact
-version. Not taken: `bwipp-rs` (does not fit the `image` version of wlabels),
+version. Not taken: `bwipp-rs` (does not fit the `image` version of Barchasb),
 `barcodes` (no MSI and no POSTNET), `zint-sys` (C code).
 
 What the trial showed, and what the code must do:
@@ -343,7 +343,7 @@ Part 1:
 
 Part 2:
 
-10. `test` ZXing reads Data Matrix, PDF417 and Aztec with `WLABELS-12345` and with
+10. `test` ZXing reads Data Matrix, PDF417 and Aztec with `BARCHASB-12345` and with
     `سلام ۱۲۳ کالا`.
 11. `test` ZXing reads `(01)09506000134352(10)ABC123(17)261231` from GS1-128 and GS1
     Data Matrix as `010950600013435210ABC123<GS>17261231`: the separator stands only

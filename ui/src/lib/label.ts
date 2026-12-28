@@ -222,7 +222,7 @@ export function newObject(type: ObjectType, label: Label): LabelObject {
     case 'code128':
       return { id, type, ...box(50, 15), data: '12345678', show_text: true };
     case 'qr':
-      return { id, type, ...box(15, 15), data: 'wlabels' };
+      return { id, type, ...box(15, 15), data: 'barchasb' };
     case 'ean13':
       return { id, type, ...box(40, 20), data: '400638133393', show_text: true };
     case 'barcode':

@@ -18,9 +18,9 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 /** Where the programs are built. Set CARGO_TARGET_DIR to leave `target/` alone. */
 const target = process.env.CARGO_TARGET_DIR ?? join(root, 'target');
-const APP = join(target, 'release/wlabels-app');
-/** The `wlabels` command. */
-export const CLI = join(target, 'release/wlabels');
+const APP = join(target, 'release/barchasb-app');
+/** The `barchasb` command. */
+export const CLI = join(target, 'release/barchasb');
 export const FAKE_LP = join(root, 'tests/data/fake-lp');
 export const NO_SERVER = '127.0.0.1:1';
 export const ROOT = root;
@@ -192,7 +192,7 @@ export class App {
    */
   static async start({ dark = false, motion = false, variables = {} } = {}): Promise<App> {
     if (!existsSync(APP)) throw new Error(`${APP} is missing`);
-    const folder = mkdtempSync(join(tmpdir(), 'wlabels-'));
+    const folder = mkdtempSync(join(tmpdir(), 'barchasb-'));
     // The variables that keep the printer and the user safe come last.
     const env = { ...environment(folder), ...variables, ...sealed(folder) };
     if (dark) env.GTK_THEME = 'Adwaita:dark';

@@ -2,7 +2,7 @@
 
 use std::fs;
 
-use wlabels::bitmap::Bitmap;
+use barchasb::bitmap::Bitmap;
 
 use crate::helpers::*;
 

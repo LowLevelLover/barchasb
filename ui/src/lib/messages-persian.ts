@@ -1,5 +1,5 @@
 // The messages of the app in Persian. The app writes them in English, also for
-// the `wlabels` command; here each one is found again by its words. A unit test
+// the `barchasb` command; here each one is found again by its words. A unit test
 // reads the source of the app and fails if a message is missing here.
 
 /**

@@ -1,5 +1,5 @@
 {
-  description = "wlabels, a label designer";
+  description = "Barchasb, a label designer";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 

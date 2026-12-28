@@ -52,7 +52,7 @@ export function readPicture(path: string): Promise<Picture> {
 }
 
 /** The objects in a text of the clipboard, or `null` for a text that was not
-    copied in wlabels. */
+    copied in Barchasb. */
 export function readObjects(text: string): Promise<FileObject[] | null> {
   return invoke('read_objects', { text });
 }

@@ -20,7 +20,7 @@ function inTurn(action: () => Promise<void>) {
 function copy(objects: LabelObject[]) {
   if (objects.length === 0) return;
   // Made now: the objects can be other ones when its turn comes.
-  const text = JSON.stringify({ wlabels: 1, objects: objects.map(toFileObject) });
+  const text = JSON.stringify({ barchasb: 1, objects: objects.map(toFileObject) });
   inTurn(() => writeText(text));
 }
 

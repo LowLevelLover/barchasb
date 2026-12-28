@@ -66,7 +66,7 @@ test('every message of the app has a translation', () => {
     /^(a number|a date|could not start the window|lp was started with .*|(SIZE|CLS|PRINT|Column)\b.*|Code (39|93)|ISBN \{.*\}|(\{[\w:]+\}[- ]?)+)$/;
   const messages = ['src', 'app/src'].flatMap((folder) =>
     readdirSync(join(ROOT, folder))
-      // The command `wlabels` speaks English.
+      // The command `barchasb` speaks English.
       .filter((file) => file.endsWith('.rs') && !(folder === 'src' && file === 'main.rs'))
       .flatMap((file) => rustTexts(readFileSync(join(ROOT, folder, file), 'utf8')))
       .filter((text) => /[a-z]/i.test(text) && text.includes(' ') && !others.test(text)),

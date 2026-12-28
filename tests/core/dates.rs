@@ -4,8 +4,8 @@
 //! year from 1300 to 1501 by the calendar of Node (`make.mjs` wrote it and
 //! checked every day in between).
 
-use wlabels::dates::{Day, add_months, parse_day, show_day};
-use wlabels::label::DateStyle;
+use barchasb::dates::{Day, add_months, parse_day, show_day};
+use barchasb::label::DateStyle;
 
 const YEARS: &str = include_str!("../data/dates/persian-years.txt");
 

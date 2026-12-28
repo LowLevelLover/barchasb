@@ -1,8 +1,8 @@
 //! Reading the JSON file and the size of the picture.
 
+use barchasb::bitmap::mm_to_dots;
+use barchasb::label::{DotSize, ImageStyle, Label, Object, ValuePlace, VerticalAlign};
 use serde_json::{Value, json};
-use wlabels::bitmap::mm_to_dots;
-use wlabels::label::{DotSize, ImageStyle, Label, Object, ValuePlace, VerticalAlign};
 
 use crate::helpers::*;
 

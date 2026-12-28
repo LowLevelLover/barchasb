@@ -34,7 +34,7 @@ beforeEach(async () => {
 
 const copyText = (text: string) => app.invoke('plugin:clipboard-manager|write_text', { text });
 const clipboard = () => app.invoke<string>('plugin:clipboard-manager|read_text');
-const ours = (...objects: object[]) => JSON.stringify({ wlabels: 1, objects });
+const ours = (...objects: object[]) => JSON.stringify({ barchasb: 1, objects });
 
 const count = () => app.count('[data-label] [data-object]');
 const selected = () => app.count('[data-label] [aria-pressed="true"]');
@@ -89,7 +89,7 @@ test('an empty clipboard and texts of other programs are left alone', async () =
     'hello',
     '[1]',
     '{"objects":[]}',
-    '{"wlabels":2,"objects":[]}',
+    '{"barchasb":2,"objects":[]}',
     ours(),
   ]) {
     await copyText(text);
@@ -113,8 +113,8 @@ describe('copy and paste', () => {
     await waitFor(async () => (await clipboard()).startsWith('{'), 'the copy');
     // The text also works in another window: our mark and the objects, without ids.
     const copy = JSON.parse(await clipboard());
-    expect(Object.keys(copy).sort()).toEqual(['objects', 'wlabels']);
-    expect(copy.wlabels).toBe(1);
+    expect(Object.keys(copy).sort()).toEqual(['barchasb', 'objects']);
+    expect(copy.barchasb).toBe(1);
     expect(places(copy.objects)).toEqual(places(originals));
     expect(copy.objects.some((one: object) => 'id' in one)).toBe(false);
 

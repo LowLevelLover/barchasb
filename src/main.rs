@@ -1,16 +1,16 @@
-//! The `wlabels` command.
+//! The `barchasb` command.
 
 use std::process::ExitCode;
 
-use wlabels::bitmap::Bitmap;
-use wlabels::label::Label;
-use wlabels::printer;
-use wlabels::render::render;
-use wlabels::text::load_fonts;
-use wlabels::tspl::to_tspl;
+use barchasb::bitmap::Bitmap;
+use barchasb::label::Label;
+use barchasb::printer;
+use barchasb::render::render;
+use barchasb::text::load_fonts;
+use barchasb::tspl::to_tspl;
 
-const USAGE: &str = "wlabels preview <label.json> <picture.png>
-wlabels print <label.json> <printer> <copies>";
+const USAGE: &str = "barchasb preview <label.json> <picture.png>
+barchasb print <label.json> <printer> <copies>";
 
 fn main() -> ExitCode {
     // `args_os`, because `args` crashes on an argument that is not UTF-8.
@@ -65,7 +65,7 @@ fn draw(label_file: &str) -> Result<(Label, Bitmap), String> {
     if label.needs_values() {
         return Err(
             "This label takes values from a list, a formula or {today}. \
-                    The wlabels command cannot fill them in: print it from the window."
+                    The barchasb command cannot fill them in: print it from the window."
                 .to_string(),
         );
     }

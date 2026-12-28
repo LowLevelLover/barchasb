@@ -4,10 +4,10 @@
 use std::fs;
 use std::ops::Range;
 
+use barchasb::bitmap::{Bitmap, mm_to_dots};
+use barchasb::label::Label;
+use barchasb::text::font_names;
 use serde_json::{Value, json};
-use wlabels::bitmap::{Bitmap, mm_to_dots};
-use wlabels::label::Label;
-use wlabels::text::font_names;
 
 use crate::helpers::*;
 

@@ -1,8 +1,8 @@
 //! Rectangle, ellipse and line.
 
-use wlabels::bitmap::{Bitmap, mm_to_dots};
-use wlabels::label::Label;
-use wlabels::tspl::to_tspl;
+use barchasb::bitmap::{Bitmap, mm_to_dots};
+use barchasb::label::Label;
+use barchasb::tspl::to_tspl;
 
 use crate::helpers::*;
 

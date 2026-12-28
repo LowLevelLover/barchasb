@@ -1,7 +1,7 @@
 # Templates, the command, Windows and Mac
 
-Label sizes and ready designs to start from, lists in the `wlabels` command, and
-wlabels on Windows and macOS.
+Label sizes and ready designs to start from, lists in the `barchasb` command, and
+Barchasb on Windows and macOS.
 
 Read [the rules for every part](README.md#rules-for-every-part) first.
 
@@ -16,7 +16,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 - **Label sizes:** the common ones, and your own with a name
 - **Ready-made designs:** price tag, shop shelf, address, food with expiry date, asset tag …
   and your own designs
-- **The `wlabels` command** prints lists, formulas and dates, and takes values from the command line
+- **The `barchasb` command** prints lists, formulas and dates, and takes values from the command line
 - **Windows and macOS**
 
 ## What is there today
@@ -24,7 +24,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 - A new label is always 100 x 60 mm with a gap of 2 mm (`emptyLabel`, `ui/src/lib/label.ts:109`), and
   `files.newLabel` (`files.svelte.ts:60`) makes it at once.
 - `examples/` has four files. They are not part of the app.
-- `src/main.rs`: `wlabels preview <label.json> <picture.png>` and `wlabels print <label.json>
+- `src/main.rs`: `barchasb preview <label.json> <picture.png>` and `barchasb print <label.json>
   <printer> <copies>`. Labels with values are refused (`needs_values`, line 65).
 - `src/list.rs`, `src/columns.rs` and `src/painter.rs` already do everything that a list needs; only
   the app uses them.
@@ -63,7 +63,7 @@ used size, so it is as fast as today.
   production and expiry date (with `examples/products.csv` as the model), address label, asset tag with
   QR code, box label with big text. Only the built-in font and pictures of our own.
 - **My designs:** **Save as design…** (`ذخیره به‌عنوان طرح…`) in the menu of **Save as** writes the label into the data
-  folder (`~/.local/share/wlabels/designs/`). A design can be deleted in the dialog, after a question.
+  folder (`~/.local/share/barchasb/designs/`). A design can be deleted in the dialog, after a question.
 - A design with a list keeps the path of the list only as a full path, as every label file outside the
   folder of its list.
 - Opening a design that is made for another size keeps its own size. A choice to fit it to the chosen
@@ -72,9 +72,9 @@ used size, so it is as fast as today.
 ## Design of part 2
 
 ```
-wlabels preview <label.json> <picture.png>  [--row N] [--set name=value]...
-wlabels print   <label.json> <printer> <copies> [--rows 1-5,8] [--set name=value]... [--dry-run]
-wlabels printers
+barchasb preview <label.json> <picture.png>  [--row N] [--set name=value]...
+barchasb print   <label.json> <printer> <copies> [--rows 1-5,8] [--set name=value]... [--dry-run]
+barchasb printers
 ```
 
 - **The old commands stay as they are.** A label without values gives the same bytes as before.
@@ -125,9 +125,9 @@ files:
 
 | Runner | Result |
 |---|---|
-| `ubuntu-22.04` | `wlabels-linux-x86_64.tar.gz`, as today |
-| `windows-latest` | `wlabels-windows-setup.exe` (NSIS), and a ZIP with `wlabels.exe` |
-| `macos-latest` | `wlabels-macos-arm64.dmg` and `wlabels-macos-x86_64.dmg` (target `x86_64-apple-darwin`), with the command inside |
+| `ubuntu-22.04` | `barchasb-linux-x86_64.tar.gz`, as today |
+| `windows-latest` | `barchasb-windows-setup.exe` (NSIS), and a ZIP with `barchasb.exe` |
+| `macos-latest` | `barchasb-macos-arm64.dmg` and `barchasb-macos-x86_64.dmg` (target `x86_64-apple-darwin`), with the command inside |
 
 - The other two run `cargo test` as well. The tests that need `zbarimg` or the fake `lp` (shell scripts)
   are left out on Windows. The tests of the window stay on Linux.
@@ -184,8 +184,8 @@ Part 1:
 
 Part 2:
 
-6. `test` `wlabels print examples/test-label.json X 1` sends the same bytes as before.
-7. `test` `wlabels print examples/products.json X 1` sends the same bytes as the window for all rows on the
+6. `test` `barchasb print examples/test-label.json X 1` sends the same bytes as before.
+7. `test` `barchasb print examples/products.json X 1` sends the same bytes as the window for all rows on the
    same day.
 8. `test` `--rows 2`, `--rows 1-2`, `--rows 9`, `--rows x`: two prints and two errors.
 9. `test` A row with a wrong EAN-13: exit code 1, the row is named, `lp` was not started.
@@ -198,7 +198,7 @@ Part 3:
 
 13. `test` On all three systems the preview of `examples/all-objects.json` has the same dots, compared by a
     checksum in the workflow.
-14. `test` The workflow gives a file for each system, and `wlabels preview` runs from each of them.
+14. `test` The workflow gives a file for each system, and `barchasb preview` runs from each of them.
 15. `test` A label that was saved with `\` in the path of its list opens on Linux.
 16. By a person: start, open, save, print one label, on Windows and on a Mac.
 

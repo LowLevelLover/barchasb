@@ -188,7 +188,7 @@ describe('writing a list', () => {
       writeFileSync(file(name), 'mine');
       await expect(saveList(file(name), table)).rejects.toThrow('.csv');
       expect(readFileSync(file(name), 'utf8')).toBe('mine');
-      expect(existsSync(file(`${name}.wlabels-tmp`))).toBe(false);
+      expect(existsSync(file(`${name}.barchasb-tmp`))).toBe(false);
     },
   );
 
@@ -235,13 +235,13 @@ describe('writing a list', () => {
     const { table: read } = await readList(file('a.csv'));
     await saveList(file('a.csv'), newer, read);
     expect(readFileSync(file('a.csv'), 'utf8')).toMatch(/^name;price\r?\na;2\r?\n$/);
-    expect(existsSync(file('a.csv.wlabels-tmp'))).toBe(false);
+    expect(existsSync(file('a.csv.barchasb-tmp'))).toBe(false);
   });
 
   test('a new file has a BOM and commas, and a failed write leaves the old one', async () => {
     await saveList(file('new.csv'), table);
     expect(readFileSync(file('new.csv'), 'utf8')).toMatch(/^\uFEFFname,price\r?\na,1\r?\n$/);
-    mkdirSync(file('new.csv.wlabels-tmp'));
+    mkdirSync(file('new.csv.barchasb-tmp'));
     await expect(saveList(file('new.csv'), newer)).rejects.toThrow('Could not save');
     expect(readFileSync(file('new.csv'), 'utf8')).toContain('a,1');
   });

@@ -1,25 +1,26 @@
 <div dir="rtl">
 
-# wlabels
+# برچسب (Barchasb)
 
 [English](README.md)
 
-wlabels برنامه‌ای برای طراحی و چاپ برچسب است، برای چاپگرهای برچسب TSPL (با دقت
-۳۰۰ نقطه در اینچ و عرض حداکثر ۱۰۸ میلی‌متر). برچسب را با ماوس می‌سازید و همان‌جا
-چاپ می‌کنید: یک برچسب ساده، یا برای هر کالای یک لیست Excel یک برچسب.
+«برچسب» (Barchasb) برنامه‌ای برای طراحی و چاپ برچسب است، برای چاپگرهای برچسب
+TSPL (با دقت ۳۰۰ نقطه در اینچ و عرض حداکثر ۱۰۸ میلی‌متر). برچسب را با ماوس
+می‌سازید و همان‌جا چاپ می‌کنید: یک برچسب ساده، یا برای هر کالای یک لیست Excel یک
+برچسب.
 
 ## نصب
 
 برنامهٔ آماده برای لینوکس (x86-64، اوبونتو ۲۲٫۰۴ یا دبیان ۱۲ به بالا) در
-[صفحهٔ Releases](https://github.com/LowLevelLover/wlabels/releases) است. فایل را
+[صفحهٔ Releases](https://github.com/LowLevelLover/barchasb/releases) است. فایل را
 دانلود کنید و این دستورها را اجرا کنید:
 
 </div>
 
 ```sh
 sudo apt install libwebkit2gtk-4.1-0 cups-client
-tar -xzf wlabels-linux-x86_64.tar.gz
-./wlabels/wlabels-app
+tar -xzf barchasb-linux-x86_64.tar.gz
+./barchasb/barchasb-app
 ```
 
 <div dir="rtl">
@@ -34,7 +35,7 @@ tar -xzf wlabels-linux-x86_64.tar.gz
 nix develop
 npm ci --prefix ui
 cargo tauri build --no-bundle
-./target/release/wlabels-app
+./target/release/barchasb-app
 ```
 
 <div dir="rtl">
@@ -152,7 +153,7 @@ months({today}, 6)
   تا جا شود، چیزی روی چیز دیگری افتاده، مقداری زیر چیز دیگری پنهان شده، یا مقداری
   خالی است.
 
-## دستور wlabels و شکل فایل‌ها
+## دستور `barchasb` و شکل فایل‌ها
 
 برچسب را از خط فرمان هم می‌شود چاپ کرد. این بخش و شکل فایل‌های برچسب در
 [راهنمای انگلیسی](README.md#the-command) توضیح داده شده است.
@@ -175,13 +176,13 @@ months({today}, 6)
 - **[چاپ و برچسب](roadmap/printing.md):** پررنگی، سرعت و جابه‌جایی چاپ، وضعیت چاپگر و
   فهرست چاپ‌ها، فایل PDF و PNG، چند برچسب کنار هم، برچسب گرد، رول پیوسته و رول با علامت
   سیاه، چاپگرهای دیگر (ZPL، ۲۰۳ و ۶۰۰ نقطه، چاپگر معمولی) و برگهٔ برچسب
-- **[طرح آماده، دستور wlabels، ویندوز و مک](roadmap/templates-and-platform.md):**
-  اندازه‌های رایج و اندازه‌های خودتان، طرح‌های آماده، چاپ لیست با دستور `wlabels`، و
+- **[طرح آماده، دستور `barchasb`، ویندوز و مک](roadmap/templates-and-platform.md):**
+  اندازه‌های رایج و اندازه‌های خودتان، طرح‌های آماده، چاپ لیست با دستور `barchasb`، و
   برنامه برای ویندوز و مک
 
 ## مجوز
 
-wlabels نرم‌افزار آزاد است، با مجوز [GNU GPL](LICENSE) نسخهٔ ۳ یا بالاتر. فونت
+«برچسب» نرم‌افزار آزاد است، با مجوز [GNU GPL](LICENSE) نسخهٔ ۳ یا بالاتر. فونت
 Dastkhat که همراه برنامه است مجوز [SIL Open Font License](assets/fonts/OFL.txt) دارد.
 
 </div>

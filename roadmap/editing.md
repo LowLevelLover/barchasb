@@ -80,8 +80,8 @@ The order in the file is the order on paper: a later object lies on top.
 
 ### Clipboard
 
-- The text on the clipboard is `{"wlabels":1,"objects":[…]}`, with the objects as in a
-  label file. So it also works between two windows of wlabels.
+- The text on the clipboard is `{"barchasb":1,"objects":[…]}`, with the objects as in a
+  label file. So it also works between two windows of Barchasb.
 - Library: `tauri-plugin-clipboard-manager` 2.5 (MIT or Apache-2.0), with only
   `clipboard-manager:allow-read-text` and `allow-write-text` in
   `app/capabilities/`. The clipboard of the browser itself is not used: WebKitGTK may
@@ -89,7 +89,7 @@ The order in the file is the order on paper: a later object lies on top.
 - New command in `app/src/commands.rs`:
 
   ```rust
-  /// The objects in a text that was copied in wlabels. Not set for any other text.
+  /// The objects in a text that was copied in Barchasb. Not set for any other text.
   pub async fn read_objects(text: String) -> Result<Option<Vec<Object>>, String>
   ```
 
@@ -250,7 +250,7 @@ Part 1:
 7. `browser` A pasted group is a new group. Cut and paste keeps it.
 8. `browser` Pasting a 90 mm wide object into a 50 mm label makes it fit.
 9. `browser` With other text on the clipboard, or
-   `{"wlabels":1,"objects":[{"type":"text"}]}`, the label does not change; the second
+   `{"barchasb":1,"objects":[{"type":"text"}]}`, the label does not change; the second
    shows an error.
 10. `browser` Ctrl+C in a text field copies the letters, not the object. All keys also
     work with a Persian keyboard layout.
@@ -280,7 +280,7 @@ Part 3:
 
 ## Known limits
 
-- The clipboard holds objects of wlabels only. Pictures and texts from other programs
+- The clipboard holds objects of Barchasb only. Pictures and texts from other programs
   are not pasted.
 - There is no "one step to the front".
 - The grid starts at the top left corner and cannot be moved.
