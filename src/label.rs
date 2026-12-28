@@ -234,6 +234,7 @@ pub struct Barcode {
 /// How the value of a barcode is written, if at all.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ValueText {
+    /// A 2D code, such as a Data Matrix, never has its value written.
     #[serde(default = "default_show_text")]
     pub show_text: bool,
     #[serde(default = "default_font", skip_serializing_if = "is_default_font")]
@@ -271,6 +272,17 @@ pub enum Kind {
     Code39,
     Code93,
     Codabar,
+    DataMatrix,
+    Pdf417,
+    Aztec,
+    Gs1_128,
+    Gs1DataMatrix,
+    DatabarOmni,
+    DatabarStacked,
+    DatabarStackedOmni,
+    DatabarLimited,
+    DatabarExpanded,
+    DatabarExpandedStacked,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -689,6 +701,17 @@ impl Kind {
             Kind::Code39 => "code39",
             Kind::Code93 => "code93",
             Kind::Codabar => "codabar",
+            Kind::DataMatrix => "data_matrix",
+            Kind::Pdf417 => "pdf417",
+            Kind::Aztec => "aztec",
+            Kind::Gs1_128 => "gs1_128",
+            Kind::Gs1DataMatrix => "gs1_data_matrix",
+            Kind::DatabarOmni => "databar_omni",
+            Kind::DatabarStacked => "databar_stacked",
+            Kind::DatabarStackedOmni => "databar_stacked_omni",
+            Kind::DatabarLimited => "databar_limited",
+            Kind::DatabarExpanded => "databar_expanded",
+            Kind::DatabarExpandedStacked => "databar_expanded_stacked",
         }
     }
 
@@ -698,7 +721,11 @@ impl Kind {
         match self {
             Kind::UpcA => Some(12),
             Kind::UpcE | Kind::Ean8 => Some(8),
-            Kind::Itf14 => Some(14),
+            Kind::Itf14
+            | Kind::DatabarOmni
+            | Kind::DatabarStacked
+            | Kind::DatabarStackedOmni
+            | Kind::DatabarLimited => Some(14),
             _ => None,
         }
     }

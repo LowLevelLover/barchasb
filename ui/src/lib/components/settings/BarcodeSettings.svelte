@@ -6,6 +6,7 @@
   import {
     KIND_GROUPS,
     KIND_NAMES,
+    KINDS_WITHOUT_VALUE,
     SAMPLES,
     SHOP_KINDS,
     type BarcodeObject,
@@ -70,7 +71,7 @@
   onchange={(data) => changeObject(object, { data })}
 />
 
-{#if object.type !== 'qr'}
+{#if object.type !== 'qr' && !(object.type === 'barcode' && KINDS_WITHOUT_VALUE.includes(object.kind))}
   <label class="flex items-center justify-between gap-2 text-sm">
     {texts.settings.showText}
     <Switch

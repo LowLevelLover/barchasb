@@ -1,14 +1,26 @@
 //! Draws the barcodes of the other kinds: those of shop products besides
-//! EAN-13, and those of cartons and stock.
+//! EAN-13, those of cartons and stock, the 2D codes and those of GS1.
 
 use cosmic_text::FontSystem;
-use rxing::BarcodeFormat;
+use datamatrix::{DataMatrix, Segment, SymbolList};
+use rxing::common::BitMatrix;
+use rxing::{BarcodeFormat, EncodeHints};
 
-use crate::barcode::draw_bars_and_value;
+use crate::barcode::{character_set, draw_bars_and_value, draw_squares, encode, not_made};
 use crate::bitmap::Bitmap;
+use crate::databar::draw_databar;
 use crate::ean::{EAN_8, EAN_13, UPC_A, UPC_E, draw_shop_code, full_gtin, full_upc_e, isbn_digits};
+use crate::gs1::element_string;
 use crate::label::{Barcode, Kind};
 use crate::text::Shrunk;
+
+/// The most digits that the biggest Aztec holds. rxing needs many seconds to
+/// refuse longer data.
+const MOST_AZTEC_BYTES: usize = 3832;
+/// The most characters of a GS1-128, without the brackets.
+const MOST_GS1_128_CHARACTERS: usize = 48;
+/// The number that says in a Data Matrix that the text is UTF-8.
+const UTF_8_ECI: u32 = 26;
 
 pub fn draw_barcode(
     bitmap: &mut Bitmap,
@@ -63,7 +75,83 @@ pub fn draw_barcode(
             let format = BarcodeFormat::CODABAR;
             draw_bars_and_value(bitmap, area, format, &bars, data, value, fonts)
         }
+        Kind::DataMatrix => {
+            let text = Segment::Data(data.as_bytes());
+            let parts = if data.is_ascii() {
+                vec![text]
+            } else {
+                vec![Segment::Eci(UTF_8_ECI), text]
+            };
+            draw_squares(bitmap, &data_matrix(&parts)?, 1)?;
+            Ok(None)
+        }
+        Kind::Pdf417 => draw_rxing_squares(bitmap, data, BarcodeFormat::PDF_417, 2),
+        Kind::Aztec => {
+            if data.len() > MOST_AZTEC_BYTES {
+                return Err(not_made(format!("more than {MOST_AZTEC_BYTES} bytes")));
+            }
+            draw_rxing_squares(bitmap, data, BarcodeFormat::AZTEC, 1)
+        }
+        Kind::Gs1_128 => {
+            let elements = element_string(data)?;
+            if elements.len() > MOST_GS1_128_CHARACTERS {
+                return Err(format!(
+                    "holds at most {MOST_GS1_128_CHARACTERS} characters."
+                ));
+            }
+            // FNC1, which rxing takes as \u{f1}, marks GS1 data and ends a field.
+            let bars = format!("\u{f1}{}", elements.replace('\u{1d}', "\u{f1}"));
+            let format = BarcodeFormat::CODE_128;
+            draw_bars_and_value(bitmap, area, format, &bars, data, value, fonts)
+        }
+        Kind::Gs1DataMatrix => {
+            let elements = element_string(data)?;
+            // FNC1 marks GS1 data and ends a field.
+            let parts: Vec<Segment> = elements
+                .split('\u{1d}')
+                .flat_map(|part| [Segment::Fnc1, Segment::Data(part.as_bytes())])
+                .collect();
+            draw_squares(bitmap, &data_matrix(&parts)?, 1)?;
+            Ok(None)
+        }
+        Kind::DatabarOmni
+        | Kind::DatabarStacked
+        | Kind::DatabarStackedOmni
+        | Kind::DatabarLimited
+        | Kind::DatabarExpanded
+        | Kind::DatabarExpandedStacked => draw_databar(bitmap, barcode, fonts),
     }
+}
+
+/// Draws a 2D code that rxing makes, with `white` modules of border.
+fn draw_rxing_squares(
+    bitmap: &mut Bitmap,
+    data: &str,
+    format: BarcodeFormat,
+    white: i32,
+) -> Result<Option<Shrunk>, String> {
+    let hints = EncodeHints {
+        Margin: Some("0".to_string()),
+        CharacterSet: character_set(data),
+        ..EncodeHints::default()
+    };
+    let squares = encode(data, format, &hints)?;
+    draw_squares(bitmap, &squares, white)?;
+    Ok(None)
+}
+
+/// The squares of a Data Matrix. Those of rxing cannot always be read, so
+/// another library makes them.
+fn data_matrix(parts: &[Segment]) -> Result<BitMatrix, String> {
+    let code = DataMatrix::encode_segments(parts, SymbolList::default().enforce_square())
+        .map_err(not_made)?;
+    let squares = code.bitmap();
+    let mut matrix =
+        BitMatrix::new(squares.width() as u32, squares.height() as u32).map_err(not_made)?;
+    for (x, y) in squares.pixels() {
+        matrix.set(x as u32, y as u32);
+    }
+    Ok(matrix)
 }
 
 /// Says which code cannot hold the data.

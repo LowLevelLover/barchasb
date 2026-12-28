@@ -10,16 +10,19 @@ members = ["app"]
 default-members = ["."]
 
 [dependencies]
+anyd = { version = "0.3.1", default-features = false, features = ["std", "encode", "databar"] }
 base64 = "0.22"
 calamine = "0.41"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 cosmic-text = "0.19"
 csv = "1"
+datamatrix = "0.4.1"
 dirs = "7"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "gif", "webp"] }
 png = "0.18"
+qrcode-ai-gs1 = "0.14.2"
 resvg = { version = "0.51", default-features = false, features = ["raster-images"] }
-rxing = { version = "0.9", default-features = false, features = ["encoders", "qrcode", "oned", "encoding_rs"] }
+rxing = { version = "0.9", default-features = false, features = ["encoders", "qrcode", "oned", "encoding_rs", "pdf417", "aztec"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 zeno = "0.3"

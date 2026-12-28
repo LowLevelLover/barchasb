@@ -61,16 +61,51 @@ export type Ean13Object = Area & ValueText & { type: 'ean13'; data: string };
 
 /** The kinds of the button “More codes”. */
 export type Kind =
-  'upc_a' | 'upc_e' | 'ean8' | 'isbn' | 'itf14' | 'code39' | 'code93' | 'codabar';
+  | 'upc_a'
+  | 'upc_e'
+  | 'ean8'
+  | 'isbn'
+  | 'itf14'
+  | 'code39'
+  | 'code93'
+  | 'codabar'
+  | 'data_matrix'
+  | 'pdf417'
+  | 'aztec'
+  | 'gs1_128'
+  | 'gs1_data_matrix'
+  | 'databar_omni'
+  | 'databar_stacked'
+  | 'databar_stacked_omni'
+  | 'databar_limited'
+  | 'databar_expanded'
+  | 'databar_expanded_stacked';
 export type BarcodeObject = Area & ValueText & { type: 'barcode'; kind: Kind; data: string };
 
 /** The kinds with digits between their bars. Only the font of these can be chosen. */
 export const SHOP_KINDS: Kind[] = ['upc_a', 'upc_e', 'ean8', 'isbn'];
 
+/** The 2D codes. Their value is never written. */
+export const KINDS_WITHOUT_VALUE: Kind[] = ['data_matrix', 'pdf417', 'aztec', 'gs1_data_matrix'];
+
 /** All kinds, in the groups that the window shows. */
-export const KIND_GROUPS: { group: 'shop' | 'stock'; kinds: Kind[] }[] = [
+export const KIND_GROUPS: { group: 'shop' | 'stock' | 'square' | 'gs1'; kinds: Kind[] }[] = [
   { group: 'shop', kinds: SHOP_KINDS },
   { group: 'stock', kinds: ['itf14', 'code39', 'code93', 'codabar'] },
+  { group: 'square', kinds: ['data_matrix', 'pdf417', 'aztec'] },
+  {
+    group: 'gs1',
+    kinds: [
+      'gs1_128',
+      'gs1_data_matrix',
+      'databar_omni',
+      'databar_stacked',
+      'databar_stacked_omni',
+      'databar_limited',
+      'databar_expanded',
+      'databar_expanded_stacked',
+    ],
+  },
 ];
 
 /** The same in every language. */
@@ -83,6 +118,17 @@ export const KIND_NAMES: Record<Kind, string> = {
   code39: 'Code 39',
   code93: 'Code 93',
   codabar: 'Codabar',
+  data_matrix: 'Data Matrix',
+  pdf417: 'PDF417',
+  aztec: 'Aztec',
+  gs1_128: 'GS1-128',
+  gs1_data_matrix: 'GS1 Data Matrix',
+  databar_omni: 'DataBar Omni',
+  databar_stacked: 'DataBar Stacked',
+  databar_stacked_omni: 'DataBar Stacked Omni',
+  databar_limited: 'DataBar Limited',
+  databar_expanded: 'DataBar Expanded',
+  databar_expanded_stacked: 'DataBar Expanded Stacked',
 };
 
 /** The data of a new barcode. */
@@ -95,6 +141,26 @@ export const SAMPLES: Record<Kind, string> = {
   code39: '12345678',
   code93: '12345678',
   codabar: '12345678',
+  data_matrix: 'barchasb',
+  pdf417: 'barchasb',
+  aztec: 'barchasb',
+  gs1_128: '(01)09506000134352(10)ABC',
+  gs1_data_matrix: '(01)09506000134352(10)ABC',
+  databar_omni: '0950600013435',
+  databar_stacked: '0950600013435',
+  databar_stacked_omni: '0950600013435',
+  databar_limited: '0950600013435',
+  databar_expanded: '(01)09506000134352(10)ABC',
+  databar_expanded_stacked: '(01)09506000134352(10)ABC',
+};
+
+/** The width and height in mm of a new barcode of these kinds. All others are 50 x 15. */
+const KIND_BOXES: Partial<Record<Kind, [width: number, height: number]>> = {
+  data_matrix: [15, 15],
+  aztec: [15, 15],
+  gs1_data_matrix: [15, 15],
+  databar_stacked_omni: [35, 23],
+  databar_expanded_stacked: [35, 23],
 };
 export type RectangleObject = Area & {
   type: 'rectangle';
@@ -211,8 +277,9 @@ export function objectName(object: LabelObject): string {
   return object.type === 'barcode' ? KIND_NAMES[object.kind] : texts.objectNames[object.type];
 }
 
-/** A new object with good starting values, in the middle of the label. */
-export function newObject(type: ObjectType, label: Label): LabelObject {
+/** A new object with good starting values, in the middle of the label. `kind` is
+    only for a barcode of “More codes”. */
+export function newObject(type: ObjectType, label: Label, kind: Kind = 'code39'): LabelObject {
   const box = (width: number, height: number): Box => {
     const width_mm = Math.min(width, label.width_mm);
     const height_mm = Math.min(height, label.height_mm);
@@ -243,8 +310,10 @@ export function newObject(type: ObjectType, label: Label): LabelObject {
       return { id, type, ...box(15, 15), data: 'barchasb' };
     case 'ean13':
       return { id, type, ...box(40, 20), data: '400638133393', show_text: true };
-    case 'barcode':
-      return { id, type, ...box(50, 15), kind: 'code39', data: SAMPLES.code39, show_text: true };
+    case 'barcode': {
+      const [width, height] = KIND_BOXES[kind] ?? [50, 15];
+      return { id, type, ...box(width, height), kind, data: SAMPLES[kind], show_text: true };
+    }
     case 'rectangle':
       return { id, type, ...box(30, 15), line_mm: 0.5, filled: false, corner_mm: 0 };
     case 'ellipse':

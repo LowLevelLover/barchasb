@@ -163,7 +163,7 @@ const english = {
     showText: 'Show the value',
     kind: 'Kind',
     /** The groups of the kinds of barcodes. */
-    kinds: { shop: 'Shop', stock: 'Cartons and stock' },
+    kinds: { shop: 'Shop', stock: 'Cartons and stock', square: '2D', gs1: 'GS1' },
     valuePlace: 'Place of the value',
     below: 'Below',
     above: 'Above',

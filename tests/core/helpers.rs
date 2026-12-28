@@ -115,6 +115,18 @@ pub fn draw_alone(object: Value) -> Result<Bitmap, String> {
     with_fonts(|fonts| draw_object(&label.objects[0], fonts))
 }
 
+/// The width or height of a box that is exactly this many dots wide or high.
+pub fn dots_wide(dots: usize) -> f32 {
+    dots as f32 * 25.4 / 300.0
+}
+
+/// The message of an object that cannot be drawn.
+pub fn error_of(object: Value) -> String {
+    draw(object.clone())
+        .map(|_| ())
+        .expect_err(&object.to_string())
+}
+
 /// Loading the fonts is slow, so the tests hand them on to each other. Each of
 /// the tests that run at the same time gets its own.
 pub fn with_fonts<T>(use_them: impl FnOnce(&mut FontSystem) -> T) -> T {
@@ -243,6 +255,50 @@ pub fn zbar_with(picture: &Path, kinds: &[&str]) -> String {
         String::from_utf8_lossy(&output.stderr)
     );
     String::from_utf8_lossy(&output.stdout).into_owned()
+}
+
+/// One code that ZXing-C++ found.
+#[derive(Debug)]
+pub struct Found {
+    pub format: String,
+    /// What kind of data it says it holds, such as `]C1` for GS1-128.
+    pub identifier: String,
+    /// The data, with `\u{1d}` where GS1 data has its separator.
+    pub text: String,
+}
+
+/// Reads the codes of these formats (such as `DataMatrix|Aztec`) in a picture
+/// with ZXing-C++, for what `zbarimg` cannot read. Without the formats it also
+/// finds other codes inside big 2D codes.
+pub fn zxing(picture: &Path, formats: &str) -> Vec<Found> {
+    const SCRIPT: &str = "
+import json, sys, zxingcpp
+from PIL import Image
+found = zxingcpp.read_barcodes(Image.open(sys.argv[1]).convert('L'),
+    formats=zxingcpp.barcode_formats_from_str(sys.argv[2]), text_mode=zxingcpp.TextMode.Plain)
+print(json.dumps([[r.format.name, r.symbology_identifier, r.text] for r in found]))
+";
+    let output = Command::new("python3")
+        .args(["-I", "-c", SCRIPT])
+        .arg(picture)
+        .arg(formats)
+        .output()
+        .expect("python3 is not installed. Run the tests inside `nix develop`.");
+    assert!(
+        output.status.success(),
+        "zxing-cpp could not read {}: {}",
+        picture.display(),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let found: Vec<(String, String, String)> = serde_json::from_slice(&output.stdout).unwrap();
+    found
+        .into_iter()
+        .map(|(format, identifier, text)| Found {
+            format,
+            identifier,
+            text,
+        })
+        .collect()
 }
 
 /// A list as its file holds it: the names and the rows.

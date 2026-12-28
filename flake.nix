@@ -24,6 +24,7 @@
         packages = [
           pkgs.rustup
           pkgs.zbar # reads barcodes in the tests
+          (pkgs.python3.withPackages (python: [ python.zxing-cpp python.pillow ])) # reads the codes that zbar cannot
           pkgs.cups # lp
           pkgs.cargo-tauri
           pkgs.nodejs_24

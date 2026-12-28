@@ -1,5 +1,8 @@
-//! Code 128 and QR drawing, and what the other barcodes (in `ean` and `codes`)
-//! share with them.
+//! Code 128 and QR drawing, and what the other barcodes (in `ean`, `codes` and
+//! `databar`) share with them.
+
+use std::fmt::Display;
+use std::ops::Range;
 
 use cosmic_text::FontSystem;
 use rxing::common::BitMatrix;
@@ -65,24 +68,16 @@ pub(crate) fn draw_bars_and_value(
         return Err("is too wide for its box. Make the box wider.".to_string());
     }
 
-    let value_mm = if value.show_text {
-        VALUE_HEIGHT_MM * value.value_size_pt / DEFAULT_VALUE_SIZE_PT
-    } else {
-        0.0
-    };
     // Only an ITF-14 has a black bar above and one below its bars.
     let frame_height = if format == BarcodeFormat::ITF {
         ITF_FRAME_MODULES * module_width
     } else {
         0
     };
-    check_bar_height(area, value_mm + dots_to_mm(2 * frame_height))?;
-    let value_height = mm_to_dots(value_mm);
-    let bar_height = bitmap.height as i32 - value_height - 2 * frame_height;
-    let (value_top, frame_top) = match value.value_place {
-        ValuePlace::Below => (bitmap.height as i32 - value_height, 0),
-        ValuePlace::Above => (0, value_height),
-    };
+    check_bar_height(area, value_height_mm(value) + dots_to_mm(2 * frame_height))?;
+    let room = room_for_bars(bitmap, value);
+    let bar_height = room.end - room.start - 2 * frame_height;
+    let frame_top = room.start;
 
     // The black bars are as wide as the code with its white borders.
     let code_width = bars.width() as i32 * module_width;
@@ -93,14 +88,49 @@ pub(crate) fn draw_bars_and_value(
     // The matrix is one module high, so that module is as high as all the bars.
     draw_modules(bitmap, &bars, module_width, bar_height, bars_top);
 
+    write_value(bitmap, shown, value, fonts)
+}
+
+/// The height of the value, 0 when it is not shown.
+pub(crate) fn value_height_mm(value: &ValueText) -> f32 {
+    if value.show_text {
+        VALUE_HEIGHT_MM * value.value_size_pt / DEFAULT_VALUE_SIZE_PT
+    } else {
+        0.0
+    }
+}
+
+/// The rows of dots that the value leaves for the bars.
+pub(crate) fn room_for_bars(bitmap: &Bitmap, value: &ValueText) -> Range<i32> {
+    let value_height = mm_to_dots(value_height_mm(value));
+    let height = bitmap.height as i32;
+    match value.value_place {
+        ValuePlace::Below => 0..height - value_height,
+        ValuePlace::Above => value_height..height,
+    }
+}
+
+/// Writes the value above or below the bars, if it is shown. Says when it had to
+/// be made smaller.
+pub(crate) fn write_value(
+    bitmap: &mut Bitmap,
+    shown: &str,
+    value: &ValueText,
+    fonts: &mut FontSystem,
+) -> Result<Option<Shrunk>, String> {
     if !value.show_text {
         return Ok(None);
     }
     let width = bitmap.width as i32;
+    let height = mm_to_dots(value_height_mm(value));
+    let top = match value.value_place {
+        ValuePlace::Below => bitmap.height as i32 - height,
+        ValuePlace::Above => 0,
+    };
     let font = &value.value_font;
     let size_pt = value.value_size_pt;
-    let (line, shrunk) = draw_value(shown, width, value_height, font, size_pt, fonts)?;
-    bitmap.add(&line, 0, value_top);
+    let (line, shrunk) = draw_value(shown, width, height, font, size_pt, fonts)?;
+    bitmap.add(&line, 0, top);
     Ok(shrunk)
 }
 
@@ -153,20 +183,37 @@ pub fn draw_qr(bitmap: &mut Bitmap, qr: &Qr) -> Result<(), String> {
 
     let hints = EncodeHints {
         ErrorCorrection: Some("M".to_string()),
-        // Plain English text needs no header, which some scanners type out. Other text does.
-        CharacterSet: (!data.is_ascii()).then(|| "UTF-8".to_string()),
+        CharacterSet: character_set(data),
         ..EncodeHints::default()
     };
     let squares = encode(data, BarcodeFormat::QR_CODE, &hints)?;
+    // The matrix of a QR code has its white border already.
+    draw_squares(bitmap, &squares, 0)
+}
 
+/// Plain English text needs no header, which some scanners type out. Other text does.
+pub(crate) fn character_set(data: &str) -> Option<String> {
+    (!data.is_ascii()).then(|| "UTF-8".to_string())
+}
+
+/// Draws a matrix with square modules, as big as fits, in the middle of the
+/// bitmap. `white` is the border, in modules, that the matrix does not have
+/// itself.
+pub(crate) fn draw_squares(
+    bitmap: &mut Bitmap,
+    matrix: &BitMatrix,
+    white: i32,
+) -> Result<(), String> {
     let width = bitmap.width as i32;
     let height = bitmap.height as i32;
-    let module = (width / squares.width() as i32).min(height / squares.height() as i32);
+    let columns = matrix.width() as i32 + 2 * white;
+    let rows = matrix.height() as i32 + 2 * white;
+    let module = (width / columns).min(height / rows);
     if module < SMALLEST_MODULE_DOTS {
         return Err("is too big for its box. Make the box bigger.".to_string());
     }
-    let top = (height - squares.height() as i32 * module) / 2;
-    draw_modules(bitmap, &squares, module, module, top);
+    let top = (height - matrix.height() as i32 * module) / 2;
+    draw_modules(bitmap, matrix, module, module, top);
     Ok(())
 }
 
@@ -179,7 +226,12 @@ pub(crate) fn encode(
     // A width and height of 0 ask for the smallest matrix.
     MultiFormatWriter
         .encode_with_hints(data, &format, 0, 0, hints)
-        .map_err(|error| format!("could not be made. It may have too much data. ({error})"))
+        .map_err(not_made)
+}
+
+/// The message of a library that could not make a code.
+pub(crate) fn not_made(error: impl Display) -> String {
+    format!("could not be made. It may have too much data. ({error})")
 }
 
 /// Draws a barcode matrix, each module as a block of dots. It is centred from

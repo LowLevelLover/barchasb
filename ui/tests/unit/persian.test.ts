@@ -34,7 +34,7 @@ function all(part: object, place = ''): [string, string][] {
 
 test('every text of the window is in Persian, with Persian digits', () => {
   // The same in every language, or only made of numbers.
-  const same = /^(direction|otherLanguage|number|message|files\.newName|objectNames\.(code128|ean13)|topBar\.zoom|newLabel\.size|print\.(typedHint|together|rounds))$/;
+  const same = /^(direction|otherLanguage|number|message|files\.newName|objectNames\.(code128|ean13)|settings\.kinds\.gs1|topBar\.zoom|newLabel\.size|print\.(typedHint|together|rounds))$/;
   // Names and keys that are written in English also in a Persian text.
   const names = /Code 128|EAN-13|QR|\bpt\b|Ctrl\S*|Page (Up|Down)|Del\b|1,250,000|Enter/g;
   const english = all(texts);
@@ -111,6 +111,16 @@ test('a message inside a message is translated, and names stay as they are', () 
       'باید ۸ رقم داشته باشد، ولی در لیست ۶ رقم است. Excel صفرِ اول را حذف می‌کند: ستون را به شکل متن ذخیره کنید.',
     'needs 14 digits.': 'باید ۱۴ رقم داشته باشد.',
     'has characters that Code 39 cannot hold.': 'نویسه‌هایی دارد که در Code 39 جا نمی‌گیرد.',
+    'Object 1 (gs1_128) holds at most 48 characters.':
+      'مورد ۱ (بارکد GS1-128) حداکثر ۴۸ نویسه جا دارد.',
+    'Object 2 (data_matrix) could not be made. It may have too much data. (x)':
+      'مورد ۲ (کد Data Matrix) ساخته نشد. شاید محتوایش زیاد است. (x)',
+    'Object 3 (aztec) could not be made. It may have too much data. (more than 3832 bytes)':
+      'مورد ۳ (کد Aztec) ساخته نشد. شاید محتوایش زیاد است. (بیش از ۳۸۳۲ بایت)',
+    'must be written as (01)09506000134352(10)ABC.':
+      'باید به این شکل نوشته شود: (01)09506000134352(10)ABC',
+    "has wrong GS1 data. (AI (01) value '09506000134353': the numeric check digit is incorrect)":
+      "داده‌های GS1 اشتباهی دارد. (AI (01) value '09506000134353': the numeric check digit is incorrect)",
     'must start with 0 or 1.': 'باید با ۰ یا ۱ شروع شود.',
     'does not fit in its box, even at 2.5 pt. Make the box bigger.':
       'حتی با اندازهٔ ۲٫۵ هم در کادرش جا نمی‌شود. کادر را بزرگ‌تر کنید.',

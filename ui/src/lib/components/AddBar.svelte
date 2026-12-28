@@ -16,14 +16,7 @@
   import { editor } from '$lib/editor.svelte';
   import { files, leaveField } from '$lib/files.svelte';
   import { align, round } from '$lib/geometry';
-  import {
-    KIND_GROUPS,
-    KIND_NAMES,
-    newObject,
-    SAMPLES,
-    type Kind,
-    type ObjectType,
-  } from '$lib/label';
+  import { KIND_GROUPS, KIND_NAMES, newObject, type Kind, type ObjectType } from '$lib/label';
   import { list } from '$lib/list.svelte';
   import { texts } from '$lib/texts';
 
@@ -56,9 +49,7 @@
   /** Adds a barcode of the kind that was chosen in the menu. */
   function addCode(kind: Kind) {
     leaveField();
-    const object = newObject('barcode', editor.label);
-    Object.assign(object, { kind, data: SAMPLES[kind] });
-    editor.add(object);
+    editor.add(newObject('barcode', editor.label, kind));
   }
 
   /** Adds an image that takes its picture from the list. */

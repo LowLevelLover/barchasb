@@ -137,9 +137,9 @@ value looks is said under **The value of a barcode** below.
 right. A value from a list must have all 13 digits. `show_text` prints the
 digits under the bars; it is `true` by default.
 
-**More codes** (`"type": "barcode"`), the other barcodes of shops, cartons and
-stock: `kind` says which one, `data` what it holds, and `show_text` whether the
-value is written (`true` by default).
+**More codes** (`"type": "barcode"`), all the other codes: `kind` says which
+one, `data` what it holds, and `show_text` whether the value is written (`true`
+by default).
 
 | `kind` | Code | `data` |
 |---|---|---|
@@ -151,18 +151,53 @@ value is written (`true` by default).
 | `code39` | Code 39 | Capital English letters, digits, spaces and `- . $ / + %`. |
 | `code93` | Code 93 | English letters, digits and signs. |
 | `codabar` | Codabar | Digits and `- $ : / . +`, and if you like a letter A to D at both ends. Without these letters, `A` is added at both ends of the bars. |
+| `data_matrix` | Data Matrix | Any text, also Persian. |
+| `pdf417` | PDF417 | Any text, also Persian. |
+| `aztec` | Aztec | Any text, also Persian. |
+| `gs1_128` | GS1-128 | [GS1 data](#gs1-data), at most 48 characters without the brackets. A field without a fixed length, such as the lot, takes one more when another field follows it. |
+| `gs1_data_matrix` | GS1 Data Matrix | [GS1 data](#gs1-data). |
+| `databar_omni` | DataBar Omni | 13 digits, or 14 with the right last one. |
+| `databar_stacked` | DataBar Stacked | As `databar_omni`. |
+| `databar_stacked_omni` | DataBar Stacked Omni | As `databar_omni`. |
+| `databar_limited` | DataBar Limited | As `databar_omni`, and the first digit is 0 or 1. |
+| `databar_expanded` | DataBar Expanded | [GS1 data](#gs1-data). |
+| `databar_expanded_stacked` | DataBar Expanded Stacked | [GS1 data](#gs1-data). |
 
-A value from a list must have all digits for UPC-A (12), UPC-E (8), EAN-8 (8) and
-ITF-14 (14), as for EAN-13: the last one is not added. Excel drops a 0 in front,
-so store such a column as text.
+Data Matrix, PDF417, Aztec and GS1 Data Matrix are as big as fits in the box, in
+the middle. A DataBar in one row is as high as its box allows. A stacked DataBar
+keeps its shape and stands in the middle.
 
-**The value of a barcode**: Code 128 and the last four kinds of the table write
-it below the bars, or above them with `"value_place": "above"` (the default is
-`below`). `value_size_pt` is its size, 7 by default, which takes 4 mm of the box;
-another size takes more or less in proportion. `value_font` is its font, as
-`font` of a text. EAN-13, UPC-A, UPC-E, EAN-8 and ISBN write their digits between
-the bars, at a size that follows the bars: for them only `value_font` can be
-chosen.
+A value from a list must have all digits for UPC-A (12), UPC-E (8), EAN-8 (8),
+ITF-14 (14), and DataBar Omni, Stacked, Stacked Omni and Limited (14), as for
+EAN-13: the last one is not added. Excel drops a 0 in front, so store such a
+column as text.
+
+A DataBar takes 13 digits as a number without its last digit. So an EAN-13
+number needs a `0` in front of it, also from a list: `0{code}`.
+
+**The value of a barcode**: Code 128, ITF-14, Code 39, Code 93, Codabar, GS1-128
+and the DataBar kinds write it below the bars, or above them with
+`"value_place": "above"` (the default is `below`). `value_size_pt` is its size, 7
+by default, which takes 4 mm of the box; another size takes more or less in
+proportion. `value_font` is its font, as `font` of a text. GS1 data is written as
+typed, with its brackets. The DataBar kinds that hold digits write `(01)` and all
+14 digits. EAN-13, UPC-A, UPC-E, EAN-8 and ISBN write their digits between the
+bars, at a size that follows the bars: for them only `value_font` can be chosen.
+Data Matrix, PDF417, Aztec and GS1 Data Matrix never write their value, also with
+`show_text` set to `true`.
+
+#### GS1 data
+
+GS1 data is written as it is printed on goods: each field begins with its number
+in brackets. In `(01)09506000134352(17)261231(10)ABC123`, `01` is the number of
+the product (14 digits), `17` the expiry date (six digits: year, month, day) and
+`10` the lot.
+
+Every field is checked. An unknown number, a wrong length, a wrong last digit or
+a date that does not exist stops the print. A `(` inside a value cannot be
+written. The numbers that a shop makes up for its own goods are not GS1 numbers
+and are refused: these are the ones where the last 13 of the 14 digits begin with
+02, 04 or 20 to 29.
 
 ### Shapes
 

@@ -8,7 +8,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 | Part | What | Type this |
 |---|---|---|
 | 1 | Shop and carton codes, and the text under the bars. **Done** | `/agent-team Build part 1 of roadmap/barcodes.md, 1 review round` |
-| 2 | 2D codes and GS1 | `/agent-team Build part 2 of roadmap/barcodes.md, 1 review round` |
+| 2 | 2D codes and GS1. **Done** | `/agent-team Build part 2 of roadmap/barcodes.md, 1 review round` |
 | 3 | MSI and postal codes | `/agent-team Build part 3 of roadmap/barcodes.md, 1 review round` |
 
 ## Features
@@ -41,8 +41,9 @@ Zint 2.16 and with the readers ZXing-C++ and `zbarimg`.
 
 | Library | For | Result |
 |---|---|---|
-| `rxing` 0.9 (already used) | UPC-A, UPC-E, EAN-8, ITF-14, Code 39, Code 93, Codabar, GS1-128, Data Matrix, PDF417, Aztec | The linear codes have the same bars as Zint, and all of them can be read. For part 2 add the features `datamatrix`, `pdf417` and `aztec`. |
-| `anyd` 0.3.1 (MIT, no dependencies of its own) | DataBar, MSI, postal codes | The same bars as Zint for all that were compared: DataBar Omni, Limited, Stacked and Expanded, MSI, Intelligent Mail, RM4SCC, KIX, POSTNET, PLANET. Not compared: Stacked Omni, Expanded Stacked, Australia Post, Japan Post, Mailmark. |
+| `rxing` 0.9 (already used) | UPC-A, UPC-E, EAN-8, ITF-14, Code 39, Code 93, Codabar, GS1-128, PDF417, Aztec | The linear codes have the same bars as Zint, and all of them can be read. Part 2 added the features `pdf417` and `aztec`. |
+| `datamatrix` 0.4.1 (MIT and Apache-2.0) | Data Matrix, GS1 Data Matrix | Added in part 2: the Data Matrix of rxing is broken. Some of its codes are read with extra characters, and some GS1 data makes it crash. |
+| `anyd` 0.3.1 (MIT, no dependencies of its own) | DataBar, MSI, postal codes | The same bars as Zint for all that were compared: all six DataBar kinds, MSI, Intelligent Mail, RM4SCC, KIX, POSTNET, PLANET. Not compared: Australia Post, Japan Post, Mailmark. |
 | `qrcode-ai-gs1` 0.14.2 (MIT and Apache-2.0) | Checking GS1 data | Finds a wrong check digit, wrong lengths, wrong dates, wrong letters and unknown identifiers. |
 
 ```toml
@@ -57,14 +58,11 @@ version. Not taken: `bwipp-rs` (does not fit the `image` version of Barchasb),
 
 What the trial showed, and what the code must do:
 
-- **Persian text.** Data Matrix, PDF417 and Aztec only hold it with
-  `CharacterSet: Some("UTF-8")`. Data Matrix also needs
-  `DataMatrixCompact: Some(true)`, without it rxing gives an error. With both, ZXing
-  read back `سلام ۱۲۳ کالا` from all three. As for the QR code
-  (`src/barcode.rs:107`), set this only when the data is not ASCII.
+- **Persian text.** PDF417 and Aztec only hold it with
+  `CharacterSet: Some("UTF-8")`. As for the QR code, set this only when the data is
+  not ASCII. Data Matrix says the same with the ECI number 26.
 - **GS1-128** is Code 128 with `\u{f1}` as FNC1 at the start and between the
-  fields. **GS1 Data Matrix** takes `Gs1Format: Some(true)` and `\u{1d}` between the
-  fields.
+  fields. **GS1 Data Matrix** has FNC1 at the start and between the fields too.
 - **rxing's PDF417** matrix already has rows of the right height, so it is drawn
   like a QR code, with square modules.
 - **anyd** gives one row of modules for each row of a stacked or postal code. The
@@ -129,8 +127,9 @@ pub struct ValueText {
 
 ### Drawing: `src/codes.rs` (new)
 
-Part 1 has no `Bars`: all its codes have one row. Part 2 adds it for the stacked
-codes.
+Part 1 has no `Bars`: all its codes have one row. Part 2 did not add it either:
+the DataBar kinds have their own drawing in `src/databar.rs`. Part 3 can decide
+whether it needs it. The plan was:
 
 ```rust
 /// The bars of a code, before they have a size.
@@ -196,18 +195,17 @@ wanted: usize)`.
 
 The heights of DataBar are the smallest ones of the standard (ISO/IEC 24724, also in
 the GS1 General Specifications). A one-row code may be higher, so it fills its box.
-**They were written from memory: compare them with the output of Zint first.**
+Zint gives the same heights with `--compliantheight`; without it, it draws Omni and
+Limited 50 modules high.
 
 **GS1 data** is typed with brackets, as it is printed. `src/gs1.rs` (new):
 
 ```rust
-/// The fields of "(01)0950…(10)ABC", or what is wrong with them.
-pub fn read_gs1(data: &str) -> Result<Vec<(String, String)>, String>
-/// The fields with a separator after each one that needs it.
-pub fn join_gs1(fields: &[(String, String)], separator: char) -> String
+/// The data as a code holds it: without brackets, and with a separator only where needed.
+pub(crate) fn element_string(data: &str) -> Result<String, String>
 ```
 
-- `read_gs1` splits at the brackets, joins the fields with `\u{1d}` after every one,
+- It splits at the brackets, joins the fields with `\u{1d}` after every one,
   and gives them to `qrcode_ai_gs1::parse_element_string`. Its `issues` are the
   errors, and `element_string_of` gives the text with only the separators that are
   needed.
@@ -245,7 +243,9 @@ may need another module size.
 
 - **AddBar:** one new button **More codes** (`کدهای دیگر`) below EAN-13. It opens a
   menu with the kinds in their groups, and adds a `barcode` of the chosen kind with
-  its sample, 50 x 15 mm. New kinds go into the menu too.
+  its sample. New kinds go into the menu too. The box is 50 x 15 mm, but 15 x 15 for
+  Data Matrix, Aztec and GS1 Data Matrix, and 35 x 23 for DataBar Stacked Omni and
+  Expanded Stacked.
 - **BarcodeSettings:** for a `barcode`, a select **Kind** (`نوع کد`) on top, in the
   groups Shop, Cartons and stock, 2D, GS1 and Postal. With another kind, data that
   is still the sample of the old kind becomes the sample of the new one
@@ -283,6 +283,7 @@ them to `names` in `persian.test.ts:39`.
 | `has characters that {code} cannot hold.` | `نویسه‌هایی دارد که در {code} جا نمی‌گیرد.` |
 | `must be written as (01)09506000134352(10)ABC.` | `باید به این شکل نوشته شود: (01)09506000134352(10)ABC` |
 | `has wrong GS1 data. ({issue})` | `داده‌های GS1 اشتباهی دارد. ({issue})` |
+| `holds at most {most} characters.` | `حداکثر {most#} نویسه جا دارد.` |
 
 ## Tasks
 
@@ -298,8 +299,8 @@ them to `names` in `persian.test.ts:39`.
 
 **Part 2**
 
-1. Core: features of `rxing`, `anyd` and `qrcode-ai-gs1` in `Cargo.toml`; the three
-   2D codes.
+1. Core: features of `rxing`, `datamatrix`, `anyd` and `qrcode-ai-gs1` in
+   `Cargo.toml`; the three 2D codes.
 2. Core: `src/gs1.rs`, GS1-128 and GS1 Data Matrix.
 3. Core: DataBar.
 4. Window: the new kinds, their groups and samples; texts and documents.
@@ -367,6 +368,9 @@ Part 3:
 - No 2 or 5 digit add-on for EAN and UPC, and no check digit for Code 39.
 - Code 128, QR and EAN-13 cannot be changed into another kind: delete and add.
 - MSI and postal codes are compared with Zint, but no reader at hand reads them.
+- In-store numbers cannot stand in GS1 data: the checker of GS1 refuses them.
+- The size of a Data Matrix, the columns of a PDF417 and the error correction cannot
+  be chosen.
 
 ## Open questions
 

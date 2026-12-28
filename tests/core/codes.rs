@@ -23,11 +23,6 @@ const SAMPLES: [(&str, &str); 8] = [
     ("codabar", "12345678"),
 ];
 
-/// The width of a box that is exactly this many dots wide.
-fn dots_wide(dots: usize) -> f32 {
-    dots as f32 * 25.4 / 300.0
-}
-
 fn row(bitmap: &Bitmap, y: usize) -> Vec<bool> {
     (0..bitmap.width).map(|x| bitmap.is_black(x, y)).collect()
 }
@@ -54,12 +49,6 @@ fn module_of(row: &[bool]) -> usize {
         .map(<[bool]>::len)
         .min()
         .unwrap()
-}
-
-fn error_of(object: Value) -> String {
-    draw(object.clone())
-        .map(|_| ())
-        .expect_err(&object.to_string())
 }
 
 /// The object as it is written back to a label file.
@@ -166,7 +155,7 @@ fn unknown_fields_kinds_and_places_are_refused() {
         with(good.clone(), "colour", "red"),
         with(code128(area, "1"), "colour", "red"),
         with(code128(area, "1"), "kind", "code39"),
-        with(good.clone(), "kind", "pdf417"),
+        with(good.clone(), "kind", "msi"),
         with(good.clone(), "kind", "UPC-A"),
         with(good.clone(), "value_place", "left"),
         with(good.clone(), "value_size_pt", "7"),
@@ -207,6 +196,34 @@ fn the_new_fields_are_written_only_when_they_are_not_the_default() {
         assert_eq!(saved["kind"], object["kind"], "{saved}");
         assert_eq!(saved["type"], object["type"], "{saved}");
         assert_eq!(written(saved.clone()), saved);
+    }
+}
+
+#[test]
+fn every_2d_and_gs1_kind_is_written_with_its_name_and_read_again() {
+    let area = [0.0, 0.0, 60.0, 20.0];
+    for kind in [
+        "data_matrix",
+        "pdf417",
+        "aztec",
+        "gs1_128",
+        "gs1_data_matrix",
+        "databar_omni",
+        "databar_stacked",
+        "databar_stacked_omni",
+        "databar_limited",
+        "databar_expanded",
+        "databar_expanded_stacked",
+    ] {
+        let saved = written(barcode(area, kind, "1"));
+        assert_eq!(saved["type"], "barcode", "{saved}");
+        assert_eq!(saved["kind"], kind, "{saved}");
+        assert_eq!(saved["data"], "1", "{saved}");
+        assert_eq!(written(saved.clone()), saved);
+        assert_eq!(
+            error_of(barcode(area, kind, "")),
+            format!("Object 1 ({kind}) has no data.")
+        );
     }
 }
 

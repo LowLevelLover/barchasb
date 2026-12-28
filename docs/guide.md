@@ -14,8 +14,11 @@ the top switches. At first it follows the language of your system.
 
 Add objects with the buttons on the left, and change the selected one on the
 right (in Persian the other way round). **More codes** opens a menu with the
-other barcodes of shops, cartons and stock; the kind can be changed later in the
-settings. The buttons at the top show their keys. These are not shown anywhere:
+other codes: barcodes of shops, cartons and stock, the 2D codes Data Matrix,
+PDF417 and Aztec, and the GS1 codes (GS1-128, GS1 Data Matrix and six kinds of
+DataBar). The kind can be changed later in the settings. What each kind can hold
+is in [Label files](label-files.md#barcodes). The buttons at the top show their
+keys. These are not shown anywhere:
 
 - **Alt** while dragging switches snapping off.
 - A double click on an object of a group selects only that object.
@@ -108,6 +111,12 @@ list [examples/products.csv](../examples/products.csv).
 Write `{name}` in a text, barcode or QR code to get the value of the column
 `name` there; the buttons under the field do it for you. `{today}` is today's
 date, also without a list.
+
+The GS1 codes can take their fields from columns too, such as
+`(01){code}(17){expiry}`. `(01)` holds 14 digits: for an EAN-13 number write
+`(01)0{code}`. A date in GS1 data is a Gregorian date in six digits: year, month,
+day, so 31 December 2026 is `261231`. Keep such columns as text, as Excel drops a
+0 in front.
 
 You can change values and add rows and columns in the window. **Save list**
 writes the CSV file. An Excel file is never written: its list is saved as a new

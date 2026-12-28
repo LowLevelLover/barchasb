@@ -156,7 +156,7 @@ export const persian: Texts = {
     data: 'محتوا',
     showText: 'نوشتن مقدار بارکد',
     kind: 'نوع کد',
-    kinds: { shop: 'فروشگاهی', stock: 'کارتن و انبار' },
+    kinds: { shop: 'فروشگاهی', stock: 'کارتن و انبار', square: 'دوبعدی', gs1: 'GS1' },
     valuePlace: 'جای نوشته',
     below: 'پایین',
     above: 'بالا',

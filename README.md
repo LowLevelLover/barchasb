@@ -45,8 +45,9 @@ an account.
   be printed stops the print, and a text that had to shrink is marked.
 - **Settings for each printer.** Darkness, speed and a small shift, what the print
   system says about the printer, and a log of every print.
-- **Eleven kinds of codes.** QR, Code 128, EAN-13, EAN-8, UPC-A, UPC-E, ISBN,
-  ITF-14, Code 39, Code 93 and Codabar.
+- **Twenty-two kinds of codes.** QR, Code 128, EAN-13, EAN-8, UPC-A, UPC-E,
+  ISBN, ITF-14, Code 39, Code 93, Codabar, Data Matrix, PDF417, Aztec, GS1-128,
+  GS1 Data Matrix and six kinds of GS1 DataBar.
 - **A real editor.** Snapping, groups, locks, alignment, undo, copy and paste
   between windows, and italic, underlined or white-on-black text.
 - **Pictures for thermal paper.** PNG, JPEG, BMP, GIF, WebP and SVG files, and
@@ -155,7 +156,7 @@ cargo build --release           # the command: target/release/barchasb
 Run the tests in the same shell. None of them can reach a real printer:
 
 ```sh
-cargo test              # reads the printed barcodes back with zbarimg
+cargo test              # reads the printed codes back with zbarimg and ZXing
 npm test --prefix ui    # uses the real window like a person, on a hidden screen
 ```
 
@@ -171,7 +172,7 @@ These features are planned, not built yet. Each area has a complete
 
 | Area | What comes |
 |---|---|
-| [Barcodes](roadmap/barcodes.md) | Data Matrix, PDF417, Aztec, the GS1 codes, MSI and postal codes |
+| [Barcodes](roadmap/barcodes.md) | MSI and postal codes |
 | [Editing](roadmap/editing.md) | Recent files, a grid, and inches |
 | [Shapes and pictures](roadmap/shapes-and-pictures.md) | More lines and shapes, shadows, tables |
 | [Text](roadmap/text.md) | Several styles in one text, lines without a value left out, symbols, text effects, text around shapes |
