@@ -172,18 +172,20 @@ export type Column = {
   formula?: string;
 };
 
-type Size = {
+export type Size = {
   width_mm: number;
   height_mm: number;
   gap_mm: number;
   /** How far the label is turned when it is put on the roll. */
   rotation?: Rotation;
+};
+type Setup = Size & {
   list?: ListFile;
   /** By the name of the column. */
   columns?: Record<string, Column>;
 };
-export type FileLabel = Size & { objects: FileObject[] };
-export type Label = Size & { objects: LabelObject[] };
+export type FileLabel = Setup & { objects: FileObject[] };
+export type Label = Setup & { objects: LabelObject[] };
 
 let lastId = 0;
 
@@ -192,8 +194,8 @@ export function newId(): number {
   return lastId;
 }
 
-export function emptyLabel(): Label {
-  return { width_mm: 100, height_mm: 60, gap_mm: 2, objects: [] };
+export function emptyLabel(size: Size = { width_mm: 100, height_mm: 60, gap_mm: 2 }): Label {
+  return { ...size, objects: [] };
 }
 
 /** The name of an object that is on the label. For a barcode of “More codes” it is its kind. */

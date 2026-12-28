@@ -95,22 +95,26 @@ async function saved(): Promise<any[]> {
   return JSON.parse(readFileSync(path, 'utf8')).objects;
 }
 
-/** The point of the screen that is at these millimetres of the label. */
-async function at(x: number, y: number): Promise<Point> {
+/** Where on the screen the millimetres of the label are, as it lies now. */
+async function onLabel(): Promise<(x: number, y: number) => Point> {
   const { x: left, y: top } = await app.rect('[data-label]');
   const width = await app.run(() =>
     parseFloat(document.querySelector<HTMLElement>('[data-label]')!.style.width),
   );
-  return { x: left + (x * width) / 100, y: top + (y * width) / 100 };
+  return (x, y) => ({ x: left + (x * width) / 100, y: top + (y * width) / 100 });
 }
+
+/** The point of the screen that is at these millimetres of the label. */
+const at = async (x: number, y: number) => (await onLabel())(x, y);
 
 /** Whether the screen is black at each of these millimetres of the label. */
 async function screen(places: [number, number][]): Promise<boolean[]> {
   await sleep(300);
   const shot = join(app.folder, 'screen.png');
   await app.screenshot(shot);
-  const points = [];
-  for (const place of places) points.push(await at(...place));
+  // Asked once: thousands of places are looked at, and the label stands still.
+  const point = await onLabel();
+  const points = places.map((place) => point(...place));
   return app.run(
     async (png: number[], points: { x: number; y: number }[]) => {
       const image = await createImageBitmap(new Blob([new Uint8Array(png)]));

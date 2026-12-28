@@ -245,8 +245,7 @@ New fields of `Label`:
 - **Sheets that are known:** gLabels has a big collection of label sizes. Its files are part of a program
   under GPL-3.0; check the licence of the template files before any of them is copied. Take only the
   common A4 and Letter sheets, about 50, into `ui/src/lib/sheets.ts`. The place to choose them is the
-  window for new labels of [Templates](templates-and-platform.md), or, if that is not built yet, a
-  select in the settings of the label.
+  window for a new label (**New**, [Templates](templates-and-platform.md), part 1).
 
 ## Tasks
 

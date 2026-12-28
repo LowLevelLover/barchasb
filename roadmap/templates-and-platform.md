@@ -7,7 +7,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 
 | Part | What | Type this |
 |---|---|---|
-| 1 | Label sizes and ready-made designs | `/agent-team Build part 1 of roadmap/templates-and-platform.md, 1 review round` |
+| 1 | Label sizes and ready-made designs. **Done** | `/agent-team Build part 1 of roadmap/templates-and-platform.md, 1 review round` |
 | 2 | Lists in the command | `/agent-team Build part 2 of roadmap/templates-and-platform.md, 2 review rounds` |
 | 3 | Windows and macOS | `/agent-team Build part 3 of roadmap/templates-and-platform.md, 2 review rounds` |
 
@@ -21,8 +21,8 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 
 ## What is there today
 
-- A new label is always 100 x 60 mm with a gap of 2 mm (`emptyLabel`, `ui/src/lib/label.ts:109`), and
-  `files.newLabel` (`files.svelte.ts:60`) makes it at once.
+- **New** opens the window for a new label (part 1): `ui/src/lib/components/new-label/`,
+  `ui/src/lib/sizes.ts` and `src/designs.rs`.
 - `examples/` has four files. They are not part of the app.
 - `src/main.rs`: `barchasb preview <label.json> <picture.png>` and `barchasb print <label.json>
   <printer> <copies>`. Labels with values are refused (`needs_values`, line 65).
@@ -35,35 +35,37 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 
 ### Window for a new label
 
-**New** (Ctrl+N) opens a dialog, after the question about unsaved changes. Enter at once takes the last
-used size, so it is as fast as today.
-
-- On the left: **My sizes** (`اندازه‌های من`), **Common sizes** (`اندازه‌های رایج`), and fields for width, height and gap.
-- On the right: the designs as small pictures, first **Empty** (`خالی`).
+**New** (Ctrl+N) opens a window, after the question about unsaved changes: the sizes on the left, the
+designs as small pictures on the right, first **Empty** (`خالی`). A click on a design or on **Empty**
+opens it at once. Enter at once makes an empty label in the last used size, which is the size of the
+last empty label made in this window, at first 100 x 60 with a gap of 2. The sizes are **My sizes**
+(`اندازه‌های من`), **Common sizes** (`اندازه‌های رایج`), and fields for width, height and gap.
 
 ### Sizes
 
-- `ui/src/lib/sizes.ts`: `COMMON: { width_mm, height_mm, gap_mm }[]`, taken from the driver of the
-  4B-3044TH: 100 x 150, 100 x 100, 100 x 75, 100 x 60, 100 x 50, 100 x 25, 76 x 76, 76 x 50, 76 x 25,
-  60 x 139 … (all of them: `lpoptions -p 4B-3044TH -l`), and 50 x 30, 40 x 30, 40 x 20, 30 x 20.
+- `ui/src/lib/sizes.ts`: `COMMON`, all 36 of the driver of the 4B-3044TH, and 50 x 30, 40 x 30, 40 x 20
+  and 30 x 20, each with a gap of 2 mm.
 - **My sizes** have a name: **Save this size…** (`ذخیرهٔ این اندازه…`) in the settings of the label. They are kept in
   `localStorage` under `sizes`, with `width_mm`, `height_mm`, `gap_mm`, `rotation`, and, if they are
-  built, `shape`, `across`, `media` and `sheet`.
+  built, `shape`, `across`, `media` and `sheet`. A typed width or height is another size, which is not
+  turned; a typed gap keeps the turn. A saved size is deleted at once.
 - Real rolls are often not what their name says: the "100 x 60" roll of the user measures 101 x 63.5 mm.
-  So the dialog says **Measure your label: the name on the box is often not exact**
+  So the window says **Measure your label: the name on the box is often not exact**
   (`برچسب خود را اندازه بگیرید: عدد روی جعبه همیشه دقیق نیست`).
 
 ### Designs
 
-- `designs/*.json` in the project, built into the app with `include_str!`. The command `designs()` gives
-  their names, and their pictures are drawn by the core like every label.
+- `designs/*.json` in the project, built into the program with `include_str!` (`src/designs.rs`). The
+  command `designs()` gives their names, and their pictures are drawn by the core like every label.
 - A design is a normal label file. It opens as a new label without a file name, so it is never
   overwritten.
-- First ones, each in Persian and English: price tag, shelf label with EAN-13, food with weight, price,
-  production and expiry date (with `examples/products.csv` as the model), address label, asset tag with
-  QR code, box label with big text. Only the built-in font and pictures of our own.
+- Price tag, shelf label with EAN-13, food with weight, price, production and expiry date, address
+  label, asset tag with QR code, box label with big text. Each in English and Persian; the window shows
+  those of its language. Only the built-in font, no pictures, no list. The food label has sample words,
+  and its two dates are calculated from `{today}`.
 - **My designs:** **Save as design…** (`ذخیره به‌عنوان طرح…`) in the menu of **Save as** writes the label into the data
-  folder (`~/.local/share/barchasb/designs/`). A design can be deleted in the dialog, after a question.
+  folder (`~/.local/share/barchasb/designs/`). For a name that is taken, the window says that the old
+  design will be replaced. A design can be deleted in the window, after a question.
 - A design with a list keeps the path of the list only as a full path, as every label file outside the
   folder of its list.
 - Opening a design that is made for another size keeps its own size. A choice to fit it to the chosen
@@ -214,6 +216,6 @@ Part 3:
 
 ## Open questions
 
-1. Part 1: which designs are the most useful? Recommended: the six above.
+1. Part 1, answered: the six above.
 2. Part 3: is a signature wanted? It costs money each year. Recommended: first without.
 3. Part 3: who can try it on Windows and on a Mac with a label printer?

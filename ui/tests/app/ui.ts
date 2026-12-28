@@ -24,13 +24,28 @@ export const add = (app: App, type: ObjectType) => app.click(icon(texts.addBar(t
 export const dialogGone = (app: App) =>
   waitFor(async () => (await app.count(DIALOG)) === 0, 'the dialog to close');
 
+/** **Empty** in the window for a new label: its only button that sends the form. */
+export const EMPTY = `${DIALOG} button[type="submit"]:has(svg rect)`;
+/** An entry of an open menu. */
+export const menuItem = (name: string) => `//*[@role="menuitem"][normalize-space()="${name}"]`;
+
+/** Waits for the window for a new label. */
+export const newWindow = (app: App) =>
+  waitFor(() => app.count(EMPTY), 'the window for a new label');
+
+/** Takes the empty label of the window for a new label, in the last used size. */
+export async function takeEmpty(app: App) {
+  await newWindow(app);
+  await app.click(EMPTY);
+  await dialogGone(app);
+}
+
 /** Starts a new, empty label. Unsaved changes are given up. */
 export async function newLabel(app: App) {
   await app.click(icon(texts.topBar.new));
-  if (await app.count(DIALOG)) {
-    await app.click(button(texts.unsaved.discard));
-    await dialogGone(app);
-  }
+  await waitFor(() => app.count(DIALOG), 'a dialog');
+  if (!(await app.count(EMPTY))) await app.click(button(texts.unsaved.discard));
+  await takeEmpty(app);
   await waitFor(async () => (await app.count('[data-object]')) === 0, 'an empty label');
 }
 
@@ -43,10 +58,16 @@ export async function setNumber(app: App, name: string, value: string) {
   await app.press('\uE007');
 }
 
+/** Chooses an entry of the menu of the "Save as" button. */
+export async function saveMenu(app: App, entry: string) {
+  await app.click(icon(texts.topBar.saveAs));
+  await app.click(menuItem(entry));
+}
+
 /** Saves the label to `path` through the "Save as" button. */
 export async function saveAs(app: App, path: string) {
   await app.answerDialog('save', path);
-  await app.click(icon(texts.topBar.saveAs));
+  await saveMenu(app, texts.topBar.saveAsFile);
   await app.see(path.split('/').pop()!);
 }
 

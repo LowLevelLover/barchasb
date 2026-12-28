@@ -1,0 +1,67 @@
+{
+  "width_mm": 100,
+  "height_mm": 60,
+  "gap_mm": 2,
+  "columns": {
+    "today": { "style": "gregorian" },
+    "best_before": { "show": "date", "style": "gregorian", "formula": "months({today}, 6)" }
+  },
+  "objects": [
+    {
+      "type": "rectangle",
+      "x_mm": 1.5, "y_mm": 1.5, "width_mm": 97, "height_mm": 57,
+      "line_mm": 0.5,
+      "corner_mm": 3
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 3, "width_mm": 90, "height_mm": 14,
+      "text": "Strawberry jam",
+      "size_pt": 24,
+      "weight": 700,
+      "align": "center"
+    },
+    {
+      "type": "line",
+      "x_mm": 5, "y_mm": 18, "width_mm": 90, "height_mm": 0.5
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 19.5, "width_mm": 90, "height_mm": 18,
+      "text": "$7.80",
+      "size_pt": 30,
+      "weight": 700,
+      "align": "center"
+    },
+    {
+      "type": "line",
+      "x_mm": 5, "y_mm": 38.5, "width_mm": 90, "height_mm": 0.4
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 40.5, "width_mm": 30, "height_mm": 5.5,
+      "text": "Net weight",
+      "size_pt": 9
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 46, "width_mm": 30, "height_mm": 10.5,
+      "text": "450 g",
+      "size_pt": 18,
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "x_mm": 49, "y_mm": 40.5, "width_mm": 46, "height_mm": 8,
+      "text": "Produced: {today}",
+      "size_pt": 12
+    },
+    {
+      "type": "text",
+      "x_mm": 49, "y_mm": 48.5, "width_mm": 46, "height_mm": 8,
+      "text": "Best before: {best_before}",
+      "size_pt": 12,
+      "weight": 700
+    }
+  ]
+}

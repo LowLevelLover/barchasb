@@ -1,0 +1,36 @@
+{
+  "width_mm": 76,
+  "height_mm": 31,
+  "gap_mm": 2,
+  "objects": [
+    {
+      "type": "text",
+      "x_mm": 3, "y_mm": 1.5, "width_mm": 70, "height_mm": 8,
+      "text": "چای سبز، ۱۰۰ کیسه‌ای",
+      "size_pt": 13,
+      "weight": 700
+    },
+    {
+      "type": "line",
+      "x_mm": 3, "y_mm": 10, "width_mm": 70, "height_mm": 0.4
+    },
+    {
+      "type": "text",
+      "x_mm": 37, "y_mm": 11, "width_mm": 36, "height_mm": 13,
+      "text": "۱۶۵٬۰۰۰",
+      "size_pt": 22,
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "x_mm": 37, "y_mm": 24, "width_mm": 36, "height_mm": 5.5,
+      "text": "تومان  ·  ۲۰۰ گرم",
+      "size_pt": 9
+    },
+    {
+      "type": "ean13",
+      "x_mm": 3, "y_mm": 11.5, "width_mm": 32, "height_mm": 18,
+      "data": "200000001002"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "width_mm": 100,
+  "height_mm": 100,
+  "gap_mm": 2,
+  "objects": [
+    {
+      "type": "rectangle",
+      "x_mm": 2, "y_mm": 2, "width_mm": 96, "height_mm": 96,
+      "line_mm": 0.8,
+      "corner_mm": 3
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 5, "width_mm": 90, "height_mm": 58,
+      "text": "فنجان\nقهوه",
+      "size_pt": 56,
+      "weight": 700,
+      "line_spacing": 0.8,
+      "align": "center"
+    },
+    {
+      "type": "line",
+      "x_mm": 5, "y_mm": 65, "width_mm": 90, "height_mm": 0.8
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 68, "width_mm": 90, "height_mm": 13,
+      "text": "تعداد: ۲۴",
+      "size_pt": 22,
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 82, "width_mm": 90, "height_mm": 13,
+      "text": "کارتن ۱ از ۴",
+      "size_pt": 22,
+      "weight": 700,
+      "background": "black",
+      "align": "center"
+    }
+  ]
+}

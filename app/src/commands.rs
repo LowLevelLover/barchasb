@@ -13,7 +13,8 @@ use std::thread;
 use std::time::Duration;
 
 use barchasb::columns::{self, Cell, Values};
-use barchasb::dates::parse_day;
+use barchasb::dates::{Day, parse_day};
+use barchasb::designs::{self, Design};
 use barchasb::disk::write_safely;
 use barchasb::fill::fill;
 use barchasb::image::Picture;
@@ -169,8 +170,40 @@ pub async fn calculate(
     columns: BTreeMap<String, Column>,
     today: String,
 ) -> Result<Values, String> {
-    let day = parse_day(&today).ok_or_else(|| format!("{today} is not a date."))?;
-    Ok(columns::calculate(&table, &columns, day))
+    Ok(columns::calculate(&table, &columns, day_of(&today)?))
+}
+
+/// The ready-made designs and those of the user.
+#[tauri::command]
+pub async fn designs() -> Result<Vec<Design>, String> {
+    designs::all()
+}
+
+#[tauri::command]
+pub async fn open_design(design: Design) -> Result<Label, String> {
+    designs::open(&design)
+}
+
+#[tauri::command]
+pub async fn save_design(name: String, label: Label) -> Result<(), String> {
+    designs::save(&name, &label)
+}
+
+#[tauri::command]
+pub async fn delete_design(name: String) -> Result<(), String> {
+    designs::delete(&name)
+}
+
+/// The PNG picture of a label for a design to choose, with see-through white.
+#[tauri::command]
+pub async fn design_picture(
+    label: Label,
+    today: String,
+    pixels: usize,
+    fonts: Fonts<'_>,
+) -> Result<Response, String> {
+    let bitmap = designs::picture(&label, day_of(&today)?, pixels, &mut lock(&fonts))?;
+    Ok(Response::new(bitmap.to_transparent_png()?))
 }
 
 /// Checks the label with every row and tells the window about each one.
@@ -291,6 +324,11 @@ pub async fn printer_names() -> Result<Vec<String>, String> {
 #[tauri::command]
 pub async fn font_names(fonts: Fonts<'_>) -> Result<Vec<String>, String> {
     Ok(text::font_names(&lock(&fonts)))
+}
+
+/// The day of a date such as "2026-12-25".
+fn day_of(today: &str) -> Result<Day, String> {
+    parse_day(today).ok_or_else(|| format!("{today} is not a date."))
 }
 
 fn folder_of(path: &str) -> &Path {

@@ -1,0 +1,66 @@
+{
+  "width_mm": 100,
+  "height_mm": 60,
+  "gap_mm": 2,
+  "columns": {
+    "انقضا": { "show": "date", "formula": "months({today}, 6)" }
+  },
+  "objects": [
+    {
+      "type": "rectangle",
+      "x_mm": 1.5, "y_mm": 1.5, "width_mm": 97, "height_mm": 57,
+      "line_mm": 0.5,
+      "corner_mm": 3
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 3, "width_mm": 90, "height_mm": 14,
+      "text": "مربای توت‌فرنگی",
+      "size_pt": 24,
+      "weight": 700,
+      "align": "center"
+    },
+    {
+      "type": "line",
+      "x_mm": 5, "y_mm": 18, "width_mm": 90, "height_mm": 0.5
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 19.5, "width_mm": 90, "height_mm": 18,
+      "text": "۱۹۵٬۰۰۰ تومان",
+      "size_pt": 30,
+      "weight": 700,
+      "align": "center"
+    },
+    {
+      "type": "line",
+      "x_mm": 5, "y_mm": 38.5, "width_mm": 90, "height_mm": 0.4
+    },
+    {
+      "type": "text",
+      "x_mm": 65, "y_mm": 40.5, "width_mm": 30, "height_mm": 5.5,
+      "text": "وزن خالص",
+      "size_pt": 9
+    },
+    {
+      "type": "text",
+      "x_mm": 65, "y_mm": 46, "width_mm": 30, "height_mm": 10.5,
+      "text": "۴۵۰ گرم",
+      "size_pt": 18,
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 40.5, "width_mm": 46, "height_mm": 8,
+      "text": "تولید: {today}",
+      "size_pt": 12
+    },
+    {
+      "type": "text",
+      "x_mm": 5, "y_mm": 48.5, "width_mm": 46, "height_mm": 8,
+      "text": "انقضا: {انقضا}",
+      "size_pt": 12,
+      "weight": 700
+    }
+  ]
+}

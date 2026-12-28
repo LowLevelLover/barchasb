@@ -43,7 +43,7 @@ function anywhere(event: KeyboardEvent): (() => unknown) | undefined {
   if (!event.ctrlKey) return;
   switch (keyName(event)) {
     case 'n':
-      return () => files.newLabel();
+      return () => files.askNewLabel();
     case 'o':
       return () => files.openLabel();
     case 's':

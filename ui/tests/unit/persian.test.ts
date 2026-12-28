@@ -34,7 +34,7 @@ function all(part: object, place = ''): [string, string][] {
 
 test('every text of the window is in Persian, with Persian digits', () => {
   // The same in every language, or only made of numbers.
-  const same = /^(direction|otherLanguage|number|message|files\.newName|objectNames\.(code128|ean13)|topBar\.zoom|print\.(typedHint|together|rounds))$/;
+  const same = /^(direction|otherLanguage|number|message|files\.newName|objectNames\.(code128|ean13)|topBar\.zoom|newLabel\.size|print\.(typedHint|together|rounds))$/;
   // Names and keys that are written in English also in a Persian text.
   const names = /Code 128|EAN-13|QR|\bpt\b|Ctrl\S*|Page (Up|Down)|Del\b|1,250,000|Enter/g;
   const english = all(texts);

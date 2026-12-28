@@ -15,6 +15,7 @@
   import ZoomInIcon from '@lucide/svelte/icons/zoom-in';
   import ZoomOutIcon from '@lucide/svelte/icons/zoom-out';
   import { Button } from '$lib/components/ui/button';
+  import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import { editor } from '$lib/editor.svelte';
   import { files, leaveField } from '$lib/files.svelte';
   import { language } from '$lib/language.svelte';
@@ -25,6 +26,8 @@
   import ErrorDialog from './ErrorDialog.svelte';
   import ColumnDialog from './list/ColumnDialog.svelte';
   import IconButton from './IconButton.svelte';
+  import NameDialog from './NameDialog.svelte';
+  import NewLabelDialog from './new-label/NewLabelDialog.svelte';
   import PrintDialog from './PrintDialog.svelte';
   import UnsavedDialog from './UnsavedDialog.svelte';
 
@@ -47,7 +50,7 @@
 </script>
 
 <header class="bg-background flex h-full items-center gap-1 border-b px-2">
-  <IconButton tooltip={texts.topBar.new} disabled={files.busy} onclick={() => files.newLabel()}>
+  <IconButton tooltip={texts.topBar.new} disabled={files.busy} onclick={() => files.askNewLabel()}>
     <NewIcon />
   </IconButton>
   <IconButton tooltip={texts.topBar.open} disabled={files.busy} onclick={() => files.openLabel()}>
@@ -56,9 +59,23 @@
   <IconButton tooltip={texts.topBar.save} disabled={files.busy} onclick={() => files.save()}>
     <SaveIcon />
   </IconButton>
-  <IconButton tooltip={texts.topBar.saveAs} disabled={files.busy} onclick={() => files.saveAs()}>
-    <SaveAsIcon />
-  </IconButton>
+  <DropdownMenu.Root dir={texts.direction}>
+    <DropdownMenu.Trigger disabled={files.busy}>
+      {#snippet child({ props })}
+        <IconButton tooltip={texts.topBar.saveAs} {...props}>
+          <SaveAsIcon />
+        </IconButton>
+      {/snippet}
+    </DropdownMenu.Trigger>
+    <DropdownMenu.Content align="start" class="p-1">
+      <DropdownMenu.Item onSelect={() => files.saveAs()}>
+        {texts.topBar.saveAsFile}
+      </DropdownMenu.Item>
+      <DropdownMenu.Item onSelect={() => files.askName('design')}>
+        {texts.topBar.saveAsDesign}
+      </DropdownMenu.Item>
+    </DropdownMenu.Content>
+  </DropdownMenu.Root>
   <div class="bg-border mx-1 h-5 w-px"></div>
   <IconButton tooltip={texts.topBar.undo} disabled={!editor.canUndo} onclick={undo}>
     <UndoIcon class="rtl:-scale-x-100" />
@@ -111,6 +128,12 @@
   </Button>
 </header>
 
+{#if files.newLabelOpen}
+  <NewLabelDialog />
+{/if}
+{#if files.naming}
+  <NameDialog />
+{/if}
 {#if files.column}
   <ColumnDialog />
 {/if}

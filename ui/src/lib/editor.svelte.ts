@@ -3,7 +3,7 @@
 import { openLabel, readList, saveLabel, saveList, type Table } from './backend';
 import { keepInside } from './geometry';
 import { dropSingleGroups, units, withGroup } from './groups';
-import { emptyLabel, type Label, type LabelObject, type ListFile } from './label';
+import { emptyLabel, type Label, type LabelObject, type ListFile, type Size } from './label';
 import { texts } from './texts';
 
 /** A list that was read from its file. */
@@ -180,8 +180,8 @@ class Editor {
     this.select([object.id]);
   }
 
-  newLabel() {
-    this.#load(emptyLabel(), undefined);
+  newLabel(size?: Size) {
+    this.#load(emptyLabel(size), undefined);
   }
 
   /**
@@ -190,7 +190,16 @@ class Editor {
    * and the message about the list is returned.
    */
   async open(path: string): Promise<string | undefined> {
-    const label = await openLabel(path);
+    return this.#take(await openLabel(path), path);
+  }
+
+  /** The same for a design. It has no file, so it is never written over. */
+  useDesign(label: Label): Promise<string | undefined> {
+    return this.#take(label);
+  }
+
+  /** Puts a label in the window, with its list. Returns why the list is missing. */
+  async #take(label: Label, path?: string): Promise<string | undefined> {
     let read: ReadList | undefined;
     let problem: string | undefined;
     if (label.list) {

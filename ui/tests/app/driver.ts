@@ -110,7 +110,8 @@ function environment(folder: string): Record<string, string> {
 /** The app has a home of its own, but the user's installed fonts are part of the test. */
 function keepUserFonts(folder: string) {
   const fonts = join(process.env.HOME ?? '', '.local/share/fonts');
-  if (!existsSync(fonts)) return;
+  // A folder that an app has used before has them already.
+  if (!existsSync(fonts) || existsSync(join(folder, 'data/fonts'))) return;
   mkdirSync(join(folder, '.local/share'), { recursive: true });
   mkdirSync(join(folder, 'data'), { recursive: true });
   // `fonts` is only read through these two links, and `rmSync` does not follow them.
@@ -215,15 +216,18 @@ export class App {
    * `args` are given to the app, as a double click on a file gives it the file.
    * Without `motion` the system asks for less movement, and everything is in its
    * place at once: most tests measure where things are.
+   * `folder` is the folder of an app that was closed with `keep`: the new one
+   * finds its settings and files, as after a restart.
    */
   static async start({
     dark = false,
     motion = false,
     variables = {},
     args = [] as string[],
+    folder = '',
   } = {}): Promise<App> {
     if (!existsSync(APP)) throw new Error(`${APP} is missing`);
-    const folder = mkdtempSync(join(tmpdir(), 'barchasb-'));
+    folder ||= mkdtempSync(join(tmpdir(), 'barchasb-'));
     // The variables that keep the printer and the user safe come last.
     const env = { ...environment(folder), ...variables, ...sealed(folder) };
     if (dark) env.GTK_THEME = 'Adwaita:dark';
@@ -233,6 +237,8 @@ export class App {
       join(env.XDG_CONFIG_HOME, 'gtk-3.0/settings.ini'),
       `[Settings]\ngtk-enable-animations=${motion}\n`,
     );
+    // Sockets of an earlier app must not be found again.
+    rmSync(env.XDG_RUNTIME_DIR, { recursive: true, force: true });
     mkdirSync(env.XDG_RUNTIME_DIR);
     chmodSync(env.XDG_RUNTIME_DIR, 0o700);
 
@@ -273,10 +279,11 @@ export class App {
     }
   }
 
-  async close() {
+  /** With `keep`, the folder stays for the next `start`. */
+  async close({ keep = false } = {}) {
     await request(this.url, 'DELETE', '').catch(() => {});
     stop(this.cage);
-    rmSync(this.folder, { recursive: true, force: true });
+    if (!keep) rmSync(this.folder, { recursive: true, force: true });
   }
 
   /** Runs a function inside the page. It cannot use anything from outside itself. */
@@ -350,8 +357,10 @@ export class App {
         await request(this.url, 'POST', `/element/${id}/click`, {});
         return;
       } catch (error) {
-        // A dialog that is just closing still covers the window for a moment.
-        if (!String(error).includes('click intercepted') || Date.now() > end) throw error;
+        // A dialog that is just closing still covers the window for a moment, and
+        // a menu that is just closing takes the clicks of the whole window.
+        const covered = /click intercepted|element not interactable/.test(String(error));
+        if (!covered || Date.now() > end) throw error;
         await sleep(50);
       }
     }

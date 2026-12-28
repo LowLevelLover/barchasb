@@ -1,0 +1,56 @@
+{
+  "width_mm": 100,
+  "height_mm": 50,
+  "gap_mm": 2,
+  "objects": [
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 2, "width_mm": 92, "height_mm": 5.5,
+      "text": "فرستنده: کارگاه نمونه، خیابان بهار، کوچهٔ سرو، پلاک ۱۴",
+      "size_pt": 8
+    },
+    {
+      "type": "line",
+      "x_mm": 4, "y_mm": 8.5, "width_mm": 92, "height_mm": 0.4
+    },
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 10, "width_mm": 92, "height_mm": 6,
+      "text": "گیرنده:",
+      "size_pt": 10
+    },
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 16, "width_mm": 92, "height_mm": 10.5,
+      "text": "سارا امیری",
+      "size_pt": 18,
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 26.5, "width_mm": 92, "height_mm": 6.5,
+      "text": "خیابان گلستان، کوچهٔ یاس، پلاک ۲۷، واحد ۳",
+      "size_pt": 11
+    },
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 33, "width_mm": 92, "height_mm": 6.5,
+      "text": "شیراز",
+      "size_pt": 11
+    },
+    {
+      "type": "text",
+      "x_mm": 46, "y_mm": 41.5, "width_mm": 50, "height_mm": 6.5,
+      "text": "کد پستی: ۱۲۳۴۵۶۷۸۹۰",
+      "size_pt": 11,
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 41.5, "width_mm": 42, "height_mm": 6.5,
+      "text": "تلفن: ۰۹۰۰ ۰۰۰ ۰۰۰۰",
+      "size_pt": 11,
+      "align": "left"
+    }
+  ]
+}

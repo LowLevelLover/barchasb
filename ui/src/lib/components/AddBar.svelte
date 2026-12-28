@@ -9,9 +9,9 @@
   import EanIcon from '@lucide/svelte/icons/scan-barcode';
   import RectangleIcon from '@lucide/svelte/icons/square';
   import TextIcon from '@lucide/svelte/icons/type';
-  import { DropdownMenu } from 'bits-ui';
   import type { Picture } from '$lib/backend';
   import { Button, type ButtonProps } from '$lib/components/ui/button';
+  import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import { editor } from '$lib/editor.svelte';
   import { files, leaveField } from '$lib/files.svelte';
   import { align, round } from '$lib/geometry';
@@ -90,32 +90,21 @@
             {@render tool(type, Icon, props)}
           {/snippet}
         </DropdownMenu.Trigger>
-        <DropdownMenu.Portal>
-          <!-- It opens towards the label. The keys then act on the new object,
-               not on the button. -->
-          <DropdownMenu.Content
-            side={texts.direction === 'rtl' ? 'left' : 'right'}
-            sideOffset={4}
-            class="data-open:animate-in data-closed:animate-out data-open:fade-in-0 data-closed:fade-out-0 data-open:zoom-in-90 data-closed:zoom-out-95 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 snappy bg-popover text-popover-foreground ring-foreground/10 z-50 max-h-(--bits-dropdown-menu-content-available-height) min-w-36 origin-(--bits-dropdown-menu-content-transform-origin) overflow-y-auto rounded-lg shadow-md ring-1 outline-none"
-            onCloseAutoFocus={(event) => event.preventDefault()}
-          >
-            {#each KIND_GROUPS as { group, kinds } (group)}
-              <DropdownMenu.Group class="p-1">
-                <DropdownMenu.GroupHeading class="text-muted-foreground px-1.5 py-1 text-xs">
-                  {texts.settings.kinds[group]}
-                </DropdownMenu.GroupHeading>
-                {#each kinds as kind (kind)}
-                  <DropdownMenu.Item
-                    class="data-highlighted:bg-accent data-highlighted:text-accent-foreground cursor-default rounded-md px-1.5 py-1 text-sm outline-hidden select-none"
-                    onSelect={() => addCode(kind)}
-                  >
-                    {KIND_NAMES[kind]}
-                  </DropdownMenu.Item>
-                {/each}
-              </DropdownMenu.Group>
-            {/each}
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
+        <!-- It opens towards the label. -->
+        <DropdownMenu.Content side={texts.direction === 'rtl' ? 'left' : 'right'}>
+          {#each KIND_GROUPS as { group, kinds } (group)}
+            <DropdownMenu.Group class="p-1">
+              <DropdownMenu.GroupHeading class="text-muted-foreground px-1.5 py-1 text-xs">
+                {texts.settings.kinds[group]}
+              </DropdownMenu.GroupHeading>
+              {#each kinds as kind (kind)}
+                <DropdownMenu.Item onSelect={() => addCode(kind)}>
+                  {KIND_NAMES[kind]}
+                </DropdownMenu.Item>
+              {/each}
+            </DropdownMenu.Group>
+          {/each}
+        </DropdownMenu.Content>
       </DropdownMenu.Root>
     {:else}
       {@render tool(type, Icon, { onclick: () => add(type) })}

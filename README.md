@@ -33,6 +33,9 @@ an account.
 
 - **What you see is what is printed.** The window shows the same dots that go to
   the printer.
+- **Sizes and designs to start from.** Common label sizes and your own, and
+  ready-made designs for price tags, shelves, food, addresses, assets and boxes.
+  Save your own designs too.
 - **Labels from a list.** Open a CSV or Excel file, write `{name}` or `{price}`
   on the label, and print one label for each row.
 - **Formulas.** Calculate prices and dates: `round({price} * 1.1, -3)` or
@@ -96,7 +99,8 @@ To build it yourself, see [Development](#development).
 
 **In the window**
 
-1. Type the width and height of your labels, and the gap between two of them.
+1. Press **New** and pick a design. For an empty label, pick the size of your
+   labels, or type their width, height and gap, and press **Empty**.
 2. Add texts, codes, shapes and pictures with the buttons on the left.
 3. Press **List** and open a CSV or Excel file, if you want a label for each row.
    The buttons under a text put the columns into it.
@@ -172,7 +176,7 @@ These features are planned, not built yet. Each area has a complete
 | [Text](roadmap/text.md) | Several styles in one text, lines without a value left out, symbols, text effects, text around shapes |
 | [Data](roadmap/data.md) | The time and more dates, conditions, own values without a list, values asked for or scanned when printing, serial numbers |
 | [Printing and labels](roadmap/printing.md) | PDF and PNG files, several labels side by side, round labels and continuous rolls, 203 and 600 dpi, ZPL, normal printers, sheets |
-| [Templates and platforms](roadmap/templates-and-platform.md) | Common sizes, ready-made designs, lists in the command, Windows and macOS |
+| [Templates and platforms](roadmap/templates-and-platform.md) | Lists in the command, Windows and macOS |
 
 ## Licence
 

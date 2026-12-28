@@ -1,10 +1,11 @@
 <!-- The size of the label, shown when nothing is selected. -->
 <script lang="ts">
+  import SaveSizeIcon from '@lucide/svelte/icons/bookmark-plus';
   import TurnIcon from '@lucide/svelte/icons/rotate-cw-square';
   import { rotateLabel } from '$lib/actions';
   import { Button } from '$lib/components/ui/button';
   import { editor } from '$lib/editor.svelte';
-  import { leaveField } from '$lib/files.svelte';
+  import { files, leaveField } from '$lib/files.svelte';
   import { texts } from '$lib/texts';
   import NumberField from './NumberField.svelte';
 
@@ -36,4 +37,8 @@
 <Button variant="outline" onclick={turn}>
   <TurnIcon />
   {texts.settings.turnLabel}
+</Button>
+<Button variant="outline" onclick={() => files.askName('size')}>
+  <SaveSizeIcon />
+  {texts.settings.saveSize}
 </Button>

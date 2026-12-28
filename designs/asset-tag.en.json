@@ -1,0 +1,36 @@
+{
+  "width_mm": 50,
+  "height_mm": 25,
+  "gap_mm": 2,
+  "objects": [
+    {
+      "type": "qr",
+      "x_mm": 1.5, "y_mm": 2.5, "width_mm": 20, "height_mm": 20,
+      "data": "ASSET-00123"
+    },
+    {
+      "type": "text",
+      "x_mm": 23, "y_mm": 3.5, "width_mm": 25, "height_mm": 5,
+      "text": "Property of",
+      "size_pt": 8
+    },
+    {
+      "type": "text",
+      "x_mm": 23, "y_mm": 8.5, "width_mm": 25, "height_mm": 6.5,
+      "text": "Example Co.",
+      "size_pt": 11,
+      "weight": 700
+    },
+    {
+      "type": "line",
+      "x_mm": 23, "y_mm": 15.3, "width_mm": 25, "height_mm": 0.4
+    },
+    {
+      "type": "text",
+      "x_mm": 23, "y_mm": 16, "width_mm": 25, "height_mm": 6,
+      "text": "ASSET-00123",
+      "size_pt": 10,
+      "weight": 700
+    }
+  ]
+}

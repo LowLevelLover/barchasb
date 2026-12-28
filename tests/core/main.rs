@@ -4,6 +4,7 @@ mod codes;
 mod columns;
 mod command;
 mod dates;
+mod designs;
 mod ean13;
 mod examples;
 mod file;

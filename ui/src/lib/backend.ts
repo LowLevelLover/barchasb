@@ -61,13 +61,45 @@ export async function firstFile(): Promise<string | undefined> {
   return (await invoke<string | null>('first_file')) ?? undefined;
 }
 
-export async function openLabel(path: string): Promise<Label> {
-  const label = await invoke<FileLabel>('open_label', { path });
+/** Gives the objects of a label from the app their ids. */
+function withIds(label: FileLabel): Label {
   return { ...label, objects: label.objects.map((object) => ({ ...object, id: newId() })) };
+}
+
+export async function openLabel(path: string): Promise<Label> {
+  return withIds(await invoke<FileLabel>('open_label', { path }));
 }
 
 export function saveLabel(path: string, label: Label): Promise<void> {
   return invoke('save_label', { path, label: toFile(label) });
+}
+
+/** A design to start a label from. The name of a ready-made one ends with its
+    language: "price-tag.en". */
+export type Design = { name: string; own: boolean };
+
+/** The designs of the user, then the ready-made ones. */
+export function designs(): Promise<Design[]> {
+  return invoke('designs');
+}
+
+export async function openDesign(design: Design): Promise<Label> {
+  return withIds(await invoke<FileLabel>('open_design', { design }));
+}
+
+/** Saves the label as a design of the user. It replaces one with this name. */
+export function saveDesign(name: string, label: Label): Promise<void> {
+  return invoke('save_design', { name, label: toFile(label) });
+}
+
+export function deleteDesign(name: string): Promise<void> {
+  return invoke('delete_design', { name });
+}
+
+/** The PNG picture of a label for a design to choose, its longer side from
+    `pixels` to twice that. */
+export function designPicture(label: Label, pixels: number): Promise<ArrayBuffer> {
+  return invoke('design_picture', { label: toFile(label), today: today(), pixels });
 }
 
 export function readPicture(path: string): Promise<Picture> {

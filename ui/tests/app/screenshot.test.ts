@@ -1,12 +1,16 @@
 // Takes pictures of the window, for people to look at. Skipped unless asked:
 //   SHOTS=/tmp/shots npx vitest run --project app screenshot
-import { mkdirSync } from 'node:fs';
+// The pictures of the window for a new label set the size of the hidden screen
+// with `wlr-randr`, which must be in PATH (`nix shell nixpkgs#wlr-randr`).
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, test } from 'vitest';
 import { useTexts } from '../../src/lib/texts';
-import { App, Key, ROOT, sleep } from './driver';
+import { App, Key, ROOT, sleep, waitFor } from './driver';
 import { manyProducts, writeSample, type Product } from './list';
-import { add, button, field, icon, object, texts } from './ui';
+import { add, button, DIALOG, dialogGone, field, icon, newWindow, object } from './ui';
+import { saveMenu, setNumber, texts } from './ui';
 
 const { SHOTS } = process.env;
 const LOOKS = ['light', 'dark', 'persian'];
@@ -163,6 +167,106 @@ test.runIf(SHOTS).each(LOOKS)(
       await app.click(button(texts.topBar.print));
       await shot('print');
       await app.press(Key.Escape);
+    } finally {
+      await app.close();
+    }
+  },
+);
+
+/** Gives the hidden screen, and with it the window, this size. */
+async function resize(app: App, width: number, height: number) {
+  execFileSync('wlr-randr', ['--output', 'HEADLESS-1', '--custom-mode', `${width}x${height}`], {
+    env: app.env,
+  });
+  await waitFor(
+    () => app.run((w: number, h: number) => innerWidth === w && innerHeight === h, width, height),
+    `a window of ${width} x ${height}`,
+  );
+}
+
+test.runIf(SHOTS).each(LOOKS)(
+  'screenshots of the window for a new label, %s',
+  async (look) => {
+    mkdirSync(SHOTS!, { recursive: true });
+    const app = await start(look);
+    const shot = async (name: string) => {
+      await sleep(1500);
+      await app.screenshot(join(SHOTS!, `${look}-${name}.png`));
+    };
+    const openNew = async () => {
+      await app.click(icon(texts.topBar.new));
+      await waitFor(() => app.count(DIALOG), 'a dialog');
+      if (!(await app.count(`${DIALOG} form`))) await app.click(button(texts.unsaved.discard));
+      await newWindow(app);
+    };
+    const close = async () => {
+      await app.press(Key.Escape);
+      await dialogGone(app);
+    };
+    const giveName = async (name: string) => {
+      await app.fill(`${DIALOG} input`, name);
+      await app.click(`//*[@role="dialog"]//button[normalize-space()="${texts.naming.save}"]`);
+      await dialogGone(app);
+    };
+    try {
+      await resize(app, 1280, 800);
+      // As at the first start, with nothing of the user.
+      await openNew();
+      await shot('new-label-first');
+      await resize(app, 940, 600);
+      await shot('new-label-first-940');
+      await close();
+      await resize(app, 1280, 800);
+
+      const persian = look === 'persian';
+      for (const [name, width] of [
+        [persian ? 'رول مغازه' : 'Shop roll', '80'],
+        [persian ? 'برچسب‌های کوچک انبار پشتی، قفسهٔ دوم' : 'Small labels of the back room, second shelf', '40'],
+      ]) {
+        await setNumber(app, texts.settings.width, width);
+        await app.click(button(texts.settings.saveSize));
+        await giveName(name);
+      }
+      await app.click(button(texts.settings.saveSize));
+      await app.fill(`${DIALOG} input`, persian ? 'رول مغازه' : 'Shop roll');
+      await shot('name-size');
+      await close();
+
+      await add(app, 'text');
+      await add(app, 'qr');
+      for (const name of persian
+        ? ['قیمت زعفران', 'برچسب ارسال برای مشتریان همیشگی فروشگاه']
+        : ['Saffron price', 'Shipping label for the regular customers']) {
+        await saveMenu(app, texts.topBar.saveAsDesign);
+        await giveName(name);
+      }
+      await app.click(icon(texts.topBar.saveAs));
+      await shot('save-as-menu');
+      await app.press(Key.Escape);
+      await saveMenu(app, texts.topBar.saveAsDesign);
+      await waitFor(() => app.count(`${DIALOG} input`), 'the window for a name');
+      await shot('name-design-empty');
+      await app.fill(`${DIALOG} input`, persian ? 'قیمت زعفران' : 'Saffron price');
+      await shot('name-design-taken');
+      await close();
+      await app.press(Key.Escape);
+      await shot('label-settings');
+
+      writeFileSync(join(app.folder, 'data/barchasb/designs/rubbish.barchasb'), 'rubbish');
+      await openNew();
+      await shot('new-label');
+      await resize(app, 940, 600);
+      await shot('new-label-940');
+      // The designs from their end.
+      await app.run(() => {
+        for (const element of document.querySelectorAll('[role="dialog"] *')) {
+          element.scrollTop = element.scrollHeight;
+        }
+      });
+      await shot('new-label-940-end');
+      await resize(app, 1280, 800);
+      await app.click(icon(texts.newLabel.deleteDesign('rubbish')));
+      await shot('delete-design');
     } finally {
       await app.close();
     }

@@ -4,6 +4,7 @@ pub mod clipboard;
 pub mod codes;
 pub mod columns;
 pub mod dates;
+pub mod designs;
 pub mod disk;
 mod dots;
 pub mod ean;

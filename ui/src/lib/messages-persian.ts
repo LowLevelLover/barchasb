@@ -15,6 +15,12 @@ const MESSAGES: [english: string, persian: string][] = [
   ['Could not write the label: {error}', 'برچسب نوشته نشد: {error!}'],
   ['Could not read {path}: {error}', '{path} خوانده نشد: {error!}'],
   ['Could not save {path}: {error}', '{path} ذخیره نشد: {error!}'],
+  ['Could not delete {path}: {error}', '{path} حذف نشد: {error!}'],
+  ['There is no design with this name.', 'طرحی با این نام وجود ندارد.'],
+  [
+    'The name of a design must not be empty, begin with a point or hold a slash (/).',
+    'نام طرح نباید خالی باشد، با نقطه شروع شود یا / داشته باشد.',
+  ],
   ['The label file is not valid: {error}', 'فایل برچسب درست نیست: {error!}'],
   ['it is not a file of Barchasb.', 'این فایل برنامهٔ برچسب نیست.'],
   ['{name} is missing or damaged. ({error})', '{name} در آن نیست یا خراب است. ({error})'],

@@ -1,10 +1,13 @@
-// New, open, save, print, the list file and the question about unsaved changes.
+// New, open, save, print, the list file, the windows of these and the question
+// about unsaved changes.
 
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { firstFile, readList, readPicture, type Picture } from './backend';
 import { editor } from './editor.svelte';
+import type { Label, Size } from './label';
 import { list } from './list.svelte';
+import { rememberSize } from './sizes';
 import { texts } from './texts';
 
 export type Answer = 'save' | 'discard' | 'cancel';
@@ -33,11 +36,17 @@ class Files {
   answer = $state<(answer: Answer) => void>();
   /** What that question is about. */
   question = $state('');
+  /** The window for a new label. */
+  newLabelOpen = $state(false);
+  /** The window that asks for a name, to save a size or a design. */
+  naming = $state<'size' | 'design'>();
 
   get dialogOpen(): boolean {
     return (
       this.printDialogOpen ||
       this.column !== undefined ||
+      this.newLabelOpen ||
+      this.naming !== undefined ||
       this.answer !== undefined ||
       this.error !== undefined
     );
@@ -57,26 +66,47 @@ class Files {
     }
   }
 
-  newLabel() {
+  /** Opens the window for a new label. The old one stays until a choice is made there. */
+  askNewLabel() {
     return this.run(async () => {
-      if (!(await this.#mayDropAll())) return;
-      editor.newLabel();
-      list.reset();
+      if (await this.#mayDropAll()) this.newLabelOpen = true;
     });
+  }
+
+  /** An empty label of this size. */
+  newLabel(size: Size) {
+    return this.run(async () => {
+      editor.newLabel(size);
+      list.reset();
+      rememberSize(size);
+      this.newLabelOpen = false;
+    });
+  }
+
+  useDesign(label: Label) {
+    return this.run(async () => {
+      await this.#open(editor.useDesign(label));
+      this.newLabelOpen = false;
+    });
+  }
+
+  askName(what: 'size' | 'design') {
+    leaveField();
+    this.naming = what;
   }
 
   openLabel() {
     return this.run(async () => {
       if (!(await this.#mayDropAll())) return;
       const path = await open({ filters: labelFiles() });
-      if (path) await this.#open(path);
+      if (path) await this.#open(editor.open(path));
     });
   }
 
   /** Opens the file that the app was started with, if there is one. */
   async openFirst() {
     const path = await firstFile();
-    if (path) await this.run(() => this.#open(path));
+    if (path) await this.run(() => this.#open(editor.open(path)));
   }
 
   save() {
@@ -201,8 +231,9 @@ class Files {
     return 'new';
   }
 
-  async #open(path: string) {
-    const listProblem = await editor.open(path);
+  /** `opening` is a label or a design that the editor is putting in the window. */
+  async #open(opening: Promise<string | undefined>) {
+    const listProblem = await opening;
     list.reset();
     if (listProblem) {
       // The label is open, but its list is missing: show where to choose it.

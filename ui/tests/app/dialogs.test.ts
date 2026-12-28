@@ -3,6 +3,7 @@
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { texts } from '../../src/lib/texts';
 import { App, waitFor } from './driver';
+import { saveMenu } from './ui';
 
 let app: App;
 beforeAll(async () => {
@@ -21,7 +22,9 @@ test.each([
 ] as const)('%s asks for the right kind of file', async (button, kind, options) => {
   const asked = (await app.dialogsAsked()).length;
   await app.answerDialog(kind, null);
-  await app.click(`[aria-label^="${button}"]`);
+  // "Save as" is an entry of a menu.
+  if (button === 'Save as') await saveMenu(app, texts.topBar.saveAsFile);
+  else await app.click(`[aria-label^="${button}"]`);
   const question = await waitFor(
     async () => (await app.dialogsAsked())[asked],
     'the question about a file',

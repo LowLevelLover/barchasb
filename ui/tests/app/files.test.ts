@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { App, ROOT, sleep, waitFor } from './driver';
-import { add, button, DIALOG, dialogGone, icon, saveAs, setNumber, texts } from './ui';
+import { add, button, DIALOG, dialogGone, icon, newWindow, saveAs, setNumber } from './ui';
+import { takeEmpty, texts } from './ui';
 
 const { files, settings, topBar, unsaved } = texts;
 const EXAMPLE = join(ROOT, 'examples/test-label.json');
@@ -48,6 +49,7 @@ test('save, save again without a question, save as, and open', async () => {
   expect(saved('two.json')).toBe(2);
 
   await app.click(icon(topBar.new));
+  await takeEmpty(app);
   await app.see(topBar.untitled);
   expect(await objects()).toBe(0);
   await open(file('two.json'));
@@ -117,8 +119,8 @@ describe('the question about unsaved changes', () => {
     await app.click(icon(topBar.new));
     await app.answerDialog('save', file('first.json'));
     await app.click(button(unsaved.save));
-    await dialogGone(app);
-    // The new label comes after the save has ended.
+    // The window for a new label comes after the save has ended.
+    await takeEmpty(app);
     await waitFor(async () => (await objects()) === 0, 'the new label');
     await app.see(topBar.untitled);
     expect(saved('first.json')).toBe(1);
@@ -153,8 +155,9 @@ describe('the question about unsaved changes', () => {
     await app.click(icon(topBar.undo));
     expect(await marked()).toBe(false);
     await app.click(icon(topBar.new));
-    await app.see(topBar.untitled);
-    expect(await app.count(DIALOG)).toBe(0);
+    // The window for a new label opens at once, without the question.
+    await newWindow(app);
+    expect(await app.text()).not.toContain(unsaved.title);
   });
 });
 

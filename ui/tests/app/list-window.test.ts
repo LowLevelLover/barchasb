@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { App, Key, sleep, waitFor } from './driver';
 import { copyList, csv, LISTS, listLabel, PRODUCTS, writeSample, type Product } from './list';
-import { button, DIALOG, dialogGone, icon, texts } from './ui';
+import { button, DIALOG, dialogGone, icon, takeEmpty, texts } from './ui';
 
 const { column, files, list, pager, topBar, unsaved } = texts;
 
@@ -178,7 +178,7 @@ test.each([
   await app.click(icon(topBar.new));
   await app.see(unsaved.listBody);
   await app.click(button(answer));
-  await dialogGone(app);
+  await takeEmpty(app);
   await app.see(topBar.untitled);
   expect(readFileSync(file, 'utf8').includes(',111,')).toBe(written);
 });
@@ -195,6 +195,7 @@ test('the question names the label and the list, and Save saves both', async () 
   expect(await marked()).toBe(true);
   await app.click(icon(topBar.new));
   await app.click(button(unsaved.save));
+  await takeEmpty(app);
   await app.see(topBar.untitled);
   expect(readFileSync(file, 'utf8')).toContain(',111,');
   expect(JSON.parse(readFileSync(label, 'utf8')).objects.length).toBe(8);

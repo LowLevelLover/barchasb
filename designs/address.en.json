@@ -1,0 +1,56 @@
+{
+  "width_mm": 100,
+  "height_mm": 50,
+  "gap_mm": 2,
+  "objects": [
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 2, "width_mm": 92, "height_mm": 5.5,
+      "text": "From: The Little Workshop, 14 Maple Lane, Riverton 40215",
+      "size_pt": 8
+    },
+    {
+      "type": "line",
+      "x_mm": 4, "y_mm": 8.5, "width_mm": 92, "height_mm": 0.4
+    },
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 10, "width_mm": 92, "height_mm": 6,
+      "text": "To:",
+      "size_pt": 10
+    },
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 16, "width_mm": 92, "height_mm": 10.5,
+      "text": "Jordan Miller",
+      "size_pt": 18,
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 26.5, "width_mm": 92, "height_mm": 6.5,
+      "text": "27 Orchard Street, Apartment 3",
+      "size_pt": 11
+    },
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 33, "width_mm": 92, "height_mm": 6.5,
+      "text": "Lakeside",
+      "size_pt": 11
+    },
+    {
+      "type": "text",
+      "x_mm": 4, "y_mm": 41.5, "width_mm": 50, "height_mm": 6.5,
+      "text": "Postal code: 58120",
+      "size_pt": 11,
+      "weight": 700
+    },
+    {
+      "type": "text",
+      "x_mm": 54, "y_mm": 41.5, "width_mm": 42, "height_mm": 6.5,
+      "text": "Phone: 555 0100",
+      "size_pt": 11,
+      "align": "right"
+    }
+  ]
+}

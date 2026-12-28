@@ -2,7 +2,7 @@
 
 [Barchasb](../README.md) · [Label files](label-files.md) · [راهنمای فارسی](../README.fa.md)
 
-- [The window](#the-window)
+- [The window](#the-window), with [sizes and designs for a new label](#a-new-label)
 - [Lists](#lists): one label for every product, with [formulas](#columns-and-formulas)
 - [The printer](#the-printer): its settings, its state, and the log of the prints
 - [The command](#the-command)
@@ -61,6 +61,34 @@ picture is locked from the start.
 
 If you do not want the movements of the window, switch off the animations in the
 settings of your system.
+
+### A new label
+
+**New** (Ctrl+N) opens the window for a new label, with sizes on one side and
+designs on the other. A click on a design, or on **Empty**, opens it. Enter at
+once gives an empty label in the last used size.
+
+A click on a size fills the fields for the width, the height and the gap, and you
+can type them too. **Empty**, or Enter, then makes a label of that size. Measure
+your label: the name on the box is often not exact.
+
+**My sizes** are sizes with a name of your own. Make one with **Save this size…**
+in the settings of the label, which you see while nothing is selected. It also
+keeps how the label is turned on the roll. A width or height that you type is
+another size, which is not turned. The button beside a size deletes it at once.
+
+The ready-made designs are a price tag, a shelf label with EAN-13, a food label,
+an address label, an asset tag with a QR code and a box label, in the language of
+the window. A design opens as a new label without a file name, so it is never
+written over: put your own words in place of the sample ones. The two dates of
+the food label are calculated from today.
+
+**Save as design…**, in the menu of **Save as**, keeps the label as a design of
+your own. A design with the same name is replaced, after the window has said so.
+The button on a design of your own deletes it, after a question. Your designs are
+label files in `~/.local/share/barchasb/designs/`, so you can copy them into the
+same folder on another computer. The pictures are inside them. A list is not: the
+design holds the full path of its file.
 
 ## Lists
 

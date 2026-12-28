@@ -3,7 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { App, Key, sleep, waitFor, type Point } from './driver';
-import { add, DIALOG, field, icon, newLabel, number, saveAs, setNumber, texts } from './ui';
+import { add, DIALOG, dialogGone, field, icon, newLabel, newWindow, number } from './ui';
+import { saveAs, setNumber, takeEmpty, texts } from './ui';
 
 const { settings, topBar } = texts;
 
@@ -185,6 +186,7 @@ describe('on the objects', () => {
     // Until the save has ended, the window takes no other file action.
     await app.see('persian.json');
     await persian('د', 'KeyN');
+    await takeEmpty(app);
     await waitFor(async () => (await count()) === 0, 'an empty label');
     await app.answerDialog('open', path);
     await persian('خ', 'KeyO');
@@ -282,6 +284,9 @@ describe('file, print and zoom, also from a field', () => {
     await waitFor(async () => existsSync(second), 'the second file');
 
     await app.press(Key.Ctrl, 'n');
+    await newWindow(app);
+    await app.press(Key.Enter);
+    await dialogGone(app);
     await waitFor(async () => (await count()) === 0, 'an empty label');
     await app.answerDialog('open', first);
     await app.press(Key.Ctrl, 'o');
