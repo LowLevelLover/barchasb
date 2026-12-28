@@ -17,6 +17,7 @@
   import { files, leaveField } from '$lib/files.svelte';
   import { align, round } from '$lib/geometry';
   import { KIND_GROUPS, KIND_NAMES, newObject, type Kind, type ObjectType } from '$lib/label';
+  import { lastFont } from '$lib/last-font';
   import { list } from '$lib/list.svelte';
   import { texts } from '$lib/texts';
 
@@ -42,8 +43,12 @@
       return;
     }
     leaveField();
-    editor.add(newObject(type, editor.label));
-    if (type === 'text') editor.focusText = true;
+    const object = newObject(type, editor.label);
+    if (object.type === 'text') {
+      object.font = lastFont() ?? object.font;
+      editor.focusText = true;
+    }
+    editor.add(object);
   }
 
   /** Adds a barcode of the kind that was chosen in the menu. */

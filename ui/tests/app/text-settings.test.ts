@@ -221,6 +221,40 @@ describe('the settings of a text', () => {
     expect(await chosen(settings.background)).toBe(settings.black);
     expect((await saved()).objects).toEqual(objects);
   });
+
+  test('a new text has the font last chosen for a text, also after a restart', async () => {
+    const { font } = texts.settings;
+    const shownFont = () => app.value(`input${icon(font)}`);
+    const choose = async (name: string) => {
+      await app.click(icon(font));
+      await app.type(`input${icon(font)}`, name);
+      await app.click(`[role="option"][data-value="${name}"]`);
+      await waitFor(async () => (await shownFont()) === name, `the font ${name}`);
+    };
+    await newLabel(app);
+    await add(app, 'text');
+    expect(await shownFont()).toBe('Dastkhat');
+    await choose('Dastkhat Bar');
+    await add(app, 'text');
+    expect(await shownFont()).toBe('Dastkhat Bar');
+    expect((await saved()).objects.map((one) => one.font)).toEqual(['Dastkhat Bar', 'Dastkhat Bar']);
+
+    // The font of the value of a barcode is another thing.
+    await add(app, 'code128');
+    await choose('Dastkhat Bar');
+    await choose('Dastkhat');
+    await newLabel(app);
+    await add(app, 'text');
+    expect(await shownFont()).toBe('Dastkhat Bar');
+
+    // The window writes what it remembers a moment later.
+    await sleep(2000);
+    const { folder } = app;
+    await app.close({ keep: true });
+    app = await App.start({ folder });
+    await add(app, 'text');
+    expect(await shownFont()).toBe('Dastkhat Bar');
+  });
 });
 
 /** What is wider than the settings panel or than its own room. */

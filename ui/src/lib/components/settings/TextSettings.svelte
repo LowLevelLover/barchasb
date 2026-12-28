@@ -13,6 +13,7 @@
   import InsertColumns from '$lib/components/list/InsertColumns.svelte';
   import { editor } from '$lib/editor.svelte';
   import type { LabelObject, TextObject } from '$lib/label';
+  import { rememberFont } from '$lib/last-font';
   import { texts } from '$lib/texts';
   import Choice from './Choice.svelte';
   import { changeObject, leftToRight } from './fields';
@@ -64,6 +65,11 @@
     { field: 'italic', name: texts.settings.italic, Icon: ItalicIcon },
     { field: 'underline', name: texts.settings.underline, Icon: UnderlineIcon },
   ] as const;
+
+  function chooseFont(font: string) {
+    changeObject(object, { font });
+    rememberFont(font);
+  }
 </script>
 
 <label class="grid gap-1.5">
@@ -81,7 +87,7 @@
 
 <InsertColumns {field} onchange={(text) => changeObject(object, { text })} />
 
-<FontPicker value={object.font} onchange={(font) => changeObject(object, { font })} />
+<FontPicker value={object.font} onchange={chooseFont} />
 
 <div class="grid grid-cols-2 items-end gap-2">
   <NumberField

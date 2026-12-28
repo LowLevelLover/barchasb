@@ -56,7 +56,8 @@ Below the field of a text are its settings. Beside the weight are **Italic** and
 breaks** says where a long line breaks: **At words**, **Anywhere**, also inside
 a word, or **Only with Enter**, so that a long line makes the text smaller. A
 white or black **Background** fills the box and hides what is behind it; on
-black the letters are white.
+black the letters are white. A new text begins with the font that you last chose
+for a text.
 
 With **Lock aspect ratio** in its settings, an object keeps its width and height
 in proportion when you change its size, with the mouse or in the fields. A new
