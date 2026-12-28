@@ -73,10 +73,11 @@ The team lead copies these into the `design.md` of the session.
 10. **New libraries** must have a licence that fits GPL-3.0-or-later (MIT,
     Apache-2.0, BSD, ISC and OFL do). Take the version of the plan or a newer
     one, and commit `Cargo.lock`.
-11. **Documents.** Update `README.md` (the window, and the fields of the label
-    file), the user parts of `README.fa.md`, and `examples/all-objects.json` for a
-    new kind of object. Then take the finished features out of the plans in both
-    READMEs, and write "Done" beside the part in its plan.
+11. **Documents.** Update `docs/guide.md` (the window), `docs/label-files.md` (the
+    fields of the label file), the features in `README.md`, the user parts of
+    `README.fa.md`, and `examples/all-objects.json` for a new kind of object. Then
+    take the finished features out of the plans in both READMEs, and write "Done"
+    beside the part in its plan.
 12. **As simple as possible.** Reuse what is there. No setting that nobody asked
     for, no dead code.
 
