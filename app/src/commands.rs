@@ -23,7 +23,7 @@ use wlabels::image::Picture;
 use wlabels::label::{Column, Label, Object};
 use wlabels::list::{self, OpenList, Table};
 use wlabels::painter::{Painter, Problem};
-use wlabels::{image, printer, render, text, tspl};
+use wlabels::{clipboard, image, printer, render, text, tspl};
 
 type Fonts<'a> = State<'a, Mutex<FontSystem>>;
 
@@ -81,6 +81,13 @@ pub async fn save_label(path: String, mut label: Label) -> Result<(), String> {
 pub async fn read_picture(path: String) -> Result<Picture, String> {
     let file = fs::read(&path).map_err(|error| format!("Could not read {path}: {error}"))?;
     image::read_picture(&file).map_err(|problem| format!("The file {path} {problem}"))
+}
+
+/// The objects in a text of the clipboard. Not set for a text that was not
+/// copied in wlabels.
+#[tauri::command]
+pub async fn read_objects(text: String) -> Result<Option<Vec<Object>>, String> {
+    clipboard::read_objects(&text)
 }
 
 /// The PNG picture of one object, with see-through white, filled with the

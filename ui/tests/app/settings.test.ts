@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { App, Key, sleep, waitFor } from './driver';
-import { add, button, field, icon, LOCK, newLabel, number, object, saveAs, setNumber, texts } from './ui';
+import { add, button, field, icon, inside, LOCK, newLabel, number, object, saveAs, setNumber, texts } from './ui';
 
 const { settings, topBar } = texts;
 
@@ -315,7 +315,7 @@ test('every setting of a text reaches the label file', async () => {
 
 test('switches and choices of the other objects reach the label file', async () => {
   await add(app, 'ellipse');
-  await app.click('[role="switch"]');
+  await app.click(inside(settings.black));
   await setNumber(app, settings.line, '2');
   await add(app, 'rectangle');
   await setNumber(app, settings.corner, '3');

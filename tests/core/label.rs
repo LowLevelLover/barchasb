@@ -241,6 +241,8 @@ fn full_label() -> String {
         ),
         with(barcode(area, "upc_e", "0123456"), "value_size_pt", 9.5),
         with(barcode(area, "codabar", "1"), "show_text", false),
+        with(rectangle(area, 0.3), "white_inside", true),
+        with(ellipse(area, 0.3), "white_inside", true),
     ];
     turned_label_json(100.0, 60.0, 90, &objects)
 }
@@ -299,6 +301,23 @@ fn old_label_files_open_and_draw_the_same_after_writing() {
 }
 
 #[test]
+fn white_inside_is_written_only_when_it_is_set() {
+    let area = [0.0, 0.0, 30.0, 20.0];
+    for shape in [rectangle(area, 1.0), ellipse(area, 1.0)] {
+        let written = |object: Value| {
+            let json = label_json(100.0, 60.0, &[object]);
+            let written = Label::from_json(&json).unwrap().to_json().unwrap();
+            let written: Value = serde_json::from_str(&written).unwrap();
+            written["objects"][0].get("white_inside").cloned()
+        };
+        assert_eq!(written(shape.clone()), None);
+        assert_eq!(written(with(shape.clone(), "white_inside", false)), None);
+        let set = with(shape.clone(), "white_inside", true);
+        assert_eq!(written(set), Some(json!(true)));
+    }
+}
+
+#[test]
 fn rotation_is_0_90_180_or_270() {
     let area = [0.0, 0.0, 30.0, 30.0];
     for rotation in [0, 90, 180, 270] {
@@ -344,6 +363,9 @@ fn wrong_and_huge_numbers_are_errors() {
         with(line(area), "y_mm", -1e39),
         with(text(area, "a", 10.0), "size_pt", 1e39),
         with(line(area), "filled", true),
+        with(line(area), "white_inside", true),
+        with(rectangle(area, 1.0), "white_inside", "white"),
+        with(qr(area, "a"), "white_inside", true),
         with(line(area), "line_mm", 1.0),
         with(ellipse(area, 1.0), "corner_mm", 1.0),
         with(image(area, b"x"), "style", "blurred"),

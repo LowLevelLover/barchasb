@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import type { ObjectType } from '../../src/lib/label';
 import { App, Key, ROOT, sleep, waitFor, type Point } from './driver';
-import { add, field, icon, LOCK, newLabel, number, object, setNumber, texts } from './ui';
+import { add, field, icon, LOCK, newLabel, number, object, picture, setNumber, texts } from './ui';
 
 const { settings, topBar } = texts;
 
@@ -192,7 +192,7 @@ describe('moving', () => {
     }
 
     const qr = await app.center(object('qr'));
-    const moved = await follow(`${object('qr')}:not(.invisible)`, qr, { x: 1, y: -1 });
+    const moved = await follow(object('qr'), qr, { x: 1, y: -1 });
     const corner = await app.center('[data-handle="se"]');
     const resized = await follow('[data-handle="se"]', corner, { x: 1, y: 1 });
     expect(moved.away).toBeLessThanOrEqual(1);
@@ -355,7 +355,10 @@ describe('resizing', () => {
   test('the picture is drawn again for the new size', async () => {
     await place('rectangle', 30, 20, 40, 20);
     const dots = () =>
-      app.run(() => document.querySelector<HTMLCanvasElement>('[data-object] canvas')!.width);
+      app.run(
+        (css: string) => document.querySelector<HTMLCanvasElement>(css)!.width,
+        picture('[data-object]'),
+      );
     await pull('e', 10, 0);
     const [, , width] = await box();
     await waitFor(async () => (await dots()) === Math.round((width * 300) / 25.4), 'the picture');
@@ -364,7 +367,10 @@ describe('resizing', () => {
   test('a small label has a small picture, because the window tears a big one', async () => {
     await place('ellipse', 30, 20, 40, 20);
     const dots = () =>
-      app.run(() => document.querySelector<HTMLCanvasElement>('[data-object] canvas')!.width);
+      app.run(
+        (css: string) => document.querySelector<HTMLCanvasElement>(css)!.width,
+        picture('[data-object]'),
+      );
     /** Dots of the picture for each pixel of the screen. */
     const dotsPerPixel = async () =>
       (await dots()) / ((await app.rect(object('ellipse'))).width * (await app.run(() => devicePixelRatio)));

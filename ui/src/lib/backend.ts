@@ -51,6 +51,12 @@ export function readPicture(path: string): Promise<Picture> {
   return invoke('read_picture', { path });
 }
 
+/** The objects in a text of the clipboard, or `null` for a text that was not
+    copied in wlabels. */
+export function readObjects(text: string): Promise<FileObject[] | null> {
+  return invoke('read_objects', { text });
+}
+
 /** Reads a CSV or Excel file. `sheets` is empty for a CSV file. */
 export function readList(
   path: string,

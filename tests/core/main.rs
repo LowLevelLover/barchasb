@@ -1,4 +1,5 @@
 mod barcode;
+mod clipboard;
 mod codes;
 mod columns;
 mod command;

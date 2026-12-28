@@ -11,5 +11,6 @@ tauri-build = { version = "2", features = [] }
 cosmic-text = "0.19"
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = [] }
+tauri-plugin-clipboard-manager = "2"
 tauri-plugin-dialog = "2"
 wlabels = { path = ".." }

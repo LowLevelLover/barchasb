@@ -33,9 +33,8 @@
 
   let main = $state<HTMLElement>();
   let labelElement = $state<HTMLElement>();
-  /** The layer of the objects, and where the copies of dragged ones go. */
+  /** The layer of the objects. */
   let resting = $state<HTMLElement>();
-  let copies = $state<HTMLElement>();
   /** The pictures of removed objects, while they fade. */
   let removed = $state<HTMLElement>();
   /** The element of `sheet`, which `morph()` needs. */
@@ -91,6 +90,11 @@
   /** The one selected object, which has resize handles. */
   const single = $derived(
     editor.selected.length === 1 ? editor.selectedObjects[0] : undefined,
+  );
+
+  /** Where the dragged objects are, seen from where they rest. */
+  const drag = $derived(
+    `translate(${snapToPixel(live.offset.x * scale)}px, ${snapToPixel(live.offset.y * scale)}px)`,
   );
 
   /** The groups that are selected as a whole. */
@@ -270,7 +274,7 @@
     added = now.filter((id) => !then.includes(id));
     for (const id of then) {
       if (now.includes(id) || !removed) continue;
-      const ghost = asPicture(copyOf(id));
+      const ghost = copyOfPicture(id);
       removed.append(ghost);
       fadeAway(ghost);
     }
@@ -279,11 +283,38 @@
   $effect(() => {
     ids; // All that this waits for.
     for (const id of added.splice(0)) {
-      // In a very low window there is no room to show the label.
-      const element = resting?.querySelector(`[data-id="${id}"]`);
-      if (element) comeUp(element);
+      for (const element of elementsOf(id)) comeUp(element);
     }
   });
+
+  // For a new order, pictures are moved on the page. WebKit does not show a
+  // moved one until something is drawn on it, so a dot that nobody sees is.
+  $effect(() => {
+    ids; // All that this waits for.
+    for (const canvas of resting?.querySelectorAll('canvas') ?? []) {
+      const context = canvas.getContext('2d')!;
+      context.save();
+      context.globalAlpha = 0;
+      context.fillRect(0, 0, 1, 1);
+      context.restore();
+    }
+  });
+
+  /** The picture of an object and the box over it that is clicked. */
+  function elementsOf(id: string): [HTMLCanvasElement, HTMLElement] | [] {
+    // In a very low window there is no room to show the label.
+    const box = resting?.querySelector<HTMLElement>(`[data-id="${id}"]`);
+    return box ? [box.previousElementSibling as HTMLCanvasElement, box] : [];
+  }
+
+  /** The picture of an object, to be shown when the object is gone. */
+  function copyOfPicture(id: string): HTMLCanvasElement {
+    const original = elementsOf(id)[0]!;
+    const copy = original.cloneNode() as HTMLCanvasElement;
+    // An object with an error has no picture.
+    if (original.width) copy.getContext('2d')!.drawImage(original, 0, 0);
+    return copy;
+  }
 
   function wheel(event: WheelEvent) {
     if (!event.ctrlKey) return;
@@ -292,28 +323,6 @@
     const box = main!.getBoundingClientRect();
     pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
     view.zoomBy(2 ** (-event.deltaY / WHEEL_DOUBLE));
-  }
-
-  // The dragged objects are shown as copies, picture and all, in a layer that
-  // moves as a whole. The originals stay where they are, hidden.
-  $effect(() => {
-    copies?.replaceChildren(...live.lifted.map(copyOf));
-  });
-
-  function copyOf(id: number | string): HTMLElement {
-    const original = resting!.querySelector(`[data-id="${id}"]`)!;
-    const copy = original.cloneNode(true) as HTMLElement;
-    copy.classList.remove('invisible');
-    const picture = original.querySelector('canvas')!;
-    // An object with an error has no picture.
-    if (picture.width) copy.querySelector('canvas')!.getContext('2d')!.drawImage(picture, 0, 0);
-    return copy;
-  }
-
-  /** A copy that nobody can take for the object. */
-  function asPicture(copy: HTMLElement): HTMLElement {
-    for (const name of ['data-object', 'data-id', 'role', 'aria-label']) copy.removeAttribute(name);
-    return copy;
   }
 
   let gesture: Gesture | undefined;
@@ -453,13 +462,14 @@
             style:height="{labelHeight}px"
             style:border-radius="{corner}px"
           >
-            <!-- Two layers, so that a drag paints nothing again: the objects rest
-                 in one, and the copies of the dragged ones move in the other. -->
+            <!-- The pictures lie in the order of the objects, also while some of
+                 them are dragged. So that a drag paints nothing again, every
+                 picture and box is a layer of its own then. -->
             <div
               bind:this={resting}
               class={[
                 'absolute inset-0 will-change-transform',
-                live.lifted.length > 0 && 'pointer-events-none',
+                live.lifted.length > 0 && 'pointer-events-none *:will-change-transform',
               ]}
             >
               {#each editor.label.objects as object (object.id)}
@@ -467,20 +477,18 @@
                   {object}
                   {scale}
                   selected={editor.selected.includes(object.id)}
-                  lifted={live.lifted.includes(object.id)}
+                  drag={live.lifted.includes(object.id) ? drag : undefined}
                   onpointerdown={(event) => press(object, event)}
                   ondblclick={() => goInto(object)}
                 />
               {/each}
             </div>
             <div class="pointer-events-none absolute inset-0" bind:this={removed}></div>
+            <!-- The frames and handles move with the dragged objects. -->
             <div
               class="pointer-events-none absolute inset-0 will-change-transform"
-              style:transform="translate({snapToPixel(live.offset.x * scale)}px, {snapToPixel(
-                live.offset.y * scale,
-              )}px)"
+              style:transform={drag}
             >
-              <div bind:this={copies}></div>
               {#each groups as objects (objects[0].group)}
                 <GroupFrame {objects} {scale} />
               {/each}

@@ -1,7 +1,8 @@
 // A long list must not make the window slow: typing on the label, dragging, and
 // opening and scrolling the list. The numbers are printed for people to read.
+import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { App, sleep, waitFor, type Point } from './driver';
+import { App, Key, ROOT, sleep, waitFor, type Point } from './driver';
 import { manyProducts, writeSample } from './list';
 import { centerWhenStill, icon, object, texts } from './ui';
 
@@ -55,7 +56,7 @@ const typing = (app: App, pause: number) =>
 
 /** Selects the text object with the name of the product. */
 async function selectName() {
-  await app.clickAt(await app.center(object('text')));
+  await app.clickAt(await centerWhenStill(app, object('text')));
   await waitFor(() => app.count('textarea'), 'the text field');
 }
 
@@ -100,10 +101,10 @@ test('1000 rows: a drag adds, removes and draws nothing, also while rows are che
   });
   const before = [];
   for (const count of calls) before.push(await count());
-  const places = [await app.center(`${object('ean13')}:not(.invisible)`)];
+  const places = [await app.center(object('ean13'))];
   for (let step = 9; step <= 70; step++) {
     await app.moveTo(to(step));
-    places.push(await app.center(`${object('ean13')}:not(.invisible)`));
+    places.push(await app.center(object('ean13')));
   }
   const after = [];
   for (const count of calls) after.push(await count());
@@ -127,6 +128,85 @@ test('1000 rows: a drag adds, removes and draws nothing, also while rows are che
   expect(after, 'draw_object, calculate, check_rows').toEqual(before);
   expect(longest).toBeLessThanOrEqual(2);
   expect(gaps[gaps.length >> 1]).toBeLessThan(40);
+}, 90_000);
+
+test('all objects: a drag of the big frame, alone or with all others, is smooth', async () => {
+  app = await App.start({ motion: true });
+  await app.answerDialog('open', join(ROOT, 'examples/all-objects.json'));
+  await app.click(icon(topBar.open));
+  await waitFor(async () => (await app.count(object('qr'))) === 1, 'the label');
+  await centerWhenStill(app, object('qr'));
+  const label = await app.rect('[data-label]');
+  // A place of the frame with no other object on it, in mm of the 100 mm label.
+  const from = { x: label.x + (label.width * 17.8) / 100, y: label.y + (label.width * 40) / 100 };
+  // To and fro by a few pixels: the frame has little room on the label.
+  const wave = (step: number) => Math.abs((step % 32) - 16) - 8;
+
+  for (const what of ['the big frame', 'all objects']) {
+    if (what === 'all objects') await app.press(Key.Ctrl, 'a');
+    const draws = await app.countCalls('draw_object');
+    await app.hold(from, { x: from.x + 8, y: from.y }, Key.Alt);
+    await sleep(100);
+    await app.run(() => {
+      const seen = { changes: [] as string[], gaps: [] as number[], painted: 0, on: true };
+      Object.assign(window, { seen });
+      const observer = new MutationObserver((records) => {
+        if (!seen.on) return;
+        for (const record of records) {
+          for (const node of [...record.addedNodes, ...record.removedNodes]) {
+            seen.changes.push(`${node.nodeName} in ${(record.target as Element).nodeName}`);
+          }
+        }
+      });
+      // Not the whole page: a tooltip of the button that was clicked may still go.
+      for (const part of document.querySelectorAll('main, aside')) {
+        observer.observe(part, { childList: true, subtree: true });
+      }
+      const context = CanvasRenderingContext2D.prototype as any;
+      for (const name of ['drawImage', 'putImageData', 'fillRect']) {
+        const real = context[name];
+        context[name] = function (this: unknown, ...args: unknown[]) {
+          if (seen.on) seen.painted += 1;
+          return real.apply(this, args);
+        };
+      }
+      let last = performance.now();
+      const tick = (now: number) => {
+        if (!seen.on) return;
+        seen.gaps.push(now - last);
+        last = now;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    const places = new Set<number>();
+    for (let step = 16; step <= 144; step++) {
+      await app.moveTo({ x: from.x + wave(step), y: from.y + wave(step + 8) });
+      // The first rectangle is the frame.
+      places.add(Math.round((await app.rect(object('rectangle'))).x));
+    }
+    const { changes, gaps, painted } = await app.run(() => {
+      const { seen } = window as any;
+      seen.on = false;
+      return seen;
+    });
+    await app.release();
+
+    gaps.sort((a: number, b: number) => a - b);
+    console.log(`drag on all objects, ${what}:`, {
+      frames: gaps.length,
+      medianGap: gaps[gaps.length >> 1],
+      longestGap: gaps.at(-1),
+    });
+    // Without this, a press beside the frame would pass as a smooth drag.
+    expect(places.size, `${what} moved`).toBeGreaterThan(5);
+    expect(gaps[gaps.length >> 1], what).toBeLessThan(40);
+    expect(changes, what).toEqual([]);
+    expect(painted, `${what}: painted`).toBe(0);
+    expect(await draws(), `${what}: drawn`).toBe(0);
+    await app.press(Key.Ctrl, 'z');
+    await sleep(500);
+  }
 }, 90_000);
 
 test('10000 rows open and scroll well, and only the rows in view exist', async () => {

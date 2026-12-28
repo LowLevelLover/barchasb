@@ -1,5 +1,6 @@
 pub mod barcode;
 pub mod bitmap;
+pub mod clipboard;
 pub mod codes;
 pub mod columns;
 pub mod dates;

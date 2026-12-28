@@ -54,10 +54,18 @@ settings. The buttons at the top show their keys. These are not shown anywhere:
 - **Ctrl** and the mouse wheel zoom.
 - The arrow keys move the selected objects by 0.5 mm, with **Shift** by 5 mm.
 - **Page Up** and **Page Down** show the label of another row of the list.
+- **Ctrl+C**, **Ctrl+X** and **Ctrl+V** copy, cut and paste objects, also between
+  two labels and two windows. A pasted object stands where it was, or 2 mm
+  further if that place is taken.
 
 **Group** (Ctrl+G) joins the selected objects: from then on they are selected,
 moved, aligned, copied and deleted as one. A group put into another group becomes
 part of it. **Ungroup** (Ctrl+Shift+G) takes a group apart.
+
+A new object lies on top of the others. **Bring to front** (Ctrl+]) and **Send to
+back** (Ctrl+[) change that for the selected objects. The **Inside** of a
+rectangle or ellipse is see-through, white or black. A white inside hides what is
+behind it.
 
 With **Lock aspect ratio** in its settings, an object keeps its width and height
 in proportion when you change its size, with the mouse or in the fields. A new
@@ -114,8 +122,8 @@ labels come out. Every row to print is shown as a picture:
 
 - **Red** cannot be printed. While a row to print is red, nothing is printed.
 - **Yellow** can be printed, but look at it first: a text or the value written
-  with a barcode was made smaller to fit, a value lies on another object, or a
-  value is empty.
+  with a barcode was made smaller to fit, a value lies on another object or is
+  hidden under one, or a value is empty.
 
 ## The command
 
@@ -136,7 +144,8 @@ The command cannot fill in values. It refuses a label with a list, a formula or
 
 All sizes are in millimetres. `gap_mm` is the space between two labels on the
 roll. Each object is drawn inside its own box: `x_mm` and `y_mm` are the top
-left corner of the box, `width_mm` and `height_mm` are its size.
+left corner of the box, `width_mm` and `height_mm` are its size. A later object
+lies on top of an earlier one.
 [examples/all-objects.json](examples/all-objects.json) is a label with every
 kind of object.
 
@@ -251,10 +260,13 @@ the bars, at a size that follows the bars: for them only `value_font` can be
 chosen.
 
 **Rectangle** (`"type": "rectangle"`): an outline `line_mm` thick, or all black
-if `filled` is `true`. `corner_mm` is the radius of rounded corners; the default
+if `filled` is `true`. With `white_inside` set to `true`, the inside of the
+outline is white and hides what is behind it (the default is `false`; it has no
+meaning with `filled`). `corner_mm` is the radius of rounded corners; the default
 is 0, and it is never more than half of the shorter side.
 
-**Ellipse** (`"type": "ellipse"`): `line_mm` and `filled`, as for a rectangle.
+**Ellipse** (`"type": "ellipse"`): `line_mm`, `filled` and `white_inside`, as for
+a rectangle.
 
 **Line** (`"type": "line"`): the whole box is black, so its short side is the
 thickness of the line.
@@ -290,8 +302,6 @@ Claude Code.
 
 **[Editing](roadmap/editing.md)**
 
-- Copy, cut and paste, also between two labels
-- Bring to front and send to back
 - Lock objects, and objects that are not printed
 - Flip objects
 - Recent files, a grid, and inches

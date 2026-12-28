@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import type { ObjectType } from '../../src/lib/label';
 import { App, CLI, ROOT, sleep, waitFor } from './driver';
-import { add, button, field, newLabel, object, saveAs, texts } from './ui';
+import { add, button, field, newLabel, object, picture, saveAs, texts } from './ui';
 
 const TYPES: ObjectType[] = [
   'text',
@@ -45,12 +45,12 @@ test('every kind of object can be added, is selected and is drawn without an err
     await waitFor(
       () =>
         app.run((css: string) => {
-          const canvas = document.querySelector<HTMLCanvasElement>(`${css} canvas`);
+          const canvas = document.querySelector<HTMLCanvasElement>(css);
           const data = canvas?.width
             ? canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
             : [];
           return data.some((value, i) => i % 4 === 3 && value > 0);
-        }, object(type)),
+        }, picture(object(type))),
       `a picture of the new ${type}`,
     );
     expect(await app.run(() => document.querySelector('[aria-pressed="true"]')?.ariaLabel)).toBe(
@@ -89,17 +89,22 @@ test('what the window shows is exactly what is printed', async () => {
   // The pictures on the screen, put together at the places of the file, must
   // be the picture that the `wlabels` command makes of the file.
   const different = await app.run(
-    async (objects: { type: string; x_mm: number; y_mm: number }[], png: number[]) => {
+    async (
+      objects: { type: string; x_mm: number; y_mm: number }[],
+      png: number[],
+      pictures: string,
+    ) => {
       const picture = await createImageBitmap(new Blob([new Uint8Array(png)]));
       const sheet = new OffscreenCanvas(picture.width, picture.height).getContext('2d')!;
       sheet.drawImage(picture, 0, 0);
       const printed = sheet.getImageData(0, 0, picture.width, picture.height).data;
       sheet.clearRect(0, 0, picture.width, picture.height);
-      for (const { type, x_mm, y_mm } of objects) {
-        const canvas = document.querySelector<HTMLCanvasElement>(`[data-object="${type}"] canvas`)!;
+      // The pictures lie in the order of the objects in the file.
+      const canvases = document.querySelectorAll<HTMLCanvasElement>(pictures);
+      objects.forEach(({ x_mm, y_mm }, i) => {
         const dots = (mm: number) => Math.round((mm * 300) / 25.4);
-        sheet.drawImage(canvas, dots(x_mm), dots(y_mm));
-      }
+        sheet.drawImage(canvases[i], dots(x_mm), dots(y_mm));
+      });
       const shown = sheet.getImageData(0, 0, picture.width, picture.height).data;
       let count = 0;
       for (let i = 0; i < printed.length; i += 4) {
@@ -111,6 +116,7 @@ test('what the window shows is exactly what is printed', async () => {
     },
     label.objects,
     [...readFileSync(preview)],
+    picture('[data-object]'),
   );
   expect(label.objects.map((o: { type: string }) => o.type)).toEqual(TYPES);
   expect(label.objects.at(-1).style).toBe('smooth');
@@ -124,11 +130,11 @@ test('the sliders of a picture change it at once, and one pull is one undo step'
     Number(await app.run((css: string) => document.querySelector(css)?.ariaValueNow, slider(name)));
   /** How many dots of the picture are black. */
   const black = () =>
-    app.run(() => {
-      const canvas = document.querySelector<HTMLCanvasElement>('[data-object="image"] canvas')!;
+    app.run((css: string) => {
+      const canvas = document.querySelector<HTMLCanvasElement>(css)!;
       const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
       return data.filter((value, i) => i % 4 === 3 && value >= 128).length;
-    });
+    }, picture(object('image')));
   await app.answerDialog('open', join(ROOT, 'app/icons/128x128.png'));
   await add(app, 'image');
   expect(await app.count(slider(detail))).toBe(0);

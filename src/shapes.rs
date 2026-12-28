@@ -11,7 +11,7 @@ pub fn draw_rectangle(bitmap: &mut Bitmap, rectangle: &Rectangle) {
     let radius = (mm_to_dots(rectangle.corner_mm) as f32).min(width.min(height) / 2.0);
     let line = (!rectangle.filled).then(|| line_dots(rectangle.line_mm));
 
-    fill_shape(bitmap, line, |x, y, inset| {
+    fill_shape(bitmap, line, rectangle.white_inside, |x, y, inset| {
         // The corner circles have their centres on a smaller rectangle. A
         // point is inside when it is at most one radius away from that one.
         let radius = (radius - inset).max(0.0);
@@ -35,7 +35,7 @@ pub fn draw_ellipse(bitmap: &mut Bitmap, ellipse: &Ellipse) {
     let half_height = bitmap.height as f32 / 2.0;
     let line = (!ellipse.filled).then(|| line_dots(ellipse.line_mm));
 
-    fill_shape(bitmap, line, |x, y, inset| {
+    fill_shape(bitmap, line, ellipse.white_inside, |x, y, inset| {
         let (radius_x, radius_y) = (half_width - inset, half_height - inset);
         if radius_x <= 0.0 || radius_y <= 0.0 {
             return f32::NEG_INFINITY;
@@ -62,13 +62,22 @@ fn line_dots(line_mm: f32) -> f32 {
 
 /// Draws a shape. `distance(x, y, inset)` says how far a point lies inside the
 /// shape made smaller by `inset` dots on each side; below 0 it is outside.
-/// `line` is the thickness of the outline; not set means filled.
-fn fill_shape(bitmap: &mut Bitmap, line: Option<f32>, distance: impl Fn(f32, f32, f32) -> f32) {
+/// `line` is the thickness of the outline; not set means filled. With
+/// `white_inside` the inside of the outline hides what lies behind it.
+fn fill_shape(
+    bitmap: &mut Bitmap,
+    line: Option<f32>,
+    white_inside: bool,
+    distance: impl Fn(f32, f32, f32) -> f32,
+) {
     for row in 0..bitmap.height {
         for column in 0..bitmap.width {
             let (x, y) = (column as f32 + 0.5, row as f32 + 0.5);
             let outer = distance(x, y, 0.0);
             let hole = line.map_or(f32::NEG_INFINITY, |line| distance(x, y, line));
+            if white_inside && hole >= 0.0 {
+                bitmap.hide(column, row);
+            }
             // Most dots are far from every edge and stay white.
             if outer <= -0.5 || hole >= 0.5 {
                 continue;

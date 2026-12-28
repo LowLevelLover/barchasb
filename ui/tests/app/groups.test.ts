@@ -98,8 +98,8 @@ test('dragging one object moves the group with its frame, as one step', async ()
   expect(moved[0]).toBeGreaterThan(30);
   expect(Math.abs(moved[1] - moved[0])).toBeLessThan(1.5);
   expect(moved[2]).toBe(0);
-  // The original waits in its old place, but the frame goes along.
-  expect(held.x).toBe(before[0].x);
+  // The dragged object itself is under the pointer, with its frame and picture.
+  expect(Math.abs(held.x - after[0].x)).toBeLessThan(1.5);
   expect(Math.abs(frame.x - after[0].x)).toBeLessThan(1.5);
   await app.click(icon(topBar.undo));
   expect(await places()).toEqual(before);

@@ -16,6 +16,7 @@ const MESSAGES: [english: string, persian: string][] = [
   ['Could not read {path}: {error}', '{path} خوانده نشد: {error!}'],
   ['Could not save {path}: {error}', '{path} ذخیره نشد: {error!}'],
   ['The label file is not valid: {error}', 'فایل برچسب درست نیست: {error!}'],
+  ['The copied objects are not valid: {error}', 'چیزهای کپی‌شده درست نیست: {error!}'],
   ['The list must be a CSV or Excel file.', 'لیست باید یک فایل CSV یا Excel باشد.'],
   [
     'The list is not UTF-8 text. Save it as "CSV UTF-8".',

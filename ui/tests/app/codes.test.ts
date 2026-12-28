@@ -11,7 +11,7 @@ import { useTexts } from '../../src/lib/texts';
 import { App, CLI, Key, sleep, waitFor } from './driver';
 import { commandBytes, parseJob } from './list';
 import { add, button, DIALOG, dialogGone, field, icon, newLabel, number, object } from './ui';
-import { saveAs, setNumber, texts } from './ui';
+import { picture, saveAs, setNumber, texts } from './ui';
 
 const KINDS = Object.keys(KIND_NAMES) as Kind[];
 
@@ -56,13 +56,13 @@ const objects = () => app.count('[data-object]');
 async function drawn() {
   await waitFor(
     () =>
-      app.run(() => {
-        const canvas = document.querySelector<HTMLCanvasElement>('[data-object="barcode"] canvas');
+      app.run((css: string) => {
+        const canvas = document.querySelector<HTMLCanvasElement>(css);
         const dots = canvas?.width
           ? canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
           : [];
         return dots.some((value, i) => i % 4 === 3 && value > 0);
-      }),
+      }, picture('[data-object="barcode"]')),
     'a picture of the barcode',
   );
   await sleep(200);
@@ -284,7 +284,7 @@ test('font, size and place reach the label file, each as one undo step', async (
   await newLabel(app);
   await add(app, 'ean13');
   await chooseFont('Dastkhat Bar');
-  await waitFor(async () => (await app.count('[data-object="ean13"] canvas')) === 1, 'the picture');
+  await waitFor(async () => (await app.count(picture(object('ean13')))) === 1, 'the picture');
   expect((await savedObjects())[0]).toMatchObject({ value_font: 'Dastkhat Bar' });
 });
 
@@ -339,13 +339,13 @@ async function differentDots(label: { objects: { x_mm: number; y_mm: number }[] 
   writeFileSync(join(folder, 'typed.json'), JSON.stringify(label));
   execFileSync(CLI, ['preview', join(folder, 'typed.json'), join(folder, 'typed.png')]);
   return app.run(
-    async (places: { x_mm: number; y_mm: number }[], png: number[]) => {
+    async (places: { x_mm: number; y_mm: number }[], png: number[], pictures: string) => {
       const picture = await createImageBitmap(new Blob([new Uint8Array(png)]));
       const sheet = new OffscreenCanvas(picture.width, picture.height).getContext('2d')!;
       sheet.drawImage(picture, 0, 0);
       const printed = sheet.getImageData(0, 0, picture.width, picture.height).data;
       sheet.clearRect(0, 0, picture.width, picture.height);
-      const canvases = document.querySelectorAll<HTMLCanvasElement>('[data-object] canvas');
+      const canvases = document.querySelectorAll<HTMLCanvasElement>(pictures);
       const dots = (mm: number) => Math.round((mm * 300) / 25.4);
       places.forEach((place, i) =>
         sheet.drawImage(canvases[i], dots(place.x_mm), dots(place.y_mm)),
@@ -360,6 +360,7 @@ async function differentDots(label: { objects: { x_mm: number; y_mm: number }[] 
     },
     label.objects,
     [...readFileSync(join(folder, 'typed.png'))],
+    picture('[data-object]'),
   );
 }
 

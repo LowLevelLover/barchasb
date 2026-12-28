@@ -55,6 +55,20 @@ export function around(boxes: Box[]): Box {
   };
 }
 
+/**
+ * Whether two boxes stand at the same place and are as big. A label that was just
+ * opened can have longer numbers than a corrected one.
+ */
+export function samePlace(one: Box, other: Box): boolean {
+  const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
+  return (
+    near(one.x_mm, other.x_mm) &&
+    near(one.y_mm, other.y_mm) &&
+    near(one.width_mm, other.width_mm) &&
+    near(one.height_mm, other.height_mm)
+  );
+}
+
 /** Whether the box lies completely in the outer box. */
 export function contains(outer: Box, box: Box): boolean {
   return (

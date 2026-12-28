@@ -1,0 +1,39 @@
+// Copy, cut and paste of objects, through the clipboard of the computer.
+
+import { readText, writeText } from '@tauri-apps/plugin-clipboard-manager';
+import { addPasted, deleteSelected } from './actions';
+import { readObjects, toFileObject } from './backend';
+import { editor } from './editor.svelte';
+import { files } from './files.svelte';
+
+/** One after the other, so that a paste right after a copy gets the copied objects. */
+let last: Promise<void> = Promise.resolve();
+
+/** Starts the action when the one before it is done. */
+function inTurn(action: () => Promise<void>) {
+  last = last.then(action).catch((message) => {
+    files.error = String(message);
+  });
+}
+
+export function copySelected() {
+  if (editor.selected.length === 0) return;
+  // Made now: the objects can be other ones when its turn comes.
+  const text = JSON.stringify({ wlabels: 1, objects: editor.selectedObjects.map(toFileObject) });
+  inTurn(() => writeText(text));
+}
+
+export function cutSelected() {
+  copySelected();
+  deleteSelected();
+}
+
+export function paste() {
+  inTurn(async () => {
+    // It fails when the clipboard is empty or holds a picture: that is as good as
+    // no text.
+    const text = await readText().catch(() => '');
+    const objects = await readObjects(text);
+    if (objects?.length) addPasted(objects);
+  });
+}

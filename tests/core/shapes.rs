@@ -1,6 +1,8 @@
 //! Rectangle, ellipse and line.
 
 use wlabels::bitmap::{Bitmap, mm_to_dots};
+use wlabels::label::Label;
+use wlabels::tspl::to_tspl;
 
 use crate::helpers::*;
 
@@ -223,4 +225,157 @@ fn on_paper_a_dot_is_black_exactly_when_its_centre_lies_in_the_shape() {
             assert_same(&drawn(object), &expected, &format!("ellipse {what}"));
         }
     }
+}
+
+fn white(value: serde_json::Value) -> serde_json::Value {
+    with(value, "white_inside", true)
+}
+
+/// Covers the right half of the square [10, 10, 20, 20] and reaches beyond it.
+const SQUARE: Box4 = [10.0, 10.0, 20.0, 20.0];
+const OVER: Box4 = [20.0, 5.0, 30.0, 30.0];
+
+/// Shapes over the square, also turned ones whose box is not a square.
+fn covers() -> [serde_json::Value; 6] {
+    let tall = [20.0, 5.0, 14.0, 30.0];
+    [
+        rectangle(OVER, 1.0),
+        with(rectangle(OVER, 1.0), "corner_mm", 9.0),
+        ellipse(OVER, 1.0),
+        with(with(rectangle(tall, 1.0), "corner_mm", 6.0), "rotation", 90),
+        with(ellipse(tall, 1.0), "rotation", 90),
+        with(ellipse(tall, 2.0), "rotation", 270),
+    ]
+}
+
+/// What the label must look like with `behind` and then a white `cover`: the
+/// outline of the cover, and of what lies behind only what is not in its hole.
+/// The hole is the shape of the cover without its outline.
+fn covered_dots(
+    label: impl Fn(&[serde_json::Value]) -> String,
+    behind: &serde_json::Value,
+    cover: &serde_json::Value,
+) -> Vec<Vec<bool>> {
+    let alone = |object: serde_json::Value| dots(&draw_json(&label(&[object])).unwrap());
+    let behind = alone(behind.clone());
+    let outline = alone(cover.clone());
+    let shape = alone(filled(cover.clone()));
+    let mut expected = behind;
+    for (y, row) in expected.iter_mut().enumerate() {
+        for (x, black) in row.iter_mut().enumerate() {
+            let hole = shape[y][x] && !outline[y][x];
+            *black = outline[y][x] || (*black && !hole);
+        }
+    }
+    expected
+}
+
+#[test]
+fn a_white_inside_hides_what_lies_behind_it_and_nothing_in_front() {
+    let flat = |objects: &[serde_json::Value]| label_json(100.0, 60.0, objects);
+    let square = filled(rectangle(SQUARE, 1.0));
+    for cover in covers() {
+        let drawn = |objects: &[serde_json::Value]| draw_json(&flat(objects)).unwrap();
+        let hidden = drawn(&[square.clone(), white(cover.clone())]);
+        let expected = covered_dots(flat, &square, &cover);
+        assert_same(&hidden, &expected, &format!("{cover}"));
+        let see_through = drawn(&[square.clone(), cover.clone()]);
+        assert!(
+            dots(&hidden) != dots(&see_through),
+            "nothing hidden: {cover}"
+        );
+        // In the other order the square lies on top and stays whole.
+        let front = drawn(&[white(cover.clone()), square.clone()]);
+        let both = drawn(&[square.clone(), cover.clone()]);
+        assert_same(&front, &dots(&both), &format!("in front: {cover}"));
+        // A filled shape stays black, whatever `white_inside` says.
+        let black = drawn(&[square.clone(), white(filled(cover.clone()))]);
+        let as_filled = drawn(&[square.clone(), filled(cover.clone())]);
+        assert_same(&black, &dots(&as_filled), &format!("filled: {cover}"));
+    }
+    // The open half stays black, the hidden half is white, and the corners of
+    // the box of the ellipse hide nothing.
+    let drawn = draw_json(&flat(&[square, white(ellipse(OVER, 1.0))])).unwrap();
+    let at = |x: f32, y: f32| drawn.is_black(mm_to_dots(x) as usize, mm_to_dots(y) as usize);
+    assert!(at(15.0, 20.0) && at(21.0, 11.0) && at(21.0, 29.0));
+    assert!(!at(28.0, 20.0));
+}
+
+#[test]
+fn a_turned_label_prints_the_hidden_dots_white() {
+    let sideways = |objects: &[serde_json::Value]| turned_label_json(60.0, 100.0, 90, objects);
+    let square = filled(rectangle(SQUARE, 1.0));
+    let cover = ellipse(OVER, 1.0);
+    let json = sideways(&[square.clone(), white(cover.clone())]);
+    let label = Label::from_json(&json).unwrap();
+    let expected = covered_dots(sideways, &square, &cover);
+    let mut bitmap = Bitmap::new(expected[0].len(), expected.len());
+    for (y, row) in expected.iter().enumerate() {
+        for x in (0..row.len()).filter(|&x| row[x]) {
+            bitmap.fill_black(x as i32, y as i32, 1, 1);
+        }
+    }
+    let sent = to_tspl(&label, &draw_json(&json).unwrap(), 1);
+    assert!(
+        sent == to_tspl(&label, &bitmap, 1),
+        "the printer gets other dots"
+    );
+    let see_through = draw_json(&sideways(&[square, cover])).unwrap();
+    assert!(sent != to_tspl(&label, &see_through, 1), "nothing hidden");
+}
+
+#[test]
+fn in_the_window_a_white_inside_is_opaque_white() {
+    for object in covers() {
+        let plain = draw_alone(object.clone()).unwrap();
+        let shape = draw_alone(filled(object.clone())).unwrap();
+        let bitmap = draw_alone(white(object.clone())).unwrap();
+        // On paper the object alone is the same.
+        assert_same(&bitmap, &dots(&plain), &format!("{object}"));
+        let hidden = |x: usize, y: usize| shape.is_black(x, y) && !plain.is_black(x, y);
+        let (picture, before) = (window_picture(&bitmap), window_picture(&plain));
+        for (x, y, pixel) in picture.enumerate_pixels() {
+            let [grey, green, blue, alpha] = pixel.0;
+            let old = before.get_pixel(x, y).0;
+            assert!(
+                grey == green && green == blue,
+                "{object} at {x}, {y}: a colour"
+            );
+            if hidden(x as usize, y as usize) {
+                // As grey as the edge of the outline covers it, on white.
+                assert_eq!([grey, alpha], [255 - old[3], 255], "{object} at {x}, {y}");
+            } else {
+                assert_eq!(pixel.0, old, "{object} at {x}, {y}");
+            }
+        }
+        let middle = picture.get_pixel(picture.width() / 2, picture.height() / 2);
+        assert_eq!(middle.0, [255, 255, 255, 255], "{object}");
+
+        // The small picture of a small label hides too, and only there.
+        let half = window_picture(&bitmap.halved());
+        let half_before = window_picture(&plain.halved());
+        for (x, y, pixel) in half.enumerate_pixels() {
+            let (left, top) = (2 * x as usize, 2 * y as usize);
+            let any = [(0, 0), (1, 0), (0, 1), (1, 1)].iter().any(|&(dx, dy)| {
+                let (x, y) = (left + dx, top + dy);
+                x < bitmap.width && y < bitmap.height && hidden(x, y)
+            });
+            let old = half_before.get_pixel(x, y).0;
+            if any {
+                assert_eq!(
+                    [pixel.0[0], pixel.0[3]],
+                    [255 - old[3], 255],
+                    "halved {object}"
+                );
+            } else {
+                assert_eq!(pixel.0, old, "halved {object} at {x}, {y}");
+            }
+        }
+        let small = window_picture(&bitmap.halved().halved().halved());
+        let middle = small.get_pixel(small.width() / 2, small.height() / 2);
+        assert_eq!(middle.0, [255, 255, 255, 255], "{object}");
+    }
+    // Outside the outline it stays see-through: the corners of the box.
+    let picture = window_picture(&draw_alone(white(ellipse(BOX, 1.0))).unwrap());
+    assert_eq!(picture.get_pixel(0, 0).0[3], 0);
 }

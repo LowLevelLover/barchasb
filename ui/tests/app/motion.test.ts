@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { App, Key, ROOT, sleep, waitFor } from './driver';
 import { manyProducts, writeSample } from './list';
-import { button, DIALOG, icon, number, object, texts } from './ui';
+import { button, DIALOG, icon, number, object, picture, texts } from './ui';
 
 const { settings, topBar, pager } = texts;
 const EXAMPLE = join(ROOT, 'examples/all-objects.json');
@@ -542,6 +542,46 @@ test('a moved object glides, a removed one leaves nothing behind', async () => {
   await settle();
 });
 
+test('the picture of an object moves with its box, when it glides and comes up', async () => {
+  await open(EXAMPLE, object('qr'));
+  await app.clickAt(await app.center(object('qr')));
+  // Clicks a button and, in every frame, measures how far each picture is from
+  // its box, and how far the boxes of the QR codes move.
+  const follow = (name: string) =>
+    app.run(async (name: string) => {
+      const boxes = () => [...document.querySelectorAll<HTMLElement>('[data-label] [data-object]')];
+      let apart = 0;
+      const places: string[] = [];
+      document.querySelector<HTMLElement>(`[aria-label="${name}"]`)!.click();
+      for (let i = 0; i < 30; i++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        for (const box of boxes()) {
+          const one = box.getBoundingClientRect();
+          const other = box.previousElementSibling!.getBoundingClientRect();
+          for (const side of ['x', 'y', 'width', 'height'] as const) {
+            apart = Math.max(apart, Math.abs(one[side] - other[side]));
+          }
+        }
+        places.push(
+          boxes()
+            .filter((box) => box.dataset.object === 'qr')
+            .map((box) => {
+              const { x, width } = box.getBoundingClientRect();
+              return `${x} ${width}`;
+            })
+            .join(),
+        );
+      }
+      return { apart, frames: new Set(places).size };
+    }, name);
+  for (const name of [settings.alignEnd, texts.addBar('qr'), topBar.undo, topBar.undo]) {
+    const { apart, frames } = await follow(name);
+    expect(apart, name).toBeLessThan(1);
+    if (name === settings.alignEnd) expect(frames, 'it glides').toBeGreaterThan(5);
+    await settle();
+  }
+});
+
 test('a closed dialog is gone at once, and its picture soon after', async () => {
   await app.click(button(topBar.print));
   await app.see(texts.print.title);
@@ -680,7 +720,8 @@ test('an object with an error does not stop the movements', async () => {
   const { label } = writeSample(app, manyProducts(5), { objects });
   await open(label, object('ean13'));
   const width = await app.run(
-    () => document.querySelector<HTMLCanvasElement>('[data-object="ean13"] canvas')!.width,
+    (css: string) => document.querySelector<HTMLCanvasElement>(css)!.width,
+    picture(object('ean13')),
   );
   expect(width, 'it has no picture').toBe(0);
 

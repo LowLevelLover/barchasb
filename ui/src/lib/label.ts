@@ -81,9 +81,18 @@ export type RectangleObject = Area & {
   type: 'rectangle';
   line_mm: number;
   filled: boolean;
+  /** The inside of the outline is white and hides what is behind it. Without
+      meaning when `filled`. */
+  white_inside?: boolean;
   corner_mm: number;
 };
-export type EllipseObject = Area & { type: 'ellipse'; line_mm: number; filled: boolean };
+export type EllipseObject = Area & {
+  type: 'ellipse';
+  line_mm: number;
+  filled: boolean;
+  /** As in `RectangleObject`. */
+  white_inside?: boolean;
+};
 export type LineObject = Area & { type: 'line' };
 export type ImageObject = Area & {
   type: 'image';

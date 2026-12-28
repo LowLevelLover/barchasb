@@ -117,7 +117,7 @@ impl<'a> Painter<'a> {
                 dots: dots_to_keep_free(object, drawn.bitmap),
                 at: corner(object),
             };
-            problems.extend(overlaps(&this, &placed));
+            problems.extend(overlaps(&this, &mut placed));
             placed.push(this);
         }
         problems
@@ -190,23 +190,28 @@ fn value_problems(
     problems
 }
 
-/// The objects before this one that it touches. Two objects without values may
-/// lie on each other.
-fn overlaps(this: &Placed, earlier: &[Placed]) -> Vec<Problem> {
+/// The objects before this one that it touches, or whose value it hides. Two
+/// objects without values may lie on each other. What this object hides of the
+/// earlier ones is made white in their dots.
+fn overlaps(this: &Placed, earlier: &mut [Placed]) -> Vec<Problem> {
     earlier
-        .iter()
-        .filter(|other| {
-            (this.takes_values || other.takes_values)
-                && other.dots.black_meets(other.at, &this.dots, this.at)
-        })
-        .map(|other| {
+        .iter_mut()
+        .filter_map(|other| {
+            let touches = (this.takes_values || other.takes_values)
+                && other.dots.black_meets(other.at, &this.dots, this.at);
+            // What is hidden is not on the label any more, so nothing later can
+            // lie on it.
+            let hidden = other.dots.whiten_behind(other.at, &this.dots, this.at);
+            if !(touches || hidden && other.takes_values) {
+                return None;
+            }
             // The problem is named after the object with the value.
             let (object, other) = if other.takes_values {
                 (other.object, this.object)
             } else {
                 (this.object, other.object)
             };
-            Problem::Overlaps { object, other }
+            Some(Problem::Overlaps { object, other })
         })
         .collect()
 }

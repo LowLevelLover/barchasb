@@ -7,7 +7,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 
 | Part | What | Type this |
 |---|---|---|
-| 1 | White that covers, order, clipboard | `/agent-team Build part 1 of roadmap/editing.md, 2 review rounds` |
+| 1 | White that covers, order, clipboard. **Done** | `/agent-team Build part 1 of roadmap/editing.md, 2 review rounds` |
 | 2 | Lock, objects that are not printed, flip | `/agent-team Build part 2 of roadmap/editing.md, 1 review round` |
 | 3 | Recent files, grid, inches | `/agent-team Build part 3 of roadmap/editing.md, 1 review round` |
 
@@ -27,14 +27,14 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 ## What is there today
 
 - `ui/src/lib/actions.ts`: one function per action on the selected objects;
-  `duplicateSelected` (81) already gives copies new ids and new group numbers.
-- `ui/src/lib/keys.ts`: `outsideFields` (59) holds the keys for objects. C, X, V and
-  the brackets are free.
-- `src/bitmap.rs`: a dot only knows how much black covers it. `add` (68) says "Its white
-  dots cover nothing", so the order of the objects makes no difference on paper.
-- `ui/src/lib/components/ObjectView.svelte:110`: in the window, smaller objects lie
-  on top, so that they can be reached with the mouse.
-- `ui/src/lib/geometry.ts`: `snap` (103) goes to the nearest line, or else to a whole
+  `copiesOf` gives copies new ids and new group numbers.
+- `ui/src/lib/keys.ts`: `outsideFields` holds the keys for objects.
+- `src/bitmap.rs`: a dot knows how much black covers it, and whether it hides what
+  lies behind it. So the order of the objects makes a difference on paper.
+- `ui/src/lib/components/ObjectView.svelte`: in the window, the pictures lie in the
+  order of the file. The boxes that are clicked lie above them, the smaller ones on
+  top, so that they can be reached with the mouse.
+- `ui/src/lib/geometry.ts`: `snap` goes to the nearest line, or else to a whole
   0.1 mm.
 - The window keeps `printer` and `theme` in `localStorage`.
 
@@ -67,14 +67,16 @@ The order in the file is the order on paper: a later object lies on top.
 
 - `orderSelected('front' | 'back')` in `actions.ts` moves the selected objects to the
   end or the start of `label.objects`. Among each other they keep their order.
-- Keys: **Ctrl+]** front, **Ctrl+[** back. `keyName` (`keys.ts:27`) needs the codes
+- Keys: **Ctrl+]** front, **Ctrl+[** back. `keyName` (`keys.ts`) needs the codes
   `BracketRight` and `BracketLeft`, because a Persian keyboard gives other letters.
   Two buttons in `ObjectButtons.svelte`.
 - **The window has to show the same order, but small objects must stay easy to reach.**
   So `ObjectView` gives two elements beside each other instead of one: the picture,
-  with the place in the file as its `z-index`, and above all pictures the box that is
-  clicked, with the `z-index` of today. Both take the same place and size, and both
-  move with `glide`. The dragged copies (`Canvas.svelte`, `live.lifted`) take both.
+  without a `z-index`, so that the pictures lie in the order of the file, and above
+  all pictures the box that is clicked, with the `z-index` of today. Both take the
+  same place and size, and both move with `glide`. A drag moves the two elements
+  themselves (`Canvas.svelte`, `live.lifted`): there are no copies, which would lie
+  above everything.
 
 ### Clipboard
 
@@ -133,7 +135,7 @@ Four new fields of `Area` (`src/label.rs:113`), all `false` when not written:
 
 - `Painter::paint` and `check` skip such an object: it is not on the label, it does
   not overlap anything and it cannot stop a print. `LabelCard` skips it as well.
-- `needs_values` (`src/label.rs:347`) skips it too.
+- `needs_values` (`src/label.rs`) skips it too.
 - In the window it has 40% of its darkness and a thin dashed outline.
 
 **Flip**
@@ -171,7 +173,7 @@ Four new fields of `Area` (`src/label.rs:113`), all `false` when not written:
 - A button in the top bar beside the zoom switches it. Its menu has the step: 1, 2, 5
   or 10 mm (in inches: 1/16, 1/8, 1/4, 1/2). `localStorage` key `grid`.
 - `Canvas.svelte` draws it as a CSS background of the label, under the objects.
-- With the grid on, `snap` (`geometry.ts:103`) goes to the nearest line of another
+- With the grid on, `snap` (`geometry.ts`) goes to the nearest line of another
   object as today, or else to the grid instead of to 0.1 mm. Alt switches both off, as
   today.
 - The grid is never on paper.
@@ -278,6 +280,6 @@ Part 3:
 ## Open questions
 
 1. Part 1: should Ctrl+V with a normal text on the clipboard make a new text object?
-   Recommended: no, as nobody asked for it.
+   Answered: no.
 2. Part 3: is the smallest step of the arrow keys fine as it is (0.5 mm), also with a
    grid? Recommended: yes.

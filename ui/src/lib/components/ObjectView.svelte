@@ -1,4 +1,5 @@
-<!-- One object on the label, shown with the picture that the app draws. -->
+<!-- One object on the label: the picture that the app draws, and the box over it
+     that is clicked. -->
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { drawObject } from '$lib/backend';
@@ -13,7 +14,7 @@
     object,
     scale,
     selected,
-    lifted,
+    drag,
     onpointerdown,
     ondblclick,
   }: {
@@ -21,8 +22,8 @@
     /** Pixels per millimetre. */
     scale: number;
     selected: boolean;
-    /** Being dragged: a copy is shown in its place. */
-    lifted: boolean;
+    /** The CSS transform of an object that is being dragged, else not set. */
+    drag: string | undefined;
     onpointerdown: (event: PointerEvent) => void;
     ondblclick: () => void;
   } = $props();
@@ -105,8 +106,15 @@
   }
 
   const box = $derived(pixelBox(object, scale));
-  // Smaller objects lie on top, so that a frame does not hide what is in it. A
-  // broken one lies above all, so that nothing covers its message.
+  // One string for the picture and for the box, so that they can never differ.
+  const place = $derived(
+    `width: ${box.width}px; height: ${box.height}px; ` +
+      `translate: ${box.x}px ${box.y}px; transform: ${drag ?? 'none'}`,
+  );
+  // The pictures lie in the order of the file, so a later object hides an earlier
+  // one. The boxes that are clicked lie above all pictures, the smaller ones on
+  // top, so that a frame does not hide what is in it. A broken one lies above
+  // all, so that nothing covers its message.
   const layer = $derived(
     error ? 2_000_000 : 1_000_000 - Math.round(object.width_mm * object.height_mm),
   );
@@ -115,6 +123,12 @@
   const messageAbove = $derived(object.y_mm + object.height_mm / 2 > editor.label.height_mm / 2);
 </script>
 
+<canvas
+  bind:this={canvas}
+  class="absolute top-0 left-0"
+  style={place}
+  {@attach glide(() => object)}
+></canvas>
 <!-- `after` makes thin objects easier to hit. -->
 <div
   role="button"
@@ -126,17 +140,13 @@
   class={[
     'absolute top-0 left-0 cursor-move outline-selection after:absolute after:-inset-1',
     selected ? 'outline-[1.5px]' : 'hover:outline-1',
-    lifted && 'invisible',
   ]}
-  style:width="{box.width}px"
-  style:height="{box.height}px"
-  style:translate="{box.x}px {box.y}px"
+  style={place}
   style:z-index={layer}
   {@attach glide(() => object)}
   {onpointerdown}
   {ondblclick}
 >
-  <canvas bind:this={canvas} class="block size-full"></canvas>
   {#if error}
     <!-- The same red in both themes, because the label is always white. -->
     <div class="absolute inset-0 border-2 border-dashed border-red-600"></div>

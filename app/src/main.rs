@@ -35,6 +35,7 @@ fn background_for_a_second(window: &Window) {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         // Loading the fonts is slow, so it happens once.
         .manage(Mutex::new(load_fonts()))
         .manage(commands::Checks::default())
@@ -42,6 +43,7 @@ fn main() {
             commands::open_label,
             commands::save_label,
             commands::read_picture,
+            commands::read_objects,
             commands::draw_object,
             commands::read_list,
             commands::save_list,

@@ -6,9 +6,11 @@
   import TopIcon from '@lucide/svelte/icons/align-start-horizontal';
   import MiddleIcon from '@lucide/svelte/icons/align-center-horizontal';
   import StartIcon from '@lucide/svelte/icons/align-start-vertical';
+  import FrontIcon from '@lucide/svelte/icons/bring-to-front';
   import CopyIcon from '@lucide/svelte/icons/copy';
   import GroupIcon from '@lucide/svelte/icons/group';
   import RotateIcon from '@lucide/svelte/icons/rotate-cw';
+  import BackIcon from '@lucide/svelte/icons/send-to-back';
   import TrashIcon from '@lucide/svelte/icons/trash';
   import UngroupIcon from '@lucide/svelte/icons/ungroup';
   import {
@@ -18,6 +20,7 @@
     deleteSelected,
     duplicateSelected,
     groupSelected,
+    orderSelected,
     rotateSelected,
     ungroupSelected,
   } from '$lib/actions';
@@ -51,7 +54,7 @@
       <IconButton tooltip={name} onclick={() => act(() => alignSelected(edge))}><Icon /></IconButton>
     {/each}
   </div>
-  <div class="flex gap-1">
+  <div class="flex justify-between">
     <!-- Only a single object can be rotated. -->
     <IconButton
       tooltip={texts.settings.rotate}
@@ -62,6 +65,12 @@
     </IconButton>
     <IconButton tooltip={texts.settings.duplicate} onclick={() => act(duplicateSelected)}>
       <CopyIcon />
+    </IconButton>
+    <IconButton tooltip={texts.settings.toFront} onclick={() => act(() => orderSelected('front'))}>
+      <FrontIcon />
+    </IconButton>
+    <IconButton tooltip={texts.settings.toBack} onclick={() => act(() => orderSelected('back'))}>
+      <BackIcon />
     </IconButton>
     <IconButton
       tooltip={texts.settings.makeGroup}

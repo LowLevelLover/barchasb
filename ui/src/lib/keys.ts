@@ -5,8 +5,10 @@ import {
   duplicateSelected,
   groupSelected,
   moveSelected,
+  orderSelected,
   ungroupSelected,
 } from './actions';
+import { copySelected, cutSelected, paste } from './clipboard';
 import { editor } from './editor.svelte';
 import { files } from './files.svelte';
 import { list } from './list.svelte';
@@ -28,6 +30,11 @@ function keyName(event: KeyboardEvent): string {
   if (/^[a-z]$/i.test(event.key)) return event.key.toLowerCase();
   if (event.code.startsWith('Key')) return event.code.slice(3).toLowerCase();
   if (event.code === 'Digit0' || event.code === 'Numpad0') return '0';
+  // A Persian keyboard gives other letters for the two brackets. Another sign
+  // stays what it is: on a German keyboard `+` is where `]` is on an English one.
+  const isSign = /^[!-~]$/.test(event.key);
+  if (!isSign && event.code === 'BracketRight') return ']';
+  if (!isSign && event.code === 'BracketLeft') return '[';
   return event.key;
 }
 
@@ -76,6 +83,16 @@ function outsideFields(event: KeyboardEvent): (() => unknown) | undefined {
         return event.shiftKey ? ungroupSelected : groupSelected;
       case 'a':
         return () => editor.select(editor.label.objects.map((object) => object.id));
+      case 'c':
+        return copySelected;
+      case 'x':
+        return cutSelected;
+      case 'v':
+        return paste;
+      case ']':
+        return () => orderSelected('front');
+      case '[':
+        return () => orderSelected('back');
     }
     return;
   }

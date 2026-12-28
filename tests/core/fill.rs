@@ -545,6 +545,62 @@ fn the_white_border_of_a_barcode_must_stay_white() {
 }
 
 #[test]
+fn a_value_that_a_white_inside_hides_is_said_once() {
+    let white = |object: Value| with(object, "white_inside", true);
+    let value = text([5.0, 5.0, 60.0, 14.0], "{price}", 20.0);
+    let cells = [("price", "MMMMMMMM", "MMMMMMMM")];
+    let on = |object: usize, other: usize| Problem::Overlaps { object, other };
+    // A white box around the value: its outline touches nothing.
+    let around = white(rectangle([1.0, 1.0, 98.0, 50.0], 0.5));
+    assert_eq!(
+        problems(&[value.clone(), around.clone()], &cells),
+        [on(0, 1)]
+    );
+    // The outline crosses the value and the inside hides the rest: still once.
+    let half = white(rectangle([30.0, 1.0, 60.0, 30.0], 0.5));
+    assert_eq!(problems(&[value.clone(), half], &cells), [on(0, 1)]);
+    // Also a barcode that is hidden.
+    let code = ean13([20.0, 20.0, 45.0, 22.0], "{code}");
+    let codes = [("code", "2000000000015", "2000000000015")];
+    assert_eq!(problems(&[code, around.clone()], &codes), [on(0, 1)]);
+    // On top of the white inside, nothing is wrong.
+    assert_eq!(problems(&[around.clone(), value.clone()], &cells), []);
+    // What is hidden is gone: a later line on that place is on nothing.
+    let across = line([5.0, 11.0, 60.0, 1.0]);
+    let found = problems(&[value.clone(), around.clone(), across], &cells);
+    assert_eq!(found, [on(0, 1)]);
+    // Objects without values may hide each other.
+    let square = with(rectangle([1.0, 1.0, 98.0, 58.0], 0.5), "filled", true);
+    let fixed = text([5.0, 5.0, 60.0, 14.0], "MMMM", 20.0);
+    assert_eq!(problems(&[square.clone(), fixed, around], &cells), []);
+}
+
+#[test]
+fn a_value_on_a_white_box_on_a_black_square_is_fine() {
+    let square = with(rectangle([1.0, 1.0, 98.0, 58.0], 0.5), "filled", true);
+    let cells = [("price", "MMMMMMMM", "MMMMMMMM")];
+    let value = |y: f32| text([5.0, y, 60.0, 14.0], "{price}", 20.0);
+    for cover in [
+        rectangle([3.0, 3.0, 70.0, 22.0], 0.5),
+        ellipse([0.0, 0.0, 100.0, 34.0], 0.5),
+    ] {
+        let cover = with(cover, "white_inside", true);
+        // The one on the white box is fine, the one below it lies on the square.
+        let objects = [square.clone(), cover.clone(), value(8.0)];
+        assert_eq!(problems(&objects, &cells), [], "{cover}");
+        let objects = [square.clone(), cover.clone(), value(40.0)];
+        assert_eq!(
+            problems(&objects, &cells),
+            [Problem::Overlaps {
+                object: 2,
+                other: 0
+            }],
+            "{cover}"
+        );
+    }
+}
+
+#[test]
 fn an_empty_value_in_a_text_is_said() {
     let objects = [text([5.0, 5.0, 60.0, 10.0], "وزن: {weight}", 12.0)];
     for empty in ["", "  "] {

@@ -243,6 +243,10 @@ pub struct Rectangle {
     pub line_mm: f32,
     #[serde(default)]
     pub filled: bool,
+    /// The inside of the outline is white and hides what is behind it. Without
+    /// meaning when `filled`.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub white_inside: bool,
     /// The radius of the rounded corners. 0 gives sharp corners.
     #[serde(default)]
     pub corner_mm: f32,
@@ -257,6 +261,10 @@ pub struct Ellipse {
     pub line_mm: f32,
     #[serde(default)]
     pub filled: bool,
+    /// The inside of the outline is white and hides what is behind it. Without
+    /// meaning when `filled`.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub white_inside: bool,
 }
 
 /// A straight line: its whole box is black.

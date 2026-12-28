@@ -2,6 +2,8 @@
 //! the grid also keeps how much of each dot is covered, for smooth edges on the
 //! screen.
 
+use std::ops::Range;
+
 pub const DOTS_PER_INCH: f32 = 300.0;
 /// A dot that is covered this much or more is black on paper.
 const BLACK_FROM: u8 = 128;
@@ -12,6 +14,9 @@ pub struct Bitmap {
     pub height: usize,
     /// Row after row, how much of each dot is covered: 0 = white, 255 = black.
     dots: Vec<u8>,
+    /// Row after row, whether a dot hides what lies behind the bitmap: it is white,
+    /// not see-through. Empty when no dot hides anything.
+    hides: Vec<bool>,
 }
 
 impl Bitmap {
@@ -21,6 +26,7 @@ impl Bitmap {
             width,
             height,
             dots: vec![0; width * height],
+            hides: Vec::new(),
         }
     }
 
@@ -63,9 +69,23 @@ impl Bitmap {
         self.darken(x, y, coverage);
     }
 
+    /// Lets a dot hide what lies behind it.
+    pub(crate) fn hide(&mut self, x: usize, y: usize) {
+        if self.hides.is_empty() {
+            self.hides = vec![false; self.dots.len()];
+        }
+        self.hides[y * self.width + x] = true;
+    }
+
+    /// `index` counts the dots row after row.
+    fn hides_at(&self, index: usize) -> bool {
+        self.hides.get(index) == Some(&true)
+    }
+
     /// Copies the dots of `other` onto this bitmap, with its top left corner at
-    /// `left`, `top`. Its white dots cover nothing.
+    /// `left`, `top`. Its white dots cover nothing, except those that hide.
     pub fn add(&mut self, other: &Bitmap, left: i32, top: i32) {
+        self.whiten_behind((0, 0), other, (left, top));
         for y in 0..other.height {
             for x in 0..other.width {
                 let coverage = other.dots[y * other.width + x];
@@ -77,17 +97,55 @@ impl Bitmap {
     /// Whether a black dot of this bitmap lies on a black dot of `other`, when
     /// the top left corner of each is at the given dot.
     pub fn black_meets(&self, at: (i32, i32), other: &Bitmap, other_at: (i32, i32)) -> bool {
-        // Only the part where the two boxes meet has to be looked at.
-        let left = at.0.max(other_at.0);
-        let top = at.1.max(other_at.1);
-        let right = (at.0 + self.width as i32).min(other_at.0 + other.width as i32);
-        let bottom = (at.1 + self.height as i32).min(other_at.1 + other.height as i32);
-        (top..bottom).any(|y| {
-            (left..right).any(|x| {
+        let (columns, mut rows) = self.meeting(at, other, other_at);
+        rows.any(|y| {
+            columns.clone().any(|x| {
                 self.is_black((x - at.0) as usize, (y - at.1) as usize)
                     && other.is_black((x - other_at.0) as usize, (y - other_at.1) as usize)
             })
         })
+    }
+
+    /// Makes the dots white that `other` hides, when the top left corner of each
+    /// bitmap is at the given dot. Says whether one of them was black.
+    pub(crate) fn whiten_behind(
+        &mut self,
+        at: (i32, i32),
+        other: &Bitmap,
+        other_at: (i32, i32),
+    ) -> bool {
+        if other.hides.is_empty() {
+            return false;
+        }
+        let mut was_black = false;
+        let (columns, rows) = self.meeting(at, other, other_at);
+        for y in rows {
+            for x in columns.clone() {
+                let (other_x, other_y) = ((x - other_at.0) as usize, (y - other_at.1) as usize);
+                if other.hides_at(other_y * other.width + other_x) {
+                    let dot =
+                        &mut self.dots[(y - at.1) as usize * self.width + (x - at.0) as usize];
+                    was_black |= *dot >= BLACK_FROM;
+                    *dot = 0;
+                }
+            }
+        }
+        was_black
+    }
+
+    /// The columns and rows of dots where the boxes of the two bitmaps meet, when
+    /// the top left corner of each is at the given dot.
+    fn meeting(
+        &self,
+        at: (i32, i32),
+        other: &Bitmap,
+        other_at: (i32, i32),
+    ) -> (Range<i32>, Range<i32>) {
+        let left = at.0.max(other_at.0);
+        let top = at.1.max(other_at.1);
+        let right = (at.0 + self.width as i32).min(other_at.0 + other.width as i32);
+        let bottom = (at.1 + self.height as i32).min(other_at.1 + other.height as i32);
+        (left..right, top..bottom)
     }
 
     /// A copy turned clockwise by 0, 90, 180 or 270 degrees.
@@ -104,8 +162,12 @@ impl Bitmap {
         let mut turned = Bitmap::new(self.height, self.width);
         for y in 0..self.height {
             for x in 0..self.width {
-                let coverage = self.dots[y * self.width + x];
-                turned.darken((self.height - 1 - y) as i32, x as i32, coverage);
+                let index = y * self.width + x;
+                let (to_x, to_y) = (self.height - 1 - y, x);
+                turned.darken(to_x as i32, to_y as i32, self.dots[index]);
+                if self.hides_at(index) {
+                    turned.hide(to_x, to_y);
+                }
             }
         }
         turned
@@ -128,6 +190,14 @@ impl Bitmap {
                     .map(|&coverage| usize::from(coverage))
                     .sum();
                 half.dots[y * half.width + x] = (sum / count) as u8;
+                let hides = rows.clone().any(|row| {
+                    columns
+                        .clone()
+                        .any(|column| self.hides_at(row * self.width + column))
+                });
+                if hides {
+                    half.hide(x, y);
+                }
             }
         }
         half
@@ -148,13 +218,21 @@ impl Bitmap {
     }
 
     /// The picture for the window: black, and as see-through as the dot is
-    /// uncovered.
+    /// uncovered. A dot that hides is not see-through.
     pub fn to_transparent_png(&self) -> Result<Vec<u8>, String> {
-        // Two bytes for each dot: black, then how much it hides.
+        // Two bytes for each dot: its grey, then how much it covers what is
+        // behind.
         let pixels: Vec<u8> = self
             .dots
             .iter()
-            .flat_map(|&coverage| [0, coverage])
+            .enumerate()
+            .flat_map(|(index, &coverage)| {
+                if self.hides_at(index) {
+                    [255 - coverage, 255]
+                } else {
+                    [0, coverage]
+                }
+            })
             .collect();
         // It is made while the user resizes, so speed matters more than size.
         self.encode_png(

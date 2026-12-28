@@ -240,6 +240,31 @@ test('a red row prints nothing until it is not chosen, and its card says why', a
   ).toContain(`6 ${pager.of} 8`);
 });
 
+test('a row whose value is hidden under a white rectangle is yellow and says so', async () => {
+  const name = {
+    type: 'text',
+    x_mm: 10,
+    y_mm: 10,
+    width_mm: 40,
+    height_mm: 12,
+    text: '{name}',
+    font: 'Dastkhat',
+    size_pt: 14,
+    weight: 400,
+    vertical_align: 'middle',
+  };
+  // The white box lies over the name; its outline touches nothing.
+  const box = { type: 'rectangle', x_mm: 5, y_mm: 5, width_mm: 60, height_mm: 25, line_mm: 0.5 };
+  const objects = [name, { ...box, white_inside: true }];
+  const { label } = writeSample(app, PRODUCTS, { objects });
+  await app.answerDialog('open', label);
+  await app.click(icon(topBar.open));
+  await app.see('products.json');
+  await openPrint();
+  await dialogSays(print.overlaps('name', print.theObject('rectangle')));
+  expect(await cards()).toEqual(['1:yellow', '2:yellow', '3:yellow']);
+});
+
 test('with only rows without a problem chosen, all show although "With problems" was', async () => {
   const products = EIGHT.map((product, i) =>
     i === 5 ? { ...product, barcode: '20000000000' } : product,
