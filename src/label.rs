@@ -157,11 +157,29 @@ pub struct Text {
     pub size_pt: f32,
     #[serde(default = "default_weight")]
     pub weight: u16,
+    /// The letters lean to the right. If the font has no italic for all
+    /// letters of the text, its normal ones are slanted.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub italic: bool,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub underline: bool,
     /// Not set: follows the text direction, so Persian goes right.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub align: Option<Align>,
     #[serde(default)]
     pub vertical_align: VerticalAlign,
+    /// How far the lines are apart, from 0.5 to 3. 1 is the usual distance.
+    #[serde(
+        default = "default_line_spacing",
+        skip_serializing_if = "is_default_line_spacing"
+    )]
+    pub line_spacing: f32,
+    /// Where a line that is too long breaks.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub wrap: Wrap,
+    /// The colour of the box behind the letters. It hides what is behind it.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub background: Background,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -364,6 +382,30 @@ pub enum VerticalAlign {
     Bottom,
 }
 
+/// Where a line of a text that is too long breaks.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Wrap {
+    /// Between words.
+    #[default]
+    Words,
+    /// Anywhere, also inside a word.
+    Letters,
+    /// Only where the text has a line break.
+    None,
+}
+
+/// The box behind the letters of a text.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Background {
+    #[default]
+    None,
+    /// With white letters.
+    Black,
+    White,
+}
+
 impl Area {
     /// The width and height that the content is drawn in: turned by a quarter,
     /// it is as wide as the box is high.
@@ -396,6 +438,14 @@ fn default_font() -> String {
 
 fn default_weight() -> u16 {
     400
+}
+
+fn default_line_spacing() -> f32 {
+    1.0
+}
+
+fn is_default_line_spacing(line_spacing: &f32) -> bool {
+    *line_spacing == 1.0
 }
 
 fn default_show_text() -> bool {
@@ -533,6 +583,9 @@ impl Object {
                 }
                 if !(100..=900).contains(&text.weight) {
                     return Err("must have a weight from 100 to 900.".to_string());
+                }
+                if !(0.5..=3.0).contains(&text.line_spacing) {
+                    return Err("must have a line_spacing from 0.5 to 3.".to_string());
                 }
             }
             Object::Rectangle(rectangle) => {

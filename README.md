@@ -41,8 +41,8 @@ an account.
   be printed stops the print, and a text that had to shrink is marked.
 - **Eleven kinds of codes.** QR, Code 128, EAN-13, EAN-8, UPC-A, UPC-E, ISBN,
   ITF-14, Code 39, Code 93 and Codabar.
-- **A real editor.** Snapping, groups, locks, alignment, undo, and copy and paste
-  between windows.
+- **A real editor.** Snapping, groups, locks, alignment, undo, copy and paste
+  between windows, and italic, underlined or white-on-black text.
 - **Pictures for thermal paper.** Three ways to turn logos and photos into clean
   black and white.
 - **Persian and English.** Both in the window and on the label, with right-to-left
@@ -167,7 +167,7 @@ These features are planned, not built yet. Each area has a complete
 | [Barcodes](roadmap/barcodes.md) | Data Matrix, PDF417, Aztec, the GS1 codes, MSI and postal codes |
 | [Editing](roadmap/editing.md) | Recent files, a grid, and inches |
 | [Shapes and pictures](roadmap/shapes-and-pictures.md) | SVG, BMP, GIF and WebP, a picture for each row, more lines and shapes, shadows, tables |
-| [Text](roadmap/text.md) | Italic, underline, line spacing, white on black, several styles in one text, lines without a value left out, symbols, text effects, text around shapes |
+| [Text](roadmap/text.md) | Several styles in one text, lines without a value left out, symbols, text effects, text around shapes |
 | [Data](roadmap/data.md) | The time and more dates, conditions, own values without a list, values asked for or scanned when printing, serial numbers |
 | [Printing and labels](roadmap/printing.md) | Darkness, speed and position, printer state, a print log, PDF and PNG files, several labels side by side, round labels and continuous rolls, 203 and 600 dpi, ZPL, normal printers, sheets |
 | [Templates and platforms](roadmap/templates-and-platform.md) | Common sizes, ready-made designs, lists in the command, Windows and macOS |

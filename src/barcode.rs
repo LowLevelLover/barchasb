@@ -7,7 +7,8 @@ use rxing::{BarcodeFormat, EncodeHints, MultiFormatWriter, Writer};
 
 use crate::bitmap::{Bitmap, dots_to_mm, mm_to_dots};
 use crate::label::{
-    Align, Area, Code128, DEFAULT_VALUE_SIZE_PT, Qr, Text, ValuePlace, ValueText, VerticalAlign,
+    Align, Area, Background, Code128, DEFAULT_VALUE_SIZE_PT, Qr, Text, ValuePlace, ValueText,
+    VerticalAlign, Wrap,
 };
 use crate::text::{Shrunk, draw_text};
 
@@ -131,8 +132,13 @@ pub(crate) fn draw_value(
         font: font.to_string(),
         size_pt,
         weight: 400,
+        italic: false,
+        underline: false,
         align: Some(Align::Center),
         vertical_align: VerticalAlign::Middle,
+        line_spacing: 1.0,
+        wrap: Wrap::Words,
+        background: Background::None,
     };
     let mut bitmap = Bitmap::new(width as usize, height as usize);
     let shrunk = draw_text(&mut bitmap, &value, fonts)?;

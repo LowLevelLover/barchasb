@@ -35,7 +35,7 @@
     {
       "type": "text",
       "x_mm": 19, "y_mm": 14.5, "width_mm": 59, "height_mm": 5.5,
-      "text": "Pure Persian Saffron", "size_pt": 11, "align": "right"
+      "text": "Pure Persian Saffron", "size_pt": 11, "align": "right", "italic": true
     },
     {
       "type": "rectangle",
@@ -63,14 +63,10 @@
       "data": "SAF-46"
     },
     {
-      "type": "rectangle",
-      "x_mm": 19, "y_mm": 52, "width_mm": 29, "height_mm": 5.5,
-      "line_mm": 0.5, "corner_mm": 2.75
-    },
-    {
       "type": "text",
-      "x_mm": 20, "y_mm": 52.25, "width_mm": 27, "height_mm": 5,
-      "text": "۱۰۰٪ طبیعی", "size_pt": 9, "weight": 700, "align": "center"
+      "x_mm": 19, "y_mm": 52, "width_mm": 29, "height_mm": 5.5,
+      "text": "۱۰۰٪ طبیعی", "size_pt": 9, "weight": 700, "align": "center",
+      "background": "black"
     },
     {
       "type": "text",

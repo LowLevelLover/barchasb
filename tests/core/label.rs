@@ -207,6 +207,14 @@ fn an_error_while_drawing_starts_with_the_object_and_does_not_quote_it() {
     }
 }
 
+/// A text with every setting of its look changed.
+fn styled_text(area: Box4, wrap: &str, background: &str, line_spacing: f32) -> Value {
+    let value = with(text(area, "a\nb", 10.0), "italic", true);
+    let value = with(value, "underline", true);
+    let value = with(value, "line_spacing", line_spacing);
+    with(with(value, "wrap", wrap), "background", background)
+}
+
 /// A label with every type of object, and every field that is not the usual value.
 fn full_label() -> String {
     let area = [0.5, 10.1, 33.3, 20.0];
@@ -247,6 +255,9 @@ fn full_label() -> String {
         with(line(area), "not_printed", true),
         with(text(area, "a", 10.0), "flip_horizontal", true),
         with(image(area, b"any bytes"), "flip_vertical", true),
+        styled_text(area, "letters", "black", 1.5),
+        styled_text(area, "none", "white", 0.5),
+        styled_text(area, "letters", "white", 3.0),
     ];
     turned_label_json(100.0, 60.0, 90, &objects)
 }
@@ -527,5 +538,64 @@ fn a_wrong_list_or_column_is_an_error() {
         json!({ "file": "a", "x": 1 }),
     ] {
         error_of(&label("list", list));
+    }
+}
+
+#[test]
+fn the_look_of_a_text_at_its_defaults_changes_nothing_and_is_not_written() {
+    let plain = text(
+        [5.0, 5.0, 60.0, 40.0],
+        "قیمت ۲۵۰۰۰ تومان\nFresh roasted coffee beans from the mountains",
+        16.0,
+    );
+    let spelled = with(plain.clone(), "italic", false);
+    let spelled = with(spelled, "underline", false);
+    let spelled = with(spelled, "line_spacing", 1);
+    let spelled = with(with(spelled, "wrap", "words"), "background", "none");
+
+    let before = draw(plain.clone()).unwrap();
+    let after = draw(spelled.clone()).unwrap();
+    assert_same(&after, &dots(&before), "defaults written out");
+    assert_eq!(after.to_png().unwrap(), before.to_png().unwrap());
+    assert_eq!(
+        window_picture(&after).into_raw(),
+        window_picture(&before).into_raw()
+    );
+
+    for object in [plain, spelled] {
+        let json = label_json(100.0, 60.0, &[object]);
+        let written = Label::from_json(&json).unwrap().to_json().unwrap();
+        for field in ["italic", "underline", "line_spacing", "wrap", "background"] {
+            assert!(!written.contains(field), "{field}: {written}");
+        }
+    }
+}
+
+#[test]
+fn a_wrong_look_of_a_text_is_an_error() {
+    let area = [0.0, 0.0, 30.0, 20.0];
+    let one = |object: Value| label_json(100.0, 60.0, &[object]);
+    for spacing in [0.5, 3.0] {
+        let value = with(text(area, "a", 10.0), "line_spacing", spacing);
+        Label::from_json(&one(value)).unwrap();
+    }
+    for spacing in [0.4, 3.1, 0.0, -1.0, 1e39] {
+        let message = error_of(&one(with(text(area, "a", 10.0), "line_spacing", spacing)));
+        assert!(
+            message.contains("must have a line_spacing from 0.5 to 3."),
+            "{spacing}: {message}"
+        );
+    }
+    for (field, value) in [
+        ("wrap", json!("word")),
+        ("background", json!("grey")),
+        ("italic", json!("yes")),
+        ("underline", json!(1)),
+        ("line_spacing", json!("2")),
+    ] {
+        error_of(&one(with(text(area, "a", 10.0), field, value)));
+    }
+    for field in ["italic", "underline"] {
+        error_of(&one(with(rectangle(area, 1.0), field, true)));
     }
 }

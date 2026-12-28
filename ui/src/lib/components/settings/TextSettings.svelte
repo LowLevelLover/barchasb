@@ -3,10 +3,13 @@
   import TopIcon from '@lucide/svelte/icons/align-vertical-justify-start';
   import MiddleIcon from '@lucide/svelte/icons/align-vertical-justify-center';
   import BottomIcon from '@lucide/svelte/icons/align-vertical-justify-end';
+  import ItalicIcon from '@lucide/svelte/icons/italic';
   import LeftIcon from '@lucide/svelte/icons/text-align-start';
   import CenterIcon from '@lucide/svelte/icons/text-align-center';
   import RightIcon from '@lucide/svelte/icons/text-align-end';
+  import UnderlineIcon from '@lucide/svelte/icons/underline';
   import { Textarea } from '$lib/components/ui/textarea';
+  import { Toggle } from '$lib/components/ui/toggle';
   import InsertColumns from '$lib/components/list/InsertColumns.svelte';
   import { editor } from '$lib/editor.svelte';
   import type { LabelObject, TextObject } from '$lib/label';
@@ -46,6 +49,21 @@
     { value: 'middle', name: texts.settings.middle, Icon: MiddleIcon },
     { value: 'bottom', name: texts.settings.bottom, Icon: BottomIcon },
   ] as const;
+  const wraps = [
+    { value: 'words', name: texts.settings.wrapWords },
+    { value: 'letters', name: texts.settings.wrapLetters },
+    { value: 'none', name: texts.settings.wrapNone },
+  ] as const;
+  const backgrounds = [
+    { value: 'none', name: texts.settings.backgroundNone },
+    { value: 'white', name: texts.settings.white },
+    { value: 'black', name: texts.settings.black },
+  ] as const;
+  // The label file leaves out a style that is off.
+  const styles = [
+    { field: 'italic', name: texts.settings.italic, Icon: ItalicIcon },
+    { field: 'underline', name: texts.settings.underline, Icon: UnderlineIcon },
+  ] as const;
 </script>
 
 <label class="grid gap-1.5">
@@ -72,12 +90,34 @@
     min={1}
     onchange={(number) => changeObject(object, { size_pt: number })}
   />
+  <NumberField
+    label={texts.settings.lineSpacing}
+    value={object.line_spacing ?? 1}
+    min={0.5}
+    onchange={(number) => changeObject(object, { line_spacing: Math.min(number, 3) })}
+  />
+</div>
+
+<div class="flex gap-2">
   <!-- Another weight from a file stays until one of these is chosen. -->
   <Choice
     value={String(object.weight)}
     options={weights}
     onchange={(weight) => changeObject(object, { weight: Number(weight) })}
   />
+  {#each styles as { field, name, Icon } (field)}
+    <!-- Pressed and hovered look like the buttons of a choice. -->
+    <Toggle
+      variant="outline"
+      class="hover:bg-muted/60 aria-pressed:bg-foreground/10 data-[state=on]:bg-foreground/10"
+      title={name}
+      aria-label={name}
+      bind:pressed={() => object[field] ?? false,
+      (pressed) => changeObject(object, { [field]: pressed || undefined })}
+    >
+      <Icon />
+    </Toggle>
+  {/each}
 </div>
 
 <Choice
@@ -93,4 +133,18 @@
   value={object.vertical_align}
   options={verticalAlignments}
   onchange={(vertical_align) => changeObject(object, { vertical_align })}
+/>
+
+<Choice
+  label={texts.settings.wrap}
+  value={object.wrap ?? 'words'}
+  options={wraps}
+  onchange={(wrap) => changeObject(object, { wrap })}
+/>
+
+<Choice
+  label={texts.settings.background}
+  value={object.background ?? 'none'}
+  options={backgrounds}
+  onchange={(background) => changeObject(object, { background })}
 />

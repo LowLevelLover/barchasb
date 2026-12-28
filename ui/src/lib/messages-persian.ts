@@ -166,6 +166,7 @@ const MESSAGES: [english: string, persian: string][] = [
   ['must have a size_pt above 0.', 'باید اندازهٔ بیشتر از ۰ داشته باشد.'],
   ['must have a value_size_pt above 0.', 'باید اندازهٔ نوشته‌اش بیشتر از ۰ باشد.'],
   ['must have a weight from 100 to 900.', 'باید وزن قلم ۱۰۰ تا ۹۰۰ داشته باشد.'],
+  ['must have a line_spacing from 0.5 to 3.', 'باید فاصلهٔ خط‌های ۰٫۵ تا ۳ داشته باشد.'],
   ['must have a lightness from -100 to 100.', 'باید روشنی \u2066-۱۰۰\u2069 تا ۱۰۰ داشته باشد.'],
   ['must have a detail from 0 to 100.', 'باید جزئیات ۰ تا ۱۰۰ داشته باشد.'],
   ['must have a corner_mm of 0 or more.', 'باید گردی گوشهٔ ۰ یا بیشتر داشته باشد.'],

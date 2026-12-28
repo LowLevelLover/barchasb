@@ -73,6 +73,44 @@ test.runIf(SHOTS).each(LOOKS)(
   },
 );
 
+test.runIf(SHOTS).each(LOOKS)(
+  'screenshots of the settings of a text, %s',
+  async (look) => {
+    mkdirSync(SHOTS!, { recursive: true });
+    const app = await start(look);
+    /** The panel from its top, and scrolled to its end. */
+    const shots = async (name: string) => {
+      for (const [part, end] of [
+        ['top', false],
+        ['end', true],
+      ] as const) {
+        await app.run((down: boolean) => {
+          for (const element of document.querySelectorAll('aside, aside *')) {
+            element.scrollTop = down ? element.scrollHeight : 0;
+          }
+        }, end);
+        await sleep(800);
+        await app.screenshot(join(SHOTS!, `${look}-${name}-${part}.png`));
+      }
+    };
+    try {
+      const { settings } = texts;
+      await add(app, 'text');
+      await app.fill('textarea', 'زعفران قائنات Saffron');
+      await app.press(Key.Tab);
+      await shots('text-settings');
+      await app.click(icon(settings.italic));
+      await app.click(icon(settings.underline));
+      // “Only with Enter” is the longest word of the buttons.
+      await app.click(button(settings.wrapNone));
+      await app.click(button(settings.black));
+      await shots('text-white-on-black');
+    } finally {
+      await app.close();
+    }
+  },
+);
+
 /** Eight products: row 4 has a long name, row 6 a short barcode, row 8 a long weight. */
 function eightProducts(): Product[] {
   const names = [

@@ -47,6 +47,13 @@ window and is not on paper. **Flip left to right** and **Flip top to bottom**
 mirror one object. A barcode or QR code cannot be flipped, because no scanner
 could read it.
 
+Below the field of a text are its settings. Beside the weight are **Italic** and
+**Underline**. **Line spacing** says how far the lines are apart. **Line
+breaks** says where a long line breaks: **At words**, **Anywhere**, also inside
+a word, or **Only with Enter**, so that a long line makes the text smaller. A
+white or black **Background** fills the box and hides what is behind it; on
+black the letters are white.
+
 With **Lock aspect ratio** in its settings, an object keeps its width and height
 in proportion when you change its size, with the mouse or in the fields. A new
 picture is locked from the start.

@@ -713,3 +713,75 @@ fn an_object_that_is_not_printed_overlaps_and_hides_nothing() {
         []
     );
 }
+
+#[test]
+fn a_value_with_a_background_covers_what_lies_under_it() {
+    let value = text([5.0, 5.0, 60.0, 14.0], "{price}", 20.0);
+    let cells = [("price", "MMMMMMMM", "MMMMMMMM")];
+    let on = |object: usize, other: usize| Problem::Overlaps { object, other };
+    // Through the middle of the letters.
+    let across = line([5.0, 11.5, 60.0, 1.0]);
+    assert_eq!(
+        problems(&[across.clone(), value.clone()], &cells),
+        [on(1, 0)]
+    );
+    let code = ean13([20.0, 5.0, 45.0, 22.0], "5901234123457");
+    for background in ["black", "white"] {
+        let covered = with(value.clone(), "background", background);
+        // On top, it covers the line and a code that is the same on every label.
+        let found = problems(&[across.clone(), covered.clone()], &cells);
+        assert_eq!(found, [], "{background}");
+        let found = problems(&[code.clone(), covered.clone()], &cells);
+        assert_eq!(found, [], "{background}");
+        // What it hides is gone for a later object, too: only the later one counts.
+        let found = problems(&[across.clone(), covered.clone(), across.clone()], &cells);
+        assert_eq!(found, [on(1, 2)], "{background}");
+        // Something later that lies on the text is still said.
+        let found = problems(&[covered.clone(), across.clone()], &cells);
+        assert_eq!(found, [on(0, 1)], "{background}");
+    }
+}
+
+#[test]
+fn a_background_that_hides_another_value_is_said_once() {
+    let value = text([5.0, 5.0, 60.0, 14.0], "{price}", 20.0);
+    let cells = [("price", "MMMMMMMM", "MMMMMMMM")];
+    let on = |object: usize, other: usize| Problem::Overlaps { object, other };
+    let code = ean13([20.0, 5.0, 45.0, 22.0], "{code}");
+    let codes = [("code", "2000000000015", "2000000000015")];
+    for background in ["black", "white"] {
+        // A fixed text and a text with a value, over a value.
+        for content in ["a", "{price}"] {
+            let cover = text([1.0, 1.0, 98.0, 50.0], content, 10.0);
+            let cover = with(cover, "background", background);
+            let found = problems(&[value.clone(), cover], &cells);
+            assert_eq!(found, [on(0, 1)], "{background}");
+        }
+        let cover = text([1.0, 1.0, 98.0, 50.0], "a", 10.0);
+        let cover = with(cover, "background", background);
+        let found = problems(&[code.clone(), cover.clone()], &codes);
+        assert_eq!(found, [on(0, 1)], "{background}");
+        // Without any value, two objects may lie on each other.
+        let across = line([5.0, 11.5, 60.0, 1.0]);
+        assert_eq!(problems(&[across, cover], &[]), [], "{background}");
+    }
+}
+
+#[test]
+fn an_empty_value_with_a_black_background_is_said_as_empty() {
+    let value = text([5.0, 5.0, 60.0, 14.0], "{weight}", 12.0);
+    let value = with(value, "background", "black");
+    let empty = [Problem::Empty {
+        object: 0,
+        column: "weight".into(),
+    }];
+    let cells = [("weight", "", "")];
+    assert_eq!(problems(std::slice::from_ref(&value), &cells), empty);
+    let across = line([5.0, 11.5, 60.0, 1.0]);
+    let found = problems(&[across, value], &cells);
+    let empty_on_top = [Problem::Empty {
+        object: 1,
+        column: "weight".into(),
+    }];
+    assert_eq!(found, empty_on_top);
+}

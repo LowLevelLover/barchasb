@@ -7,7 +7,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 
 | Part | What | Type this |
 |---|---|---|
-| 1 | Italic, underline, line spacing, line breaks, white on black | `/agent-team Build part 1 of roadmap/text.md, 1 review round` |
+| 1 | Italic, underline, line spacing, line breaks, white on black. **Done** | `/agent-team Build part 1 of roadmap/text.md, 1 review round` |
 | 2 | Lines without a value, symbols | `/agent-team Build part 2 of roadmap/text.md, 1 review round` |
 | 3 | Several styles in one text | `/agent-team Build part 3 of roadmap/text.md, 2 review rounds` |
 | 4 | Effects, and text around shapes | `/agent-team Build part 4 of roadmap/text.md, 1 review round` |
@@ -56,28 +56,31 @@ New fields of `Text`, all left out when they have their default:
 | `wrap` | `words`, `letters`, `none` | `words` |
 | `background` | `none`, `black`, `white` | `none` |
 
-- **Italic:** `font_attrs` asks for the italic font of the family. If there is none, the
-  letters of the regular one are slanted: `cosmic-text` does that by itself when
-  `Attrs::style` is `Italic` and the font is not (`override_fake_italic` in its `shape.rs`). Make sure that it does
-  not take another family instead. The slant goes to the right, also for Persian, as in
-  other programs. The letters reach further to the
-  side, so `SIDE_SPACE` is 0.35 for slanted ones.
+- **Italic:** the italic font of the family is taken only if it has every letter and digit
+  of the text. Else the upright font is slanted with `CacheKeyFlags::FAKE_ITALIC`, so no
+  letter changes its font. The slant goes to the right, also for Persian, as in other
+  programs. The letters reach further to the side, so `SIDE_SPACE` is 0.35 for slanted
+  ones.
 - **Underline:** `render_decoration` with a small `Renderer` that calls
   `bitmap.fill_black`. It works out the place and the thickness from the font.
-- **Line spacing:** the line height is `size * LINE_HEIGHT * line_spacing`. Under 1, the
-  first and last line would lose their accents at the edge of the box. So the height of the
-  text is that of the lines plus what one line of today needs more, half of it above and
-  half below.
+- **Line spacing:** the line height is `size * LINE_HEIGHT * line_spacing`. It changes only
+  the distance between lines: the first and the last line keep the room of a usual line, so
+  their accents are not cut, and a text of one line looks the same with every spacing. The
+  height of the text is that of its lines, plus the difference between a usual line and one
+  of these lines, half of it above and half below.
 - **Line breaks:** `letters` is `Wrap::Glyph`, `none` is `Wrap::None`. With `none`, a long
   line makes the whole text smaller.
 - **Background:** the whole box is hidden and white (`Bitmap::hide`). For `black` the
   finished picture is then turned around: `coverage` becomes `255 - coverage`. A text
   without any words is still a black box.
-- Overlaps: a black box counts as black everywhere. So a value in it that lies on a line is
-  reported, as it should be.
+- Overlaps: a black box counts as black everywhere. A value with a background that lies on
+  top of something is not reported, because the background covers what is behind it. Still
+  reported: something later that lies on the text, and a background that hides another
+  object's value.
 
-**Window** (`TextSettings.svelte`): **Italic** and **Underline** as two buttons beside the
-weight. Below the alignment: **Line spacing**, **Line breaks**, **Background**.
+**Window** (`TextSettings.svelte`): **Line spacing** beside **Size**. **Italic** and
+**Underline** as two buttons beside the weight. Below the alignment: **Line breaks**,
+**Background** (None, White, Black).
 
 | Key | English | Persian |
 |---|---|---|
@@ -87,7 +90,7 @@ weight. Below the alignment: **Line spacing**, **Line breaks**, **Background**.
 | `settings.wrap` | Line breaks | شکستن خط |
 | `settings.wrapWords`, `wrapLetters`, `wrapNone` | At words, Anywhere, Only with Enter | بین کلمه‌ها، هر جا، فقط با Enter |
 | `settings.background` | Background | زمینه |
-| `settings.backgroundNone`, `backgroundBlack`, `backgroundWhite` | None, Black, White | ندارد، سیاه، سفید |
+| `settings.backgroundNone`, `white`, `black` | None, White, Black | ندارد، سفید، سیاه |
 
 ## Design of part 2
 

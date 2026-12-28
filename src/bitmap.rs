@@ -77,6 +77,18 @@ impl Bitmap {
         self.hides[y * self.width + x] = true;
     }
 
+    /// Lets every dot hide what lies behind it.
+    pub(crate) fn hide_all(&mut self) {
+        self.hides = vec![true; self.dots.len()];
+    }
+
+    /// Black becomes white, and white becomes black.
+    pub(crate) fn invert(&mut self) {
+        for dot in &mut self.dots {
+            *dot = 255 - *dot;
+        }
+    }
+
     /// `index` counts the dots row after row.
     fn hides_at(&self, index: usize) -> bool {
         self.hides.get(index) == Some(&true)

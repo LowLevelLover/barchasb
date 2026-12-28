@@ -202,11 +202,11 @@ fn overlaps(this: &Placed, earlier: &mut [Placed]) -> Vec<Problem> {
     earlier
         .iter_mut()
         .filter_map(|other| {
+            // What is hidden is not on the label any more, so neither this
+            // object nor a later one can lie on it.
+            let hidden = other.dots.whiten_behind(other.at, &this.dots, this.at);
             let touches = (this.takes_values || other.takes_values)
                 && other.dots.black_meets(other.at, &this.dots, this.at);
-            // What is hidden is not on the label any more, so nothing later can
-            // lie on it.
-            let hidden = other.dots.whiten_behind(other.at, &this.dots, this.at);
             if !(touches || hidden && other.takes_values) {
                 return None;
             }

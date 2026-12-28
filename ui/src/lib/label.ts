@@ -36,9 +36,17 @@ export type TextObject = Area & {
   font: string;
   size_pt: number;
   weight: number;
+  italic?: boolean;
+  underline?: boolean;
   /** Not set: follows the text direction, so Persian goes right. */
   align?: 'left' | 'center' | 'right';
   vertical_align: 'top' | 'middle' | 'bottom';
+  /** From 0.5 to 3: how far the lines are apart. Not set means 1. */
+  line_spacing?: number;
+  /** Where a line that is too long breaks. Not set means `words`. */
+  wrap?: 'words' | 'letters' | 'none';
+  /** The box behind the letters; it hides what is behind it. Not set means `none`. */
+  background?: 'none' | 'black' | 'white';
 };
 /** How the value of a barcode is written. Not set means the default. */
 type ValueText = {

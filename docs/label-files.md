@@ -111,12 +111,17 @@ calculated column.
 
 | Field | Meaning |
 |---|---|
-| `text` | The text. Lines wrap at words, then the text shrinks until it fits. Phone and card numbers with spaces or dashes keep the order in which they were typed, also inside a Persian line. |
+| `text` | The text. Long lines break (see `wrap`), then the text shrinks until it fits. Phone and card numbers with spaces or dashes keep the order in which they were typed, also inside a Persian line. |
 | `size_pt` | The largest font size. |
 | `font` | `Dastkhat` (the default, built in) or the name of an installed font. |
 | `weight` | 100 to 900. The default is 400, bold is 700. If the font does not have this weight, the nearest one is used. A variable font (all weights in one file) prints in its normal weight. |
 | `align` | `left`, `center` or `right`. If not set, Persian text and Persian numbers go right, Latin text goes left. |
 | `vertical_align` | `top`, `middle` (the default) or `bottom`. |
+| `italic` | `true` for letters that lean to the right. If the font has no italic for all letters of the text (many have no Persian ones), its normal letters are slanted. The default is `false`. |
+| `underline` | `true` for a line under the text. The default is `false`. |
+| `line_spacing` | 0.5 to 3: how far the lines are apart. The default, 1, is the usual distance. |
+| `wrap` | Where a line that is too long breaks: `words` (the default), `letters` (anywhere, also inside a word) or `none` (only where the text has a line break). |
+| `background` | `none` (the default), `white` or `black`. A white or black box hides what is behind the text; on black the letters are white. |
 
 ### Barcodes
 
