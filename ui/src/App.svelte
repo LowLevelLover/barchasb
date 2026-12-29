@@ -23,7 +23,8 @@
      not kept in here, so they stay. -->
 {#key language.code}
   <Tooltip.Provider delayDuration={400}>
-    <div class="grid h-screen grid-rows-[3rem_minmax(0,1fr)]">
+    <!-- The column is never wider than the window: a wide list scrolls instead. -->
+    <div class="grid h-screen grid-cols-[minmax(0,1fr)] grid-rows-[3rem_minmax(0,1fr)]">
       <div><TopBar /></div>
       <div class="relative flex min-h-0 flex-col overflow-clip">
         <!-- Under a list that fills the page, the label stays as it is. -->

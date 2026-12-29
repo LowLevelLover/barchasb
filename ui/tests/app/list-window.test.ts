@@ -68,6 +68,34 @@ test('the list of the label is shown, with a row for each product', async () => 
   expect([await marked(), await notSaved()]).toEqual([false, false]);
 });
 
+test('a list wider than the window scrolls, and Print and the settings stay in the window', async () => {
+  const paths = writeSample(app);
+  const notes = Array.from({ length: 8 }, (_, i) => `note ${i + 1}`);
+  const [names, ...rows] = csv(PRODUCTS).trim().split('\r\n');
+  const wide = [
+    [names, ...notes],
+    ...rows.map((row) => [row, ...notes.map(() => 'a text as long as a sentence')]),
+  ];
+  writeFileSync(paths.list, wide.map((row) => row.join(',')).join('\r\n'));
+  await openLabel(paths.label);
+  await showList(PRODUCTS.length);
+  const seen = await app.run((print: string) => {
+    const end = (element: Element) => element.getBoundingClientRect().right;
+    const buttons = [...document.querySelectorAll('button')];
+    return {
+      window: innerWidth,
+      table: document.querySelector('[data-list] [role="table"]')!.scrollWidth,
+      list: end(document.querySelector('[data-list]')!),
+      print: end(buttons.find((button) => button.textContent!.trim() === print)!),
+      settings: end(document.querySelector('aside')!),
+    };
+  }, topBar.print);
+  expect(seen.table).toBeGreaterThan(seen.window);
+  expect(seen.list).toBe(seen.window);
+  expect(seen.print).toBeLessThan(seen.window);
+  expect(seen.settings).toBeLessThanOrEqual(seen.window);
+});
+
 test('the pager and Page Up and Down go through the rows', async () => {
   await openSample();
   const on = async () => (await textOf('[data-pager]'))!.replace(/\s+/g, ' ');
