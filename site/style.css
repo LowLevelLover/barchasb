@@ -399,6 +399,26 @@ nav a:hover {
   margin-block-start: 2.5rem;
 }
 
+/* ---- Questions ---- */
+
+.questions h2 {
+  margin-block-end: 1.5rem;
+}
+.questions details {
+  max-width: 48rem;
+  scroll-margin-block-start: 2rem;
+  border-block-start: 1px solid var(--line);
+}
+.questions summary {
+  padding-block: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.questions p {
+  margin-block-end: 1.1rem;
+  color: var(--soft);
+}
+
 /* ---- Installing ---- */
 
 .install {
@@ -447,6 +467,10 @@ nav a:hover {
 }
 .commands button:hover {
   background: #585a65;
+}
+
+.commands + .note {
+  margin-block-start: 1rem;
 }
 
 footer {

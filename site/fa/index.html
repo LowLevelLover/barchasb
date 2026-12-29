@@ -7,15 +7,15 @@
       if (new URLSearchParams(location.search).get('lang') === 'en') location.replace('../' + location.hash);
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>برچسب: برنامهٔ طراحی و چاپ برچسب برای لینوکس</title>
-    <meta name="description" content="برنامه‌ای رایگان و آزاد برای طراحی و چاپ برچسب با چاپگرهای TSPL. برچسب را با ماوس بسازید و برای هر ردیف لیست Excel یا CSV یکی چاپ کنید." />
+    <title>برچسب: نرم‌افزار رایگان طراحی و چاپ لیبل برای لینوکس</title>
+    <meta name="description" content="لیبل را یک بار طراحی کنید و برای همهٔ کالاهای فایل اکسلتان چاپ کنید. نرم‌افزار رایگان و متن‌باز برای لینوکس و لیبل پرینترهای TSPL، با متن فارسی و تاریخ شمسی." />
     <link rel="canonical" href="https://lowlevellover.github.io/barchasb/fa/" />
     <link rel="alternate" hreflang="en" href="https://lowlevellover.github.io/barchasb/" />
     <link rel="alternate" hreflang="fa" href="https://lowlevellover.github.io/barchasb/fa/" />
     <link rel="alternate" hreflang="x-default" href="https://lowlevellover.github.io/barchasb/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="برچسب، برنامهٔ رایگان طراحی برچسب برای لینوکس" />
-    <meta property="og:description" content="برچسب را با ماوس بسازید و برای هر ردیف لیست یکی چاپ کنید." />
+    <meta property="og:title" content="برچسب، نرم‌افزار رایگان طراحی و چاپ لیبل برای لینوکس" />
+    <meta property="og:description" content="لیبل را یک بار طراحی کنید و برای همهٔ کالاهای فایل اکسلتان چاپ کنید." />
     <meta property="og:url" content="https://lowlevellover.github.io/barchasb/fa/" />
     <meta property="og:image" content="https://lowlevellover.github.io/barchasb/images/fa/social.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -27,15 +27,15 @@
     <script src="../site.js" defer></script>
   </head>
   <body>
-    <a class="skip" href="#main">رفتن به متن صفحه</a>
+    <a class="skip" href="#main">رفتن به محتوای صفحه</a>
 
     <header class="top wide">
       <a class="name" href="./"><img src="../icon.svg" alt="" width="36" height="36" />برچسب</a>
-      <nav aria-label="اصلی">
+      <nav aria-label="منوی اصلی">
         <a class="extra" href="#features">امکانات</a>
         <a class="extra" href="#install">نصب</a>
         <a class="extra" href="https://github.com/LowLevelLover/barchasb/blob/master/README.fa.md">راهنما</a>
-        <a href="https://github.com/LowLevelLover/barchasb">GitHub</a>
+        <a href="https://github.com/LowLevelLover/barchasb">گیت‌هاب</a>
         <a class="language" href="../" lang="en" dir="ltr" hreflang="en">English</a>
       </nav>
     </header>
@@ -43,21 +43,23 @@
     <main id="main">
       <section class="hero wide">
         <div class="pitch">
-          <h1>یک برچسب بسازید،<br />برای هر کالا یکی چاپ کنید.</h1>
+          <h1>برچسب را یک&nbsp;بار طراحی کنید،<br />برای همهٔ کالاها چاپ کنید.</h1>
           <p class="lead">
-            «برچسب» برنامه‌ای رایگان و آزاد برای لینوکس و چاپگرهای برچسب TSPL است. برچسب را با ماوس
-            بسازید، لیست Excel یا CSV را باز کنید و شکل همهٔ برچسب‌ها را پیش از چاپ ببینید.
+            «برچسب» برنامه‌ای رایگان برای طراحی و چاپ لیبل در لینوکس است. فایل اکسل کالاهایتان را در آن باز
+            کنید تا برای هر ردیف یک لیبل ساخته شود و پیش از چاپ، همه را یک‌جا ببینید.
           </p>
           <div class="buttons">
             <a class="button" href="https://github.com/LowLevelLover/barchasb/releases/latest/download/barchasb-linux-x86_64.tar.gz">دانلود برای لینوکس</a>
-            <a class="button quiet" href="#install">روش نصب</a>
+            <a class="button quiet" href="#install">راهنمای نصب</a>
           </div>
           <p class="note">
-            <span data-version="نسخهٔ {version}، {size} مگابایت">آخرین نسخه</span>.
-            برای اوبونتو ۲۲٫۰۴، دبیان ۱۲ و نسخه‌های جدیدتر، روی x86-64.
+            <span data-version="نسخهٔ {version}، {size} مگابایت">آخرین نسخه</span>؛ متن‌باز و بدون
+            ثبت‌نام.<br />
+            برای اوبونتو ۲۲.۰۴ یا دبیان ۱۲ به بالا (x86-64) و لیبل پرینترهای TSPL با دقت ۳۰۰ dpi.
+            <a class="keep" href="#printer">با پرینتر من کار می‌کند؟</a>
           </p>
         </div>
-        <div class="roll" role="img" aria-label="یک چاپگر برچسب. برچسب‌های قهوه روی رول از آن بیرون می‌آیند، هر کدام با نام، قیمت و بارکد خودش.">
+        <div class="roll" role="img" aria-label="لیبل پرینتری که برچسب چند نوع قهوه از آن بیرون می‌آید. هر برچسب نام، قیمت و بارکد خودش را دارد.">
           <div class="printer"><i class="slot"></i><i class="light"></i></div>
           <div class="out">
             <div class="strip">
@@ -72,25 +74,25 @@
       <section class="wide">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="../images/fa/editor-dark.webp" />
-          <img class="window" src="../images/fa/editor-light.webp" width="2560" height="1600" alt="پنجرهٔ برنامه: برچسب یک قهوه با قیمت، بارکد و کد QR، بالای لیست کالاهایی که آن را پر می‌کند." />
+          <img class="window" src="../images/fa/editor-light.webp" width="2560" height="1600" alt="پنجرهٔ برنامه: برچسب یک نوع قهوه با قیمت، بارکد و کد QR، و زیر آن لیست کالاها." />
         </picture>
       </section>
 
       <section id="features" class="wide">
-        <h2>از رول خالی تا برچسب چاپ‌شده</h2>
+        <h2>از طراحی تا چاپ، در چهار قدم</h2>
 
         <article class="step">
           <div>
-            <h3>از یک طرح آماده شروع کنید</h3>
+            <h3>با یک طرح آماده شروع کنید</h3>
             <p>
-              یک طرح آماده یا یکی از ۴۰ اندازهٔ رایج برچسب را انتخاب کنید. طرح‌ها و اندازه‌های خودتان
-              را هم برای دفعهٔ بعد ذخیره کنید.
+              یکی از شش طرح آماده یا ۴۰ اندازهٔ رایج را انتخاب کنید. طرح‌ها و اندازه‌های خودتان را هم
+              ذخیره کنید تا دفعهٔ بعد دم دست باشند.
             </p>
           </div>
           <div class="film">
             <picture>
               <source media="(prefers-reduced-motion: reduce)" srcset="../images/fa/new.webp" />
-              <img loading="lazy" src="../images/fa/new.gif" width="1280" height="826" alt="پنجرهٔ برچسب جدید باز می‌شود. با کلیک روی طرح مواد غذایی، برچسب مربا در پنجره می‌آید." />
+              <img loading="lazy" src="../images/fa/new.gif" width="1280" height="826" alt="پنجرهٔ برچسب جدید باز می‌شود و با کلیک روی طرح مواد غذایی، برچسب مربا آمادهٔ ویرایش می‌شود." />
             </picture>
             <button type="button" data-pause="توقف" data-play="پخش" hidden></button>
           </div>
@@ -98,16 +100,17 @@
 
         <article class="step">
           <div>
-            <h3>با ماوس بچینید</h3>
+            <h3>همه‌چیز را با ماوس بچینید</h3>
             <p>
-              متن، بارکد، شکل و تصویر اضافه کنید و سر جایشان بکشید. خط‌های راهنما کمک می‌کنند همه چیز
-              هم‌خط شود. پنجره همان نقطه‌هایی را نشان می‌دهد که به چاپگر می‌رود.
+              متن، بارکد، شکل و تصویر اضافه کنید و هر کدام را هر جا خواستید بگذارید.
+              خط‌های راهنما کمک می‌کنند چیدمان مرتب و هم‌راستا بماند. روی صفحه دقیقاً همان چیزی را
+              می‌بینید که چاپ می‌شود.
             </p>
           </div>
           <div class="film">
             <picture>
               <source media="(prefers-reduced-motion: reduce)" srcset="../images/fa/draw.webp" />
-              <img loading="lazy" src="../images/fa/draw.gif" width="1280" height="910" alt="یک کد QR به برچسب قهوه اضافه می‌شود، از گوشه کوچک می‌شود و در جای خالی قرار می‌گیرد." />
+              <img loading="lazy" src="../images/fa/draw.gif" width="1280" height="910" alt="یک کد QR به برچسب قهوه اضافه می‌شود، کوچک می‌شود و در جای خالی برچسب می‌نشیند." />
             </picture>
             <button type="button" data-pause="توقف" data-play="پخش" hidden></button>
           </div>
@@ -115,16 +118,17 @@
 
         <article class="step">
           <div>
-            <h3>از روی لیست پر کنید</h3>
+            <h3>فایل اکسل کالاها را باز کنید</h3>
             <p>
-              یک فایل Excel یا CSV باز کنید و روی برچسب <code>{name}</code> یا <code>{price}</code>
-              بنویسید. هر ردیف یک برچسب می‌شود. مقداری را عوض کنید، برچسب هم عوض می‌شود.
+              نام ستون را داخل آکولاد روی برچسب بنویسید، مثل <code>{قیمت}</code>، تا مقدار همان ستون
+              آنجا چاپ شود. برای هر ردیف یک برچسب جداگانه ساخته می‌شود. اگر قیمتی را در لیست عوض
+              کنید، روی برچسب هم عوض می‌شود. فایل‌های CSV و لیبره‌آفیس را هم می‌توانید باز کنید.
             </p>
           </div>
           <div class="film">
             <picture>
               <source media="(prefers-reduced-motion: reduce)" srcset="../images/fa/list.webp" />
-              <img loading="lazy" src="../images/fa/list.gif" width="1280" height="910" alt="برچسب، قهوه‌ها را یکی پس از دیگری نشان می‌دهد. بعد قیمتی در لیست عوض می‌شود و برچسب قیمت تازه را نشان می‌دهد." />
+              <img loading="lazy" src="../images/fa/list.gif" width="1280" height="910" alt="برچسب قهوه‌ها یکی‌یکی نمایش داده می‌شود. بعد قیمت یکی از آن‌ها در لیست عوض می‌شود و برچسب هم قیمت تازه را نشان می‌دهد." />
             </picture>
             <button type="button" data-pause="توقف" data-play="پخش" hidden></button>
           </div>
@@ -132,90 +136,141 @@
 
         <article class="step">
           <div>
-            <h3>پیش از چاپ ببینید</h3>
+            <h3>اول همه را ببینید، بعد چاپ کنید</h3>
             <p>
-              اول شکل همهٔ برچسب‌ها را می‌بینید. متنی که کوچک شده تا جا شود زرد است. تا وقتی مقداری
-              قابل چاپ نیست، هیچ برچسبی چاپ نمی‌شود و برچسبی هدر نمی‌رود.
+              پنجرهٔ چاپ تک‌تک برچسب‌ها را نشان می‌دهد. برچسبی که نام بلندش برای جا شدن ریزتر شده، با
+              رنگ زرد مشخص است. اگر ردیفی ایراد داشته باشد، مثلاً بارکدش یک رقم کم باشد، قرمز می‌شود و
+              تا آن را درست نکنید یا کنار نگذارید، چیزی چاپ نمی‌شود. همان‌جا انتخاب می‌کنید کدام
+              ردیف‌ها چاپ شوند و از هر کدام چند تا.
             </p>
           </div>
           <div class="film">
             <picture>
               <source media="(prefers-reduced-motion: reduce)" srcset="../images/fa/print.webp" />
-              <img loading="lazy" src="../images/fa/print.gif" width="1280" height="912" alt="پنجرهٔ چاپ شکل هر برچسب را نشان می‌دهد. یکی زرد است، چون نامش کوچک شده تا جا شود." />
+              <img loading="lazy" src="../images/fa/print.gif" width="1280" height="912" alt="پنجرهٔ چاپ همهٔ برچسب‌ها را نشان می‌دهد. یکی زرد است، چون نام بلندش کوچک شده تا جا شود." />
             </picture>
             <button type="button" data-pause="توقف" data-play="پخش" hidden></button>
           </div>
         </article>
       </section>
 
+      <section class="wide">
+        <h2>فارسی، بدون دردسر</h2>
+        <p class="lead">
+          متن راست‌به‌چپ، رقم‌های فارسی و تاریخ شمسی درست چاپ می‌شوند، حتی وقتی کنارشان متن انگلیسی
+          باشد. خود برنامه هم به فارسی و انگلیسی است و حالت روشن و تیره دارد.
+        </p>
+        <div class="pair">
+          <img class="window" loading="lazy" src="../images/fa/editor-dark.webp" width="2560" height="1600" alt="پنجرهٔ برنامه به فارسی، در حالت تیره." />
+          <img class="window" loading="lazy" src="../images/en/editor-light.webp" width="2560" height="1600" alt="پنجرهٔ برنامه به انگلیسی، در حالت روشن." />
+        </div>
+      </section>
+
       <section class="desk">
         <div class="wide">
-          <h2>شش طرح برای شروع</h2>
-          <p class="lead">این تصویرها را خود برنامه کشیده است، نقطه به نقطه همان‌طور که چاپ می‌شوند.</p>
+          <h2>شش طرح، آمادهٔ چاپ</h2>
+          <p class="lead">
+            نوشته‌های خودتان را جای نمونه‌ها بگذارید و چاپ کنید. این تصویرها را خود برنامه ساخته است و
+            برچسب چاپ‌شده هم همین شکل را دارد.
+          </p>
           <ul class="labels">
             <li><img loading="lazy" src="../images/fa/price-tag.png" width="591" height="354" alt="صابون اسطوخودوس، ۸۵٬۰۰۰ تومان" /><span>برچسب قیمت</span></li>
-            <li><img loading="lazy" src="../images/fa/food.png" width="1181" height="709" alt="مربای توت‌فرنگی با قیمت، وزن و تاریخ انقضا" /><span>مواد غذایی</span></li>
+            <li><img loading="lazy" src="../images/fa/food.png" width="1181" height="709" alt="مربای توت‌فرنگی با قیمت، وزن و تاریخ تولید و انقضا" /><span>مواد غذایی</span></li>
             <li><img loading="lazy" src="../images/fa/asset-tag.png" width="591" height="295" alt="یک کد QR کنار نام شرکت و کد اموال" /><span>برچسب اموال</span></li>
             <li><img loading="lazy" src="../images/fa/shelf-label.png" width="898" height="366" alt="چای سبز با قیمت، وزن و بارکد" /><span>برچسب قفسه</span></li>
-            <li><img loading="lazy" src="../images/fa/address.png" width="1181" height="591" alt="فرستنده و گیرندهٔ یک بسته" /><span>برچسب آدرس</span></li>
+            <li><img loading="lazy" src="../images/fa/address.png" width="1181" height="591" alt="آدرس فرستنده و گیرندهٔ یک بسته" /><span>برچسب آدرس</span></li>
             <li><img loading="lazy" src="../images/fa/box-label.png" width="1181" height="1181" alt="فنجان قهوه، تعداد ۲۴، کارتن ۱ از ۴" /><span>برچسب کارتن</span></li>
           </ul>
         </div>
       </section>
 
       <section class="wide">
-        <h2>برای کار هر روز</h2>
+        <h2>ریزه‌کاری‌هایی که کار را راحت می‌کنند</h2>
         <dl class="details">
           <div>
-            <dt>بیست‌ودو نوع کد</dt>
-            <dd>QR، ‏Data Matrix، ‏PDF417، ‏Aztec، ‏Code 128، ‏EAN، ‏UPC، شابک، ITF-14، ‏Code 39، ‏Code 93، ‏Codabar و کدهای GS1.</dd>
+            <dt>۲۲ نوع بارکد</dt>
+            <dd>QR، &rlm;Data Matrix، &rlm;PDF417، &rlm;Aztec، &rlm;Code 128، &rlm;EAN، &rlm;UPC، شابک، ITF-14، &rlm;Code 39، &rlm;Code 93، &rlm;Codabar و کدهای GS1، از جمله DataBar.</dd>
           </div>
           <div>
-            <dt>قیمت و تاریخی که حساب می‌شود</dt>
-            <dd><code>round({price} * 1.1, -3)</code> قیمت را ده درصد بالا می‌برد و گرد می‌کند، و <code>months({today}, 6)</code> تاریخ انقضا را می‌نویسد.</dd>
+            <dt>قیمت و تاریخ، خودکار حساب می‌شوند</dt>
+            <dd>در تنظیمات هر ستون می‌توانید فرمول بنویسید: <code>round({<bdi>قیمت</bdi>} * 1.1, -3)</code> قیمت‌ها را ۱۰ درصد بالا می‌برد و به نزدیک‌ترین هزار تومان گرد می‌کند و <code>months({today}, 6)</code> تاریخ انقضا را شش ماه بعد از امروز می‌گذارد.</dd>
           </div>
           <div>
-            <dt>تصویر برای کاغذ حرارتی</dt>
-            <dd>PNG، ‏JPEG، ‏SVG و چند نوع دیگر، سیاه و سفید و تمیز. هر ردیف لیست می‌تواند تصویر خودش را داشته باشد.</dd>
+            <dt>لوگو و عکس، تمیز روی کاغذ حرارتی</dt>
+            <dd>تصویرهای PNG، &rlm;JPEG، &rlm;SVG و چند نوع دیگر طوری سیاه‌وسفید می‌شوند که روی کاغذ واضح باشند. برای هر ردیف لیست هم می‌توانید تصویر جداگانه‌ای بگذارید.</dd>
           </div>
           <div>
-            <dt>تنظیمات هر چاپگر</dt>
-            <dd>پررنگی، سرعت و جابه‌جایی کوچک چاپ، و فهرستی از هر چه چاپ شده است.</dd>
+            <dt>تنظیمات جدا برای هر پرینتر</dt>
+            <dd>پررنگی و سرعت چاپ را تنظیم کنید و اگر چاپ درست وسط برچسب نمی‌افتد، آن را چند میلی‌متر جابه‌جا کنید. سابقهٔ همهٔ چاپ‌ها هم ثبت می‌شود.</dd>
           </div>
           <div>
-            <dt>داده‌ها پیش خودتان می‌ماند</dt>
-            <dd>همه چیز روی کامپیوتر خودتان اجرا می‌شود. نه حساب کاربری لازم است، نه اشتراک.</dd>
+            <dt>اطلاعاتتان پیش خودتان می‌ماند</dt>
+            <dd>برچسب‌ها و لیست‌ها فقط روی کامپیوتر شما ذخیره می‌شوند. نه ثبت‌نام لازم است، نه خرید اشتراک.</dd>
           </div>
           <div>
-            <dt>فایل باز و خط فرمان</dt>
-            <dd>شکل فایل‌های برچسب <a href="https://github.com/LowLevelLover/barchasb/blob/master/docs/label-files.md">کامل توضیح داده شده</a> (به انگلیسی)، و دستور <code>barchasb print</code> برچسب را از اسکریپت چاپ می‌کند.</dd>
+            <dt>برای برنامه‌نویس‌ها</dt>
+            <dd>ساختار فایل‌های برچسب <a href="https://github.com/LowLevelLover/barchasb/blob/master/docs/label-files.md">به‌طور کامل مستند شده است</a> (به انگلیسی). با دستور <code>barchasb print</code> هم می‌توانید از داخل اسکریپت، برچسبی را که متنش ثابت است چاپ کنید.</dd>
           </div>
         </dl>
       </section>
 
-      <section class="wide">
-        <h2>فارسی و انگلیسی، روشن و تیره</h2>
-        <p class="lead">
-          متن راست‌به‌چپ، رقم فارسی و تاریخ شمسی روی برچسب درست چاپ می‌شوند. پنجرهٔ برنامه هم به هر دو
-          زبان است.
-        </p>
-        <div class="pair">
-          <img class="window" loading="lazy" src="../images/fa/editor-dark.webp" width="2560" height="1600" alt="پنجرهٔ برنامه به فارسی، با رنگ‌های تیره." />
-          <img class="window" loading="lazy" src="../images/en/editor-light.webp" width="2560" height="1600" alt="پنجرهٔ برنامه به انگلیسی، با رنگ‌های روشن." />
-        </div>
+      <section class="wide questions">
+        <h2>پیش از نصب</h2>
+        <details id="printer" open>
+          <summary>با پرینتر من کار می‌کند؟</summary>
+          <p>
+            بله، اگر از زبان TSPL پشتیبانی کند، دقت چاپش ۳۰۰ dpi باشد و آن را در تنظیمات پرینتر
+            لینوکس (CUPS) اضافه کرده باشید. زبان پرینتر را معمولاً در جدول مشخصاتش، جلوی «زبان چاپ» یا
+            Printer Language می‌نویسند. حداکثر عرض برچسب ۱۰۸ میلی‌متر است.
+          </p>
+          <p>
+            برنامه با پرینتر میوا (Meva) مدل MBP-4300 Pro آزمایش شده است. همین مدل با نام
+            <span class="keep" dir="ltr">4BARCODE 4B-3044TH</span> هم فروخته می‌شود. برنامه هنوز با
+            پرینترهای ۲۰۳ و ۶۰۰ dpi و پرینترهایی که فقط زبان ZPL دارند کار نمی‌کند. پشتیبانی از آن‌ها
+            جزو <a href="https://github.com/LowLevelLover/barchasb/blob/master/README.fa.md#برنامه‌های-آینده">برنامه‌های آینده</a> است.
+          </p>
+        </details>
+        <details>
+          <summary>واقعاً رایگان است؟</summary>
+          <p>
+            بله. نه محدودیت زمانی دارد و نه نام یا تبلیغی روی برچسب‌هایتان چاپ می‌کند. کد برنامه هم با مجوز GPL
+            منتشر شده و همه می‌توانند آن را ببینند و تغییر دهند.
+          </p>
+        </details>
+        <details>
+          <summary>نسخهٔ ویندوز یا مک هم دارد؟</summary>
+          <p>هنوز نه، ولی هر دو جزو <a href="https://github.com/LowLevelLover/barchasb/blob/master/README.fa.md#برنامه‌های-آینده">برنامه‌های آینده</a> هستند.</p>
+        </details>
+        <details>
+          <summary>فایل اکسلم را تغییر می‌دهد؟</summary>
+          <p>
+            نه، فقط آن را می‌خواند. اگر لیست را در خود برنامه تغییر دهید و «ذخیرهٔ لیست» را بزنید،
+            تغییرات در یک فایل CSV جدا ذخیره می‌شود و آن برچسب از آن به بعد از همین فایل تازه استفاده
+            می‌کند. ولی اگر لیست از اول CSV باشد، تغییرات در همان فایل ذخیره می‌شود.
+          </p>
+        </details>
+        <details>
+          <summary>به اینترنت نیاز دارد؟</summary>
+          <p>
+            نه، بدون اینترنت هم کار می‌کند. اگر اینترنت وصل باشد، هنگام باز شدن در گیت‌هاب بررسی
+            می‌کند نسخهٔ تازه‌ای آمده است یا نه. چیزی از برچسب‌ها و لیست‌هایتان فرستاده نمی‌شود و اگر
+            بخواهید، می‌توانید
+            <a href="https://github.com/LowLevelLover/barchasb/blob/master/README.fa.md#نصب">این بررسی را هم غیرفعال کنید</a>.
+          </p>
+        </details>
       </section>
 
       <section id="install" class="wide install">
-        <h2>نصب</h2>
+        <h2>نصب با سه دستور</h2>
         <div class="needs">
           <p>
-            این دستورها را در ترمینال اجرا کنید. دستور آخر برنامه را فقط برای کاربر شما و بدون root
-            نصب می‌کند و آن را به فهرست برنامه‌ها اضافه می‌کند.
+            این دستورها را در ترمینال اجرا کنید. دستور اول پیش‌نیازها را نصب می‌کند و برای این کار
+            رمز عبور سیستم را می‌خواهد. دستور دوم برنامه را دانلود می‌کند. دستور سوم آن را فقط برای
+            حساب کاربری شما نصب و به منوی برنامه‌ها اضافه می‌کند.
           </p>
           <p>
-            <strong>چاپگر:</strong> برنامه با چاپگرهای برچسبی کار می‌کند که TSPL می‌فهمند، دقت ۳۰۰
-            نقطه در اینچ دارند و در CUPS تنظیم شده‌اند. عرض برچسب حداکثر ۱۰۸ میلی‌متر است. برنامه با
-            چاپگر Meva MBP-4300 Pro (همان <span class="keep" dir="ltr">4BARCODE 4B-3044TH</span>) آزمایش شده است.
+            <strong>از Nix استفاده می‌کنید؟</strong> همین یک دستور کافی است:<br />
+            <code>nix profile add github:LowLevelLover/barchasb</code>
           </p>
         </div>
         <div class="commands">
@@ -224,13 +279,17 @@ wget -qO- https://github.com/LowLevelLover/barchasb/releases/latest/download/bar
 ./barchasb/install.sh</code></pre>
           <button type="button" data-done="کپی شد" hidden>کپی</button>
         </div>
+        <p class="note">
+          فایل را قبلاً دانلود کرده‌اید؟ دستور اول را اجرا کنید، فایل را از حالت فشرده خارج کنید و
+          <code>install.sh</code> را در پوشه‌اش اجرا کنید.
+        </p>
       </section>
     </main>
 
     <footer>
       <div class="wide">
-        <p>«برچسب» (Barchasb) نرم‌افزار آزاد است، با مجوز <a href="https://github.com/LowLevelLover/barchasb/blob/master/LICENSE">GNU GPL</a> نسخهٔ ۳ یا بالاتر.</p>
-        <nav aria-label="بیشتر">
+        <p>«برچسب» (Barchasb) نرم‌افزاری آزاد و متن‌باز است، با مجوز <a href="https://github.com/LowLevelLover/barchasb/blob/master/LICENSE">GNU GPL</a> نسخهٔ ۳ یا بالاتر.</p>
+        <nav aria-label="پیوندهای بیشتر">
           <a href="https://github.com/LowLevelLover/barchasb/blob/master/README.fa.md">راهنما</a>
           <a href="https://github.com/LowLevelLover/barchasb/releases">همهٔ نسخه‌ها</a>
           <a href="https://github.com/LowLevelLover/barchasb/blob/master/README.fa.md#برنامه‌های-آینده">برنامه‌های آینده</a>

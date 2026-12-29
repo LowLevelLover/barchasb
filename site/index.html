@@ -7,15 +7,15 @@
       if (new URLSearchParams(location.search).get('lang') === 'fa') location.replace('fa/' + location.hash);
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Barchasb: label designer for TSPL printers on Linux</title>
-    <meta name="description" content="A free label designer for TSPL label printers. Draw a label with the mouse and print one for every row of an Excel or CSV list. In English and Persian." />
+    <title>Barchasb: free label design software for Linux and TSPL printers</title>
+    <meta name="description" content="Design a label once and print one for every row of an Excel or CSV file. Free, open-source label software for Linux and TSPL thermal printers." />
     <link rel="canonical" href="https://lowlevellover.github.io/barchasb/" />
     <link rel="alternate" hreflang="en" href="https://lowlevellover.github.io/barchasb/" />
     <link rel="alternate" hreflang="fa" href="https://lowlevellover.github.io/barchasb/fa/" />
     <link rel="alternate" hreflang="x-default" href="https://lowlevellover.github.io/barchasb/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Barchasb, a free label designer for Linux" />
-    <meta property="og:description" content="Draw a label with the mouse and print one for every row of a list." />
+    <meta property="og:title" content="Barchasb, free label design software for Linux" />
+    <meta property="og:description" content="Design the label once. Print it for every product in your Excel or CSV list." />
     <meta property="og:url" content="https://lowlevellover.github.io/barchasb/" />
     <meta property="og:image" content="https://lowlevellover.github.io/barchasb/images/en/social.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -43,21 +43,24 @@
     <main id="main">
       <section class="hero wide">
         <div class="pitch">
-          <h1>Design one label.<br />Print it for every product.</h1>
+          <h1>Design the label once.<br />Print it for every product.</h1>
           <p class="lead">
-            Barchasb is a free label designer for Linux and TSPL label printers. Draw the label with
-            the mouse, connect an Excel or CSV list, and see every label before it is printed.
+            Barchasb is free label design software for Linux and TSPL label printers. Draw a label,
+            open your product list from Excel or CSV, and print one label for every row. You see every
+            label before it is printed.
           </p>
           <div class="buttons">
             <a class="button" href="https://github.com/LowLevelLover/barchasb/releases/latest/download/barchasb-linux-x86_64.tar.gz">Download for Linux</a>
             <a class="button quiet" href="#install">How to install</a>
           </div>
           <p class="note">
-            <span data-version="Version {version}, {size} MB">Latest version</span>.
-            For Ubuntu 22.04, Debian 12 and newer, on x86-64.
+            <span data-version="Version {version}, {size} MB">Latest version</span>. Open source,
+            no account.<br />
+            For Ubuntu 22.04, Debian 12 and newer (x86-64), and TSPL printers with 300 dpi.
+            <a class="keep" href="#printer">Will mine work?</a>
           </p>
         </div>
-        <div class="roll" role="img" aria-label="A label printer. Coffee labels come out of it on a roll, each with another name, price and barcode.">
+        <div class="roll" role="img" aria-label="A label printer with a roll of coffee labels coming out of it. Each label has its own name, price and barcode.">
           <div class="printer"><i class="slot"></i><i class="light"></i></div>
           <div class="out">
             <div class="strip">
@@ -77,14 +80,14 @@
       </section>
 
       <section id="features" class="wide">
-        <h2>From an empty roll to a printed label</h2>
+        <h2>From a blank roll to a printed label</h2>
 
         <article class="step">
           <div>
-            <h3>Start from a design</h3>
+            <h3>Start with a ready-made design</h3>
             <p>
-              Pick a ready-made design or one of 40 common label sizes. Save your own designs and
-              sizes for the next time.
+              Pick one of six designs, or start empty with one of 40 common sizes. Save your own
+              designs and sizes, and they are there the next time.
             </p>
           </div>
           <div class="film">
@@ -98,10 +101,10 @@
 
         <article class="step">
           <div>
-            <h3>Arrange it with the mouse</h3>
+            <h3>Drag everything into place</h3>
             <p>
-              Add texts, codes, shapes and pictures, and drag them into place. They snap to guide
-              lines. The window shows the same dots that go to the printer.
+              Add text, barcodes, shapes and pictures, and move them with the mouse. Guide lines help
+              you align them. The screen shows the exact dots that the printer gets.
             </p>
           </div>
           <div class="film">
@@ -115,10 +118,11 @@
 
         <article class="step">
           <div>
-            <h3>Fill it from a list</h3>
+            <h3>Open your product list</h3>
             <p>
-              Open an Excel or CSV file and write <code>{name}</code> or <code>{price}</code> on the
-              label. Every row becomes a label. Change a value, and the label follows.
+              Excel, LibreOffice and CSV files all work. Write the name of a column in braces, such as
+              <code>{name}</code> or <code>{price}</code>, and every row becomes its own label. Change
+              a price in the list, and the label changes too.
             </p>
           </div>
           <div class="film">
@@ -132,10 +136,12 @@
 
         <article class="step">
           <div>
-            <h3>Look before you print</h3>
+            <h3>Check every label, then print</h3>
             <p>
-              You see a picture of every label first. A text that had to shrink is marked yellow. A
-              value that cannot be printed stops the whole print, so no labels are wasted.
+              The print window shows them all. A long name that had to shrink is marked yellow. A value
+              that cannot be printed, such as a barcode with a missing digit, is marked red. Then
+              nothing prints until you fix that row or leave it out. You also choose which rows to
+              print, and how many copies of each.
             </p>
           </div>
           <div class="film">
@@ -150,8 +156,11 @@
 
       <section class="desk">
         <div class="wide">
-          <h2>Six designs to begin with</h2>
-          <p class="lead">Drawn by Barchasb itself, dot for dot as they are printed.</p>
+          <h2>Six designs, ready to print</h2>
+          <p class="lead">
+            Put in your own words and print. Barchasb drew these pictures itself, dot for dot as they
+            are printed.
+          </p>
           <ul class="labels">
             <li><img loading="lazy" src="images/en/price-tag.png" width="591" height="354" alt="Lavender soap, $4.50" /><span>Price tag</span></li>
             <li><img loading="lazy" src="images/en/food.png" width="1181" height="709" alt="Strawberry jam with price, weight and best-before date" /><span>Food</span></li>
@@ -164,40 +173,40 @@
       </section>
 
       <section class="wide">
-        <h2>Made for daily work</h2>
+        <h2>What else it can do</h2>
         <dl class="details">
           <div>
-            <dt>Twenty-two kinds of codes</dt>
-            <dd>QR, Data Matrix, PDF417, Aztec, Code 128, EAN, UPC, ISBN, ITF-14, Code 39, Code 93, Codabar, and the GS1 codes.</dd>
+            <dt>22 kinds of barcodes</dt>
+            <dd>QR, Data Matrix, PDF417, Aztec, Code 128, EAN, UPC, ISBN, ITF-14, Code 39, Code 93, Codabar, and the GS1 codes with DataBar.</dd>
           </div>
           <div>
-            <dt>Prices and dates that calculate</dt>
-            <dd><code>round({price} * 1.1, -1)</code> raises a price, and <code>months({today}, 6)</code> writes the best-before date.</dd>
+            <dt>Prices and dates that calculate themselves</dt>
+            <dd>Give a column a formula. <code>round({price} * 1.1, 2)</code> adds 10% and rounds to two decimals. <code>{today} + 180</code> gives the date 180 days from today.</dd>
           </div>
           <div>
-            <dt>Pictures for thermal paper</dt>
-            <dd>PNG, JPEG, SVG and more, in clean black and white. Each row of the list can have its own picture.</dd>
+            <dt>Logos and photos, clean on thermal paper</dt>
+            <dd>PNG, JPEG, SVG and more become crisp black and white. Each row of the list can have its own picture.</dd>
           </div>
           <div>
             <dt>Settings for each printer</dt>
-            <dd>Darkness, speed and a small shift, and a log of everything that was printed.</dd>
+            <dd>Set the darkness and the speed, and move the print a little if it is not in the right place. A log lists every print.</dd>
           </div>
           <div>
             <dt>Your data stays with you</dt>
-            <dd>Everything runs on your own computer. There is no account and no subscription.</dd>
+            <dd>Your labels and lists stay on your own computer. There is no account and no subscription.</dd>
           </div>
           <div>
-            <dt>Open files and a command</dt>
-            <dd>The label format is <a href="https://github.com/LowLevelLover/barchasb/blob/master/docs/label-files.md">fully described</a>, and <code>barchasb print</code> prints labels from a script.</dd>
+            <dt>An open file format and a command</dt>
+            <dd>The label format is <a href="https://github.com/LowLevelLover/barchasb/blob/master/docs/label-files.md">fully described</a>, and <code>barchasb print</code> prints a label with fixed text from a script.</dd>
           </div>
         </dl>
       </section>
 
       <section class="wide">
-        <h2>English and Persian, light and dark</h2>
+        <h2>Persian and English on one label</h2>
         <p class="lead">
-          Labels can hold right-to-left text, Persian digits and dates of the Persian calendar. The
-          window speaks both languages too.
+          Right-to-left text, Persian digits and dates of the Persian calendar print correctly. The
+          window speaks both languages too, in light and dark.
         </p>
         <div class="pair">
           <img class="window" loading="lazy" src="images/fa/editor-light.webp" width="2560" height="1600" alt="The window in Persian, in light colours, with a Persian coffee label." />
@@ -205,17 +214,60 @@
         </div>
       </section>
 
-      <section id="install" class="wide install">
-        <h2>Install</h2>
-        <div class="needs">
+      <section class="wide questions">
+        <h2>Before you install</h2>
+        <details id="printer" open>
+          <summary>Will it work with my printer?</summary>
           <p>
-            Copy these commands into a terminal. The last one adds Barchasb to your menu of programs,
-            only for your user and without root.
+            Yes, if it understands TSPL, prints at 300 dpi and is added in the printer settings of your
+            system (CUPS). Look for TSPL in the specifications of the printer, often under “printer
+            language”. Labels can be up to 108 mm wide.
           </p>
           <p>
-            <strong>Printers:</strong> Barchasb prints on label printers that understand TSPL, have
-            300 dpi and are set up in CUPS. Labels can be up to 108 mm wide. It is tested with the
-            Meva MBP-4300 Pro, also sold as <span class="keep">4BARCODE 4B-3044TH</span>.
+            Barchasb is tested with the Meva MBP-4300 Pro, also sold as
+            <span class="keep">4BARCODE 4B-3044TH</span>. Printers with 203 or 600 dpi, or with only
+            ZPL, do not work yet. Support for them is <a href="https://github.com/LowLevelLover/barchasb/blob/master/roadmap/printing.md">planned</a>.
+          </p>
+        </details>
+        <details>
+          <summary>Is it really free?</summary>
+          <p>
+            Yes. There is no trial period and no watermark on your labels. Anyone can read and change
+            the source code, under the GPL.
+          </p>
+        </details>
+        <details>
+          <summary>Does it run on Windows or macOS?</summary>
+          <p>Not yet. Both are on the <a href="https://github.com/LowLevelLover/barchasb/blob/master/roadmap/README.md">roadmap</a>.</p>
+        </details>
+        <details>
+          <summary>Does it change my Excel file?</summary>
+          <p>
+            No, it only reads it. If you change values in Barchasb and press <b>Save list</b>, they go
+            into a new CSV file, and the label uses that file from then on. A list that is already a CSV
+            file is saved in place.
+          </p>
+        </details>
+        <details>
+          <summary>Does it need the internet?</summary>
+          <p>
+            No, it works offline. If you are online, it asks GitHub at the start whether there is a
+            newer version. Nothing about your labels or lists is sent, and you can <a href="https://github.com/LowLevelLover/barchasb/blob/master/docs/guide.md#new-versions">switch that off</a>.
+          </p>
+        </details>
+      </section>
+
+      <section id="install" class="wide install">
+        <h2>Install it with three commands</h2>
+        <div class="needs">
+          <p>
+            Copy them into a terminal. The first one installs what Barchasb needs and asks for your
+            password. The other two download Barchasb and install it, only for your user. You then find
+            it in your applications menu.
+          </p>
+          <p>
+            <strong>Do you use Nix?</strong> Then one command is enough:<br />
+            <code>nix profile add github:LowLevelLover/barchasb</code>
           </p>
         </div>
         <div class="commands">
@@ -224,6 +276,10 @@ wget -qO- https://github.com/LowLevelLover/barchasb/releases/latest/download/bar
 ./barchasb/install.sh</code></pre>
           <button type="button" data-done="Copied" hidden>Copy</button>
         </div>
+        <p class="note">
+          Have you downloaded the file already? Run the first command, unpack the file, and run
+          <code>install.sh</code> in its folder.
+        </p>
       </section>
     </main>
 

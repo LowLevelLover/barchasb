@@ -4,7 +4,7 @@
 const persian = document.documentElement.lang === 'fa';
 const digits = (value) =>
   persian
-    ? String(value).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[digit]).replaceAll('.', '٫')
+    ? String(value).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[digit])
     : String(value);
 
 // ---- The newest version ----
@@ -46,10 +46,12 @@ for (const film of document.querySelectorAll('.film')) {
 // ---- The commands ----
 
 const copy = document.querySelector('.commands button');
+const copyName = copy.textContent;
+let back;
 copy.addEventListener('click', async () => {
   await navigator.clipboard.writeText(document.querySelector('.commands code').textContent.trim());
-  const name = copy.textContent;
   copy.textContent = copy.dataset.done;
-  setTimeout(() => (copy.textContent = name), 2000);
+  clearTimeout(back);
+  back = setTimeout(() => (copy.textContent = copyName), 2000);
 });
 copy.hidden = false;
