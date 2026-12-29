@@ -222,15 +222,16 @@ describe('the settings of a text', () => {
     expect((await saved()).objects).toEqual(objects);
   });
 
+  const { font, fontMissing } = texts.settings;
+  const shownFont = () => app.value(`input${icon(font)}`);
+  const choose = async (name: string) => {
+    await app.click(icon(font));
+    await app.type(`input${icon(font)}`, name);
+    await app.click(`[role="option"][data-value="${name}"]`);
+    await waitFor(async () => (await shownFont()) === name, `the font ${name}`);
+  };
+
   test('a new text has the font last chosen for a text, also after a restart', async () => {
-    const { font } = texts.settings;
-    const shownFont = () => app.value(`input${icon(font)}`);
-    const choose = async (name: string) => {
-      await app.click(icon(font));
-      await app.type(`input${icon(font)}`, name);
-      await app.click(`[role="option"][data-value="${name}"]`);
-      await waitFor(async () => (await shownFont()) === name, `the font ${name}`);
-    };
     await newLabel(app);
     await add(app, 'text');
     expect(await shownFont()).toBe('Dastkhat');
@@ -254,6 +255,32 @@ describe('the settings of a text', () => {
     app = await App.start({ folder });
     await add(app, 'text');
     expect(await shownFont()).toBe('Dastkhat Bar');
+  });
+
+  test('a new text has Dastkhat and says so once if the last font is not installed', async () => {
+    const uninstall = () => app.run(() => localStorage.setItem('last-font', 'Gone Font'));
+    const note = fontMissing('Gone Font', 'Dastkhat');
+    const notes = () => app.count('aside [role="status"]');
+    await newLabel(app);
+    await uninstall();
+    await add(app, 'text');
+    await app.see(note);
+    expect(await shownFont()).toBe('Dastkhat');
+    // It can be typed in at once, and only the font it really has is saved.
+    expect(await app.run(() => document.activeElement?.tagName)).toBe('TEXTAREA');
+    expect((await savedText()).font).toBe('Dastkhat');
+
+    await add(app, 'text');
+    expect([await shownFont(), await notes()]).toEqual(['Dastkhat', 0]);
+
+    // Choosing a font answers the note.
+    await uninstall();
+    await add(app, 'text');
+    await app.see(note);
+    await choose('Dastkhat Bar');
+    expect(await notes()).toBe(0);
+    await add(app, 'text');
+    expect([await shownFont(), await notes()]).toEqual(['Dastkhat Bar', 0]);
   });
 });
 

@@ -1,21 +1,15 @@
 <!-- A list of all fonts that can be searched. Each name is shown in its font. -->
-<script lang="ts" module>
-  import { fontNames } from '$lib/backend';
-
-  // The fonts do not change while the app runs, so they are asked for once.
-  const allNames = fontNames();
-</script>
-
 <script lang="ts">
   import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
   import { Combobox } from 'bits-ui';
   import { leaveField } from '$lib/files.svelte';
+  import { allFonts } from '$lib/fonts.svelte';
   import { texts } from '$lib/texts';
 
   let { value, onchange }: { value: string; onchange: (font: string) => void } = $props();
 
   let names = $state<string[]>([]);
-  allNames.then((all) => (names = all));
+  allFonts.then((all) => (names = all));
 
   let open = $state(false);
   let search = $state('');

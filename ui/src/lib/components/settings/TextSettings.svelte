@@ -12,8 +12,8 @@
   import { Toggle } from '$lib/components/ui/toggle';
   import InsertColumns from '$lib/components/list/InsertColumns.svelte';
   import { editor } from '$lib/editor.svelte';
+  import { lastFont } from '$lib/fonts.svelte';
   import type { LabelObject, TextObject } from '$lib/label';
-  import { rememberFont } from '$lib/last-font';
   import { texts } from '$lib/texts';
   import Choice from './Choice.svelte';
   import { changeObject, leftToRight } from './fields';
@@ -68,7 +68,7 @@
 
   function chooseFont(font: string) {
     changeObject(object, { font });
-    rememberFont(font);
+    lastFont.remember(font);
   }
 </script>
 
@@ -88,6 +88,11 @@
 <InsertColumns {field} onchange={(text) => changeObject(object, { text })} />
 
 <FontPicker value={object.font} onchange={chooseFont} />
+{#if lastFont.missing?.id === object.id}
+  <p role="status" class="bg-warn text-warn-foreground rounded-md px-2 py-1 text-sm wrap-anywhere">
+    {texts.settings.fontMissing(lastFont.missing.font, object.font)}
+  </p>
+{/if}
 
 <div class="grid grid-cols-2 items-end gap-2">
   <NumberField

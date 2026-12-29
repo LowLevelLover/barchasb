@@ -15,9 +15,9 @@
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import { editor } from '$lib/editor.svelte';
   import { files, leaveField } from '$lib/files.svelte';
+  import { lastFont } from '$lib/fonts.svelte';
   import { align, round } from '$lib/geometry';
   import { KIND_GROUPS, KIND_NAMES, newObject, type Kind, type ObjectType } from '$lib/label';
-  import { lastFont } from '$lib/last-font';
   import { list } from '$lib/list.svelte';
   import { texts } from '$lib/texts';
 
@@ -36,7 +36,7 @@
     { type: 'image', Icon: ImageIcon },
   ];
 
-  function add(type: ObjectType) {
+  async function add(type: ObjectType) {
     // The picture is read first, so a broken file adds nothing.
     if (type === 'image') {
       files.pickPicture(addPicture);
@@ -45,7 +45,7 @@
     leaveField();
     const object = newObject(type, editor.label);
     if (object.type === 'text') {
-      object.font = lastFont() ?? object.font;
+      await lastFont.giveTo(object);
       editor.focusText = true;
     }
     editor.add(object);

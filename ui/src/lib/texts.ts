@@ -140,6 +140,8 @@ const english = {
     font: 'Font',
     searchFont: 'Search fonts',
     noFont: 'No font has this name.',
+    fontMissing: (font: string, instead: string) =>
+      `The font "${font}" is not installed any more. This text has ${instead} instead.`,
     size: 'Size (pt)',
     regular: 'Regular',
     bold: 'Bold',

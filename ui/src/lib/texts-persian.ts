@@ -134,6 +134,9 @@ export const persian: Texts = {
     font: 'فونت',
     searchFont: 'جستجوی فونت',
     noFont: 'فونتی با این نام پیدا نشد.',
+    fontMissing: (font, instead) =>
+      `فونت «${isolated(font)}» دیگر روی این کامپیوتر نیست. به جای آن، این متن فونت ` +
+      `«${isolated(instead)}» دارد.`,
     size: 'اندازه (pt)',
     regular: 'معمولی',
     bold: 'پررنگ',
