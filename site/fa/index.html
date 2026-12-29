@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      // The address says the language: / is English, /fa/ is Persian. ?lang=en works too.
+      if (new URLSearchParams(location.search).get('lang') === 'en') location.replace('../' + location.hash);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>برچسب: برنامهٔ طراحی و چاپ برچسب برای لینوکس</title>
+    <meta name="description" content="برنامه‌ای رایگان و آزاد برای طراحی و چاپ برچسب با چاپگرهای TSPL. برچسب را با ماوس بسازید و برای هر ردیف لیست Excel یا CSV یکی چاپ کنید." />
+    <link rel="canonical" href="https://lowlevellover.github.io/barchasb/fa/" />
+    <link rel="alternate" hreflang="en" href="https://lowlevellover.github.io/barchasb/" />
+    <link rel="alternate" hreflang="fa" href="https://lowlevellover.github.io/barchasb/fa/" />
+    <link rel="alternate" hreflang="x-default" href="https://lowlevellover.github.io/barchasb/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="برچسب، برنامهٔ رایگان طراحی برچسب برای لینوکس" />
+    <meta property="og:description" content="برچسب را با ماوس بسازید و برای هر ردیف لیست یکی چاپ کنید." />
+    <meta property="og:url" content="https://lowlevellover.github.io/barchasb/fa/" />
+    <meta property="og:image" content="https://lowlevellover.github.io/barchasb/images/fa/social.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="../fonts/Dastkhat-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">رفتن به متن صفحه</a>
+
+    <header class="top wide">
+      <a class="name" href="./"><img src="../icon.svg" alt="" width="36" height="36" />برچسب</a>
+      <nav aria-label="اصلی">
+        <a class="extra" href="#features">امکانات</a>
+        <a class="extra" href="#install">نصب</a>
+        <a class="extra" href="https://github.com/LowLevelLover/barchasb/blob/master/README.fa.md">راهنما</a>
+        <a href="https://github.com/LowLevelLover/barchasb">GitHub</a>
+        <a class="language" href="../" lang="en" dir="ltr" hreflang="en">English</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wide">
+        <div class="pitch">
+          <h1>یک برچسب بسازید،<br />برای هر کالا یکی چاپ کنید.</h1>
+          <p class="lead">
+            «برچسب» برنامه‌ای رایگان و آزاد برای لینوکس و چاپگرهای برچسب TSPL است. برچسب را با ماوس
+            بسازید، لیست Excel یا CSV را باز کنید و شکل همهٔ برچسب‌ها را پیش از چاپ ببینید.
+          </p>
+          <div class="buttons">
+            <a class="button" href="https://github.com/LowLevelLover/barchasb/releases/latest/download/barchasb-linux-x86_64.tar.gz">دانلود برای لینوکس</a>
+            <a class="button quiet" href="#install">روش نصب</a>
+          </div>
+          <p class="note">
+            <span data-version="نسخهٔ {version}، {size} مگابایت">آخرین نسخه</span>.
+            برای اوبونتو ۲۲٫۰۴، دبیان ۱۲ و نسخه‌های جدیدتر، روی x86-64.
+          </p>
+        </div>
+        <div class="roll" role="img" aria-label="یک چاپگر برچسب. برچسب‌های قهوه روی رول از آن بیرون می‌آیند، هر کدام با نام، قیمت و بارکد خودش.">
+          <div class="printer"><i class="slot"></i><i class="light"></i></div>
+          <div class="out">
+            <div class="strip">
+              <img src="../images/fa/coffee-1.png" alt="" width="1181" height="709" />
+              <img src="../images/fa/coffee-2.png" alt="" width="1181" height="709" />
+              <img src="../images/fa/coffee-3.png" alt="" width="1181" height="709" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wide">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="../images/fa/editor-dark.webp" />
+          <img class="window" src="../images/fa/editor-light.webp" width="2560" height="1600" alt="پنجرهٔ برنامه: برچسب یک قهوه با قیمت، بارکد و کد QR، بالای لیست کالاهایی که آن را پر می‌کند." />
+        </picture>
+      </section>
+
+      <section id="features" class="wide">
+        <h2>از رول خالی تا برچسب چاپ‌شده</h2>
+
+        <article class="step">
+          <div>
+            <h3>از یک طرح آماده شروع کنید</h3>
+            <p>
+              یک طرح آماده یا یکی از ۴۰ اندازهٔ رایج برچسب را انتخاب کنید. طرح‌ها و اندازه‌های خودتان
+              را هم برای دفعهٔ بعد ذخیره کنید.
+            </p>
+          </div>
+          <div class="film">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="../images/fa/new.webp" />
+              <img loading="lazy" src="../images/fa/new.gif" width="1280" height="826" alt="پنجرهٔ برچسب جدید باز می‌شود. با کلیک روی طرح مواد غذایی، برچسب مربا در پنجره می‌آید." />
+            </picture>
+            <button type="button" data-pause="توقف" data-play="پخش" hidden></button>
+          </div>
+        </article>
+
+        <article class="step">
+          <div>
+            <h3>با ماوس بچینید</h3>
+            <p>
+              متن، بارکد، شکل و تصویر اضافه کنید و سر جایشان بکشید. خط‌های راهنما کمک می‌کنند همه چیز
+              هم‌خط شود. پنجره همان نقطه‌هایی را نشان می‌دهد که به چاپگر می‌رود.
+            </p>
+          </div>
+          <div class="film">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="../images/fa/draw.webp" />
+              <img loading="lazy" src="../images/fa/draw.gif" width="1280" height="910" alt="یک کد QR به برچسب قهوه اضافه می‌شود، از گوشه کوچک می‌شود و در جای خالی قرار می‌گیرد." />
+            </picture>
+            <button type="button" data-pause="توقف" data-play="پخش" hidden></button>
+          </div>
+        </article>
+
+        <article class="step">
+          <div>
+            <h3>از روی لیست پر کنید</h3>
+            <p>
+              یک فایل Excel یا CSV باز کنید و روی برچسب <code>{name}</code> یا <code>{price}</code>
+              بنویسید. هر ردیف یک برچسب می‌شود. مقداری را عوض کنید، برچسب هم عوض می‌شود.
+            </p>
+          </div>
+          <div class="film">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="../images/fa/list.webp" />
+              <img loading="lazy" src="../images/fa/list.gif" width="1280" height="910" alt="برچسب، قهوه‌ها را یکی پس از دیگری نشان می‌دهد. بعد قیمتی در لیست عوض می‌شود و برچسب قیمت تازه را نشان می‌دهد." />
+            </picture>
+            <button type="button" data-pause="توقف" data-play="پخش" hidden></button>
+          </div>
+        </article>
+
+        <article class="step">
+          <div>
+            <h3>پیش از چاپ ببینید</h3>
+            <p>
+              اول شکل همهٔ برچسب‌ها را می‌بینید. متنی که کوچک شده تا جا شود زرد است. تا وقتی مقداری
+              قابل چاپ نیست، هیچ برچسبی چاپ نمی‌شود و برچسبی هدر نمی‌رود.
+            </p>
+          </div>
+          <div class="film">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="../images/fa/print.webp" />
+              <img loading="lazy" src="../images/fa/print.gif" width="1280" height="912" alt="پنجرهٔ چاپ شکل هر برچسب را نشان می‌دهد. یکی زرد است، چون نامش کوچک شده تا جا شود." />
+            </picture>
+            <button type="button" data-pause="توقف" data-play="پخش" hidden></button>
+          </div>
+        </article>
+      </section>
+
+      <section class="desk">
+        <div class="wide">
+          <h2>شش طرح برای شروع</h2>
+          <p class="lead">این تصویرها را خود برنامه کشیده است، نقطه به نقطه همان‌طور که چاپ می‌شوند.</p>
+          <ul class="labels">
+            <li><img loading="lazy" src="../images/fa/price-tag.png" width="591" height="354" alt="صابون اسطوخودوس، ۸۵٬۰۰۰ تومان" /><span>برچسب قیمت</span></li>
+            <li><img loading="lazy" src="../images/fa/food.png" width="1181" height="709" alt="مربای توت‌فرنگی با قیمت، وزن و تاریخ انقضا" /><span>مواد غذایی</span></li>
+            <li><img loading="lazy" src="../images/fa/asset-tag.png" width="591" height="295" alt="یک کد QR کنار نام شرکت و کد اموال" /><span>برچسب اموال</span></li>
+            <li><img loading="lazy" src="../images/fa/shelf-label.png" width="898" height="366" alt="چای سبز با قیمت، وزن و بارکد" /><span>برچسب قفسه</span></li>
+            <li><img loading="lazy" src="../images/fa/address.png" width="1181" height="591" alt="فرستنده و گیرندهٔ یک بسته" /><span>برچسب آدرس</span></li>
+            <li><img loading="lazy" src="../images/fa/box-label.png" width="1181" height="1181" alt="فنجان قهوه، تعداد ۲۴، کارتن ۱ از ۴" /><span>برچسب کارتن</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="wide">
+        <h2>برای کار هر روز</h2>
+        <dl class="details">
+          <div>
+            <dt>بیست‌ودو نوع کد</dt>
+            <dd>QR، ‏Data Matrix، ‏PDF417، ‏Aztec، ‏Code 128، ‏EAN، ‏UPC، شابک، ITF-14، ‏Code 39، ‏Code 93، ‏Codabar و کدهای GS1.</dd>
+          </div>
+          <div>
+            <dt>قیمت و تاریخی که حساب می‌شود</dt>
+            <dd><code>round({price} * 1.1, -3)</code> قیمت را ده درصد بالا می‌برد و گرد می‌کند، و <code>months({today}, 6)</code> تاریخ انقضا را می‌نویسد.</dd>
+          </div>
+          <div>
+            <dt>تصویر برای کاغذ حرارتی</dt>
+            <dd>PNG، ‏JPEG، ‏SVG و چند نوع دیگر، سیاه و سفید و تمیز. هر ردیف لیست می‌تواند تصویر خودش را داشته باشد.</dd>
+          </div>
+          <div>
+            <dt>تنظیمات هر چاپگر</dt>
+            <dd>پررنگی، سرعت و جابه‌جایی کوچک چاپ، و فهرستی از هر چه چاپ شده است.</dd>
+          </div>
+          <div>
+            <dt>داده‌ها پیش خودتان می‌ماند</dt>
+            <dd>همه چیز روی کامپیوتر خودتان اجرا می‌شود. نه حساب کاربری لازم است، نه اشتراک.</dd>
+          </div>
+          <div>
+            <dt>فایل باز و خط فرمان</dt>
+            <dd>شکل فایل‌های برچسب <a href="https://github.com/LowLevelLover/barchasb/blob/master/docs/label-files.md">کامل توضیح داده شده</a> (به انگلیسی)، و دستور <code>barchasb print</code> برچسب را از اسکریپت چاپ می‌کند.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="wide">
+        <h2>فارسی و انگلیسی، روشن و تیره</h2>
+        <p class="lead">
+          متن راست‌به‌چپ، رقم فارسی و تاریخ شمسی روی برچسب درست چاپ می‌شوند. پنجرهٔ برنامه هم به هر دو
+          زبان است.
+        </p>
+        <div class="pair">
+          <img class="window" loading="lazy" src="../images/fa/editor-dark.webp" width="2560" height="1600" alt="پنجرهٔ برنامه به فارسی، با رنگ‌های تیره." />
+          <img class="window" loading="lazy" src="../images/en/editor-light.webp" width="2560" height="1600" alt="پنجرهٔ برنامه به انگلیسی، با رنگ‌های روشن." />
+        </div>
+      </section>
+
+      <section id="install" class="wide install">
+        <h2>نصب</h2>
+        <div class="needs">
+          <p>
+            این دستورها را در ترمینال اجرا کنید. دستور آخر برنامه را فقط برای کاربر شما و بدون root
+            نصب می‌کند و آن را به فهرست برنامه‌ها اضافه می‌کند.
+          </p>
+          <p>
+            <strong>چاپگر:</strong> برنامه با چاپگرهای برچسبی کار می‌کند که TSPL می‌فهمند، دقت ۳۰۰
+            نقطه در اینچ دارند و در CUPS تنظیم شده‌اند. عرض برچسب حداکثر ۱۰۸ میلی‌متر است. برنامه با
+            چاپگر Meva MBP-4300 Pro (همان <span class="keep" dir="ltr">4BARCODE 4B-3044TH</span>) آزمایش شده است.
+          </p>
+        </div>
+        <div class="commands">
+          <pre tabindex="0"><code>sudo apt install libwebkit2gtk-4.1-0 cups-client desktop-file-utils
+wget -qO- https://github.com/LowLevelLover/barchasb/releases/latest/download/barchasb-linux-x86_64.tar.gz | tar -xz
+./barchasb/install.sh</code></pre>
+          <button type="button" data-done="کپی شد" hidden>کپی</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wide">
+        <p>«برچسب» (Barchasb) نرم‌افزار آزاد است، با مجوز <a href="https://github.com/LowLevelLover/barchasb/blob/master/LICENSE">GNU GPL</a> نسخهٔ ۳ یا بالاتر.</p>
+        <nav aria-label="بیشتر">
+          <a href="https://github.com/LowLevelLover/barchasb/blob/master/README.fa.md">راهنما</a>
+          <a href="https://github.com/LowLevelLover/barchasb/releases">همهٔ نسخه‌ها</a>
+          <a href="https://github.com/LowLevelLover/barchasb/blob/master/README.fa.md#برنامه‌های-آینده">برنامه‌های آینده</a>
+          <a href="https://github.com/LowLevelLover/barchasb/issues">گزارش مشکل</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

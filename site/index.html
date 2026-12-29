@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      // The address says the language: / is English, /fa/ is Persian. ?lang=fa works too.
+      if (new URLSearchParams(location.search).get('lang') === 'fa') location.replace('fa/' + location.hash);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Barchasb: label designer for TSPL printers on Linux</title>
+    <meta name="description" content="A free label designer for TSPL label printers. Draw a label with the mouse and print one for every row of an Excel or CSV list. In English and Persian." />
+    <link rel="canonical" href="https://lowlevellover.github.io/barchasb/" />
+    <link rel="alternate" hreflang="en" href="https://lowlevellover.github.io/barchasb/" />
+    <link rel="alternate" hreflang="fa" href="https://lowlevellover.github.io/barchasb/fa/" />
+    <link rel="alternate" hreflang="x-default" href="https://lowlevellover.github.io/barchasb/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Barchasb, a free label designer for Linux" />
+    <meta property="og:description" content="Draw a label with the mouse and print one for every row of a list." />
+    <meta property="og:url" content="https://lowlevellover.github.io/barchasb/" />
+    <meta property="og:image" content="https://lowlevellover.github.io/barchasb/images/en/social.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/Dastkhat-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+
+    <header class="top wide">
+      <a class="name" href="./"><img src="icon.svg" alt="" width="36" height="36" />Barchasb</a>
+      <nav aria-label="Main">
+        <a class="extra" href="#features">Features</a>
+        <a class="extra" href="#install">Install</a>
+        <a class="extra" href="https://github.com/LowLevelLover/barchasb/blob/master/docs/guide.md">Guide</a>
+        <a href="https://github.com/LowLevelLover/barchasb">GitHub</a>
+        <a class="language" href="fa/" lang="fa" dir="rtl" hreflang="fa">فارسی</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wide">
+        <div class="pitch">
+          <h1>Design one label.<br />Print it for every product.</h1>
+          <p class="lead">
+            Barchasb is a free label designer for Linux and TSPL label printers. Draw the label with
+            the mouse, connect an Excel or CSV list, and see every label before it is printed.
+          </p>
+          <div class="buttons">
+            <a class="button" href="https://github.com/LowLevelLover/barchasb/releases/latest/download/barchasb-linux-x86_64.tar.gz">Download for Linux</a>
+            <a class="button quiet" href="#install">How to install</a>
+          </div>
+          <p class="note">
+            <span data-version="Version {version}, {size} MB">Latest version</span>.
+            For Ubuntu 22.04, Debian 12 and newer, on x86-64.
+          </p>
+        </div>
+        <div class="roll" role="img" aria-label="A label printer. Coffee labels come out of it on a roll, each with another name, price and barcode.">
+          <div class="printer"><i class="slot"></i><i class="light"></i></div>
+          <div class="out">
+            <div class="strip">
+              <img src="images/en/coffee-1.png" alt="" width="1181" height="709" />
+              <img src="images/en/coffee-2.png" alt="" width="1181" height="709" />
+              <img src="images/en/coffee-3.png" alt="" width="1181" height="709" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wide">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="images/en/editor-dark.webp" />
+          <img class="window" src="images/en/editor-light.webp" width="2560" height="1600" alt="The Barchasb window: a coffee label with a price, a barcode and a QR code, above the list of products that fills it." />
+        </picture>
+      </section>
+
+      <section id="features" class="wide">
+        <h2>From an empty roll to a printed label</h2>
+
+        <article class="step">
+          <div>
+            <h3>Start from a design</h3>
+            <p>
+              Pick a ready-made design or one of 40 common label sizes. Save your own designs and
+              sizes for the next time.
+            </p>
+          </div>
+          <div class="film">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="images/en/new.webp" />
+              <img loading="lazy" src="images/en/new.gif" width="1280" height="826" alt="The window for a new label opens. A click on the food design puts a jam label in the editor." />
+            </picture>
+            <button type="button" data-pause="Pause" data-play="Play" hidden></button>
+          </div>
+        </article>
+
+        <article class="step">
+          <div>
+            <h3>Arrange it with the mouse</h3>
+            <p>
+              Add texts, codes, shapes and pictures, and drag them into place. They snap to guide
+              lines. The window shows the same dots that go to the printer.
+            </p>
+          </div>
+          <div class="film">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="images/en/draw.webp" />
+              <img loading="lazy" src="images/en/draw.gif" width="1280" height="910" alt="A QR code is added to a coffee label, made smaller at its corner, and dragged into the free place." />
+            </picture>
+            <button type="button" data-pause="Pause" data-play="Play" hidden></button>
+          </div>
+        </article>
+
+        <article class="step">
+          <div>
+            <h3>Fill it from a list</h3>
+            <p>
+              Open an Excel or CSV file and write <code>{name}</code> or <code>{price}</code> on the
+              label. Every row becomes a label. Change a value, and the label follows.
+            </p>
+          </div>
+          <div class="film">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="images/en/list.webp" />
+              <img loading="lazy" src="images/en/list.gif" width="1280" height="910" alt="The label shows one coffee after the other. Then a price is changed in the list, and the label shows the new price." />
+            </picture>
+            <button type="button" data-pause="Pause" data-play="Play" hidden></button>
+          </div>
+        </article>
+
+        <article class="step">
+          <div>
+            <h3>Look before you print</h3>
+            <p>
+              You see a picture of every label first. A text that had to shrink is marked yellow. A
+              value that cannot be printed stops the whole print, so no labels are wasted.
+            </p>
+          </div>
+          <div class="film">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="images/en/print.webp" />
+              <img loading="lazy" src="images/en/print.gif" width="1280" height="912" alt="The print window shows a picture of each label. One is yellow, because its name was made smaller to fit." />
+            </picture>
+            <button type="button" data-pause="Pause" data-play="Play" hidden></button>
+          </div>
+        </article>
+      </section>
+
+      <section class="desk">
+        <div class="wide">
+          <h2>Six designs to begin with</h2>
+          <p class="lead">Drawn by Barchasb itself, dot for dot as they are printed.</p>
+          <ul class="labels">
+            <li><img loading="lazy" src="images/en/price-tag.png" width="591" height="354" alt="Lavender soap, $4.50" /><span>Price tag</span></li>
+            <li><img loading="lazy" src="images/en/food.png" width="1181" height="709" alt="Strawberry jam with price, weight and best-before date" /><span>Food</span></li>
+            <li><img loading="lazy" src="images/en/asset-tag.png" width="591" height="295" alt="A QR code beside the name of a company and an asset number" /><span>Asset tag</span></li>
+            <li><img loading="lazy" src="images/en/shelf-label.png" width="898" height="366" alt="Green tea with price, price per 100 g and barcode" /><span>Shelf label</span></li>
+            <li><img loading="lazy" src="images/en/address.png" width="1181" height="591" alt="Sender and receiver of a parcel" /><span>Address</span></li>
+            <li><img loading="lazy" src="images/en/box-label.png" width="1181" height="1181" alt="Coffee cups, quantity 24, box 1 of 4" /><span>Box label</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="wide">
+        <h2>Made for daily work</h2>
+        <dl class="details">
+          <div>
+            <dt>Twenty-two kinds of codes</dt>
+            <dd>QR, Data Matrix, PDF417, Aztec, Code 128, EAN, UPC, ISBN, ITF-14, Code 39, Code 93, Codabar, and the GS1 codes.</dd>
+          </div>
+          <div>
+            <dt>Prices and dates that calculate</dt>
+            <dd><code>round({price} * 1.1, -1)</code> raises a price, and <code>months({today}, 6)</code> writes the best-before date.</dd>
+          </div>
+          <div>
+            <dt>Pictures for thermal paper</dt>
+            <dd>PNG, JPEG, SVG and more, in clean black and white. Each row of the list can have its own picture.</dd>
+          </div>
+          <div>
+            <dt>Settings for each printer</dt>
+            <dd>Darkness, speed and a small shift, and a log of everything that was printed.</dd>
+          </div>
+          <div>
+            <dt>Your data stays with you</dt>
+            <dd>Everything runs on your own computer. There is no account and no subscription.</dd>
+          </div>
+          <div>
+            <dt>Open files and a command</dt>
+            <dd>The label format is <a href="https://github.com/LowLevelLover/barchasb/blob/master/docs/label-files.md">fully described</a>, and <code>barchasb print</code> prints labels from a script.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="wide">
+        <h2>English and Persian, light and dark</h2>
+        <p class="lead">
+          Labels can hold right-to-left text, Persian digits and dates of the Persian calendar. The
+          window speaks both languages too.
+        </p>
+        <div class="pair">
+          <img class="window" loading="lazy" src="images/fa/editor-light.webp" width="2560" height="1600" alt="The window in Persian, in light colours, with a Persian coffee label." />
+          <img class="window" loading="lazy" src="images/en/editor-dark.webp" width="2560" height="1600" alt="The window in English, in dark colours." />
+        </div>
+      </section>
+
+      <section id="install" class="wide install">
+        <h2>Install</h2>
+        <div class="needs">
+          <p>
+            Copy these commands into a terminal. The last one adds Barchasb to your menu of programs,
+            only for your user and without root.
+          </p>
+          <p>
+            <strong>Printers:</strong> Barchasb prints on label printers that understand TSPL, have
+            300 dpi and are set up in CUPS. Labels can be up to 108 mm wide. It is tested with the
+            Meva MBP-4300 Pro, also sold as <span class="keep">4BARCODE 4B-3044TH</span>.
+          </p>
+        </div>
+        <div class="commands">
+          <pre tabindex="0"><code>sudo apt install libwebkit2gtk-4.1-0 cups-client desktop-file-utils
+wget -qO- https://github.com/LowLevelLover/barchasb/releases/latest/download/barchasb-linux-x86_64.tar.gz | tar -xz
+./barchasb/install.sh</code></pre>
+          <button type="button" data-done="Copied" hidden>Copy</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wide">
+        <p>Barchasb (<span lang="fa">برچسب</span>, Persian for “label”) is free software under the <a href="https://github.com/LowLevelLover/barchasb/blob/master/LICENSE">GPL</a>, version 3 or later.</p>
+        <nav aria-label="More">
+          <a href="https://github.com/LowLevelLover/barchasb/blob/master/docs/guide.md">User guide</a>
+          <a href="https://github.com/LowLevelLover/barchasb/releases">All versions</a>
+          <a href="https://github.com/LowLevelLover/barchasb/blob/master/roadmap/README.md">Roadmap</a>
+          <a href="https://github.com/LowLevelLover/barchasb/issues">Report a problem</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

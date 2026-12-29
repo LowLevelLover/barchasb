@@ -1,0 +1,485 @@
+/* The colours are those of the app: ink, grey, and the amber backing paper of a
+   roll of labels. Sides are named `inline-start` and `inline-end`, so the same
+   file works from left to right and from right to left. */
+
+@font-face {
+  font-family: 'Dastkhat';
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/Dastkhat-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Dastkhat';
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/Dastkhat-Bold.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --ink: #1b1c21;
+  --soft: #5b5d66;
+  --line: #e3e3e6;
+  --desk: #f3f3f4;
+  --paper: #efd6a1;
+  --paper-edge: #dfc083;
+  --button: #1b1c21;
+  --on-button: #ffffff;
+  --focus: #1f5fd0;
+  --round: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #17181b;
+    --ink: #f1f1f3;
+    --soft: #a9abb4;
+    --line: #34353b;
+    --desk: #0f1012;
+    --paper: #8f7038;
+    --paper-edge: #75592a;
+    --button: #f4f4f5;
+    --on-button: #17181b;
+    --focus: #8ab2ff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 'Dastkhat', system-ui, sans-serif;
+}
+[lang='fa'] body {
+  line-height: 1.9;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: var(--desk);
+  font: 0.88em/1.5 ui-monospace, 'SF Mono', 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+dt {
+  font-weight: 700;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 3.4rem);
+  line-height: 1.1;
+}
+h2 {
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  line-height: 1.25;
+}
+h3 {
+  font-size: 1.375rem;
+  line-height: 1.4;
+}
+/* Letters of the Persian script are joined, so only Latin ones move closer. */
+[lang='en'] h1,
+[lang='en'] h2 {
+  letter-spacing: -0.02em;
+}
+[lang='fa'] h1 {
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.1rem);
+  line-height: 1.45;
+}
+[lang='fa'] h2 {
+  line-height: 1.6;
+}
+
+.wide {
+  width: min(100% - 2.5rem, 70rem);
+  margin-inline: auto;
+}
+main > section {
+  margin-block-end: clamp(4.5rem, 3rem + 6vw, 8rem);
+}
+.lead {
+  max-width: 38rem;
+  color: var(--soft);
+  font-size: 1.1875rem;
+}
+h2 + .lead {
+  margin-block-start: 0.75rem;
+}
+.keep {
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -4rem;
+  z-index: 2;
+  padding: 0.5rem 1rem;
+  background: var(--button);
+  color: var(--on-button);
+}
+.skip:focus {
+  inset-block-start: 1rem;
+}
+
+/* ---- The top ---- */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.6rem;
+}
+nav a {
+  text-decoration: none;
+}
+nav a:hover {
+  text-decoration: underline;
+}
+.top .language {
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  line-height: 1.6;
+}
+@media (max-width: 44rem) {
+  .extra {
+    display: none;
+  }
+}
+
+/* ---- The hero: a label printer with its roll ---- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+.hero h1 {
+  margin-block-end: 1.5rem;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 2rem 1.25rem;
+}
+.button {
+  padding: 0.8rem 1.5rem;
+  border: 1px solid var(--button);
+  border-radius: var(--round);
+  background: var(--button);
+  color: var(--on-button);
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: opacity 150ms;
+}
+.button.quiet {
+  border-color: var(--line);
+  background: none;
+  color: inherit;
+}
+.button:hover {
+  opacity: 0.82;
+}
+.note {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+/* The printer stands behind the roll, and the roll ends in the slot. */
+.roll {
+  --slot: 5.6rem; /* from the bottom to the middle of the slot */
+  position: relative;
+  height: clamp(27rem, 44vw, 34rem);
+}
+.out {
+  position: absolute;
+  inset-inline: 11%;
+  inset-block: 0 var(--slot);
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 6rem);
+}
+.strip {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--paper);
+  border-inline: 1px solid var(--paper-edge);
+  animation: feed 1.8s cubic-bezier(0.3, 0, 0.15, 1) 300ms backwards;
+}
+.strip img {
+  border-radius: 9px;
+}
+@keyframes feed {
+  from {
+    translate: 0 66%;
+  }
+}
+.printer {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 7.5rem;
+  border-radius: 28px;
+  background: linear-gradient(#4c4d58, #2b2c33 34%, #121316);
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+}
+.slot {
+  position: absolute;
+  inset-inline: 6%;
+  inset-block-end: calc(var(--slot) - 0.75rem);
+  height: 1.5rem;
+  border: 0.45rem solid #ffb90f;
+  border-radius: 99px;
+  background: #121316;
+}
+.light {
+  position: absolute;
+  inset-inline-end: 9%;
+  inset-block-end: 1.5rem;
+  width: 1.9rem;
+  height: 0.95rem;
+  border-radius: 99px;
+  background: #4be36a;
+  box-shadow: 0 0 1.2rem #4be36a90;
+}
+
+.window {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  box-shadow: 0 24px 60px -30px #00000059;
+}
+
+/* ---- The four steps, each with its film ---- */
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 4.5rem);
+  margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
+}
+.step p {
+  margin-block-start: 0.6rem;
+  color: var(--soft);
+}
+.film picture {
+  display: block;
+}
+.film img {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+}
+.film button {
+  display: block;
+  margin: 0.4rem 0 0;
+  margin-inline-start: auto;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.film button[hidden] {
+  display: none;
+}
+.film button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ---- The ready-made designs ---- */
+
+.desk {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+  background: var(--desk);
+}
+.labels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2.25rem 2rem;
+  margin-block-start: 2.5rem;
+  padding: 0;
+  list-style: none;
+}
+.labels li {
+  display: grid;
+  grid-template-rows: 13rem auto;
+  gap: 0.75rem;
+  text-align: center;
+}
+.labels img {
+  place-self: center;
+  max-height: 100%;
+  width: auto;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px #0000002e;
+}
+
+/* ---- What else it can do ---- */
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 2.25rem 3rem;
+  margin-block-start: 2.5rem;
+}
+.details div {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+.details dd {
+  margin-block-start: 0.35rem;
+  color: var(--soft);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1.5rem;
+  margin-block-start: 2.5rem;
+}
+
+/* ---- Installing ---- */
+
+.install {
+  scroll-margin-block-start: 2rem;
+}
+.needs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem 4rem;
+  margin-block: 1rem 2rem;
+  color: var(--soft);
+}
+.needs strong {
+  color: var(--ink);
+}
+.commands {
+  position: relative;
+  direction: ltr;
+}
+.commands pre {
+  margin: 0;
+  padding: 1.5rem;
+  overflow-x: auto;
+  border-radius: var(--round);
+  background: #1b1c21;
+  color: #f1f1f3;
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+}
+.commands code {
+  padding: 0;
+  background: none;
+  line-height: 2;
+}
+.commands button {
+  position: absolute;
+  inset-inline-end: 0.9rem;
+  inset-block-end: 0.9rem;
+  padding: 0.35rem 1rem;
+  border: 0;
+  border-radius: 99px;
+  background: #44464f;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.commands button:hover {
+  background: #585a65;
+}
+
+footer {
+  padding-block: 2.5rem;
+  border-block-start: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+footer .wide {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+}
+
+@media (max-width: 56rem) {
+  .hero,
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    padding-block-start: 1.5rem;
+  }
+  .hero .roll {
+    width: min(100%, 25rem);
+    margin-inline: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .strip {
+    animation: none;
+  }
+}

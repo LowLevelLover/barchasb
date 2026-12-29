@@ -10,6 +10,7 @@
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-2b2c33)](LICENSE)
 [![Platform: Linux x86-64](https://img.shields.io/badge/platform-Linux%20x86--64-2b2c33)](#installation)
 
+[Website](https://lowlevellover.github.io/barchasb/) ·
 [Installation](#installation) ·
 [Quick start](#quick-start) ·
 [User guide](docs/guide.md) ·
@@ -170,6 +171,7 @@ cargo build --release           # the command: target/release/barchasb
 | `app` | The program around the window |
 | `ui` | The window |
 | `tests`, `ui/tests` | The tests of the core, and of the window |
+| `site` | The website. `ui/tests/app/site.test.ts` makes its pictures from the real window |
 
 Run the tests in the same shell. None of them can reach a real printer:
 

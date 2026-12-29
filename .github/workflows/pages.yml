@@ -1,0 +1,31 @@
+# Puts the folder `site` on GitHub Pages: https://lowlevellover.github.io/barchasb/
+# The page finds the newest release by itself, so a release needs no new page.
+name: Page
+
+on:
+  push:
+    branches: [master]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write # GitHub Pages asks who sends the page
+
+concurrency:
+  group: pages
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

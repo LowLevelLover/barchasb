@@ -1,0 +1,25 @@
+{
+  "width_mm": 100,
+  "height_mm": 60,
+  "gap_mm": 3,
+  "list": { "file": "coffee.fa.csv" },
+  "columns": {
+    "price": { "show": "number", "persian_digits": true, "thousands": true },
+    "weight": { "persian_digits": true },
+    "barcode": { "show": "barcode" },
+    "best_before": { "show": "date", "formula": "months({today}, 9)" }
+  },
+  "objects": [
+    { "type": "rectangle", "x_mm": 1.5, "y_mm": 1.5, "width_mm": 97, "height_mm": 57, "line_mm": 0.5, "corner_mm": 3 },
+    { "type": "image", "x_mm": 81, "y_mm": 5, "width_mm": 14, "height_mm": 14, "file": "bean.svg" },
+    { "type": "text", "x_mm": 5, "y_mm": 3, "width_mm": 73, "height_mm": 11, "text": "{name}", "size_pt": 18, "weight": 700 },
+    { "type": "text", "x_mm": 5, "y_mm": 13.5, "width_mm": 73, "height_mm": 7, "text": "{notes}", "size_pt": 11 },
+    { "type": "line", "x_mm": 5, "y_mm": 22, "width_mm": 90, "height_mm": 0.4 },
+    { "type": "text", "x_mm": 45.5, "y_mm": 24, "width_mm": 49.5, "height_mm": 14, "text": "{price} تومان", "size_pt": 20, "weight": 700 },
+    { "type": "text", "x_mm": 50, "y_mm": 40.5, "width_mm": 45, "height_mm": 7, "text": "وزن خالص: {weight}", "size_pt": 11 },
+    { "type": "text", "x_mm": 50, "y_mm": 48, "width_mm": 45, "height_mm": 7, "text": "انقضا: {best_before}", "size_pt": 11 },
+    { "type": "ean13", "x_mm": 5, "y_mm": 25, "width_mm": 39, "height_mm": 17, "data": "{barcode}" },
+    { "type": "text", "x_mm": 18, "y_mm": 46.5, "width_mm": 28, "height_mm": 7, "text": "روش دم‌آوری", "size_pt": 10, "align": "left" },
+    { "type": "qr", "x_mm": 5, "y_mm": 44.5, "width_mm": 11, "height_mm": 11, "data": "https://example.com/{barcode}" }
+  ]
+}

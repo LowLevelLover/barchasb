@@ -1,0 +1,24 @@
+{
+  "width_mm": 100,
+  "height_mm": 60,
+  "gap_mm": 3,
+  "list": { "file": "coffee.en.csv" },
+  "columns": {
+    "price": { "show": "number", "decimals": 2 },
+    "barcode": { "show": "barcode" },
+    "best_before": { "show": "date", "style": "gregorian", "formula": "months({today}, 9)" }
+  },
+  "objects": [
+    { "type": "rectangle", "x_mm": 1.5, "y_mm": 1.5, "width_mm": 97, "height_mm": 57, "line_mm": 0.5, "corner_mm": 3 },
+    { "type": "image", "x_mm": 5, "y_mm": 5, "width_mm": 14, "height_mm": 14, "file": "bean.svg" },
+    { "type": "text", "x_mm": 22, "y_mm": 2.5, "width_mm": 73, "height_mm": 11, "text": "{name}", "size_pt": 18, "weight": 700 },
+    { "type": "text", "x_mm": 22, "y_mm": 13.5, "width_mm": 73, "height_mm": 7, "text": "{notes}", "size_pt": 11 },
+    { "type": "line", "x_mm": 5, "y_mm": 22, "width_mm": 90, "height_mm": 0.4 },
+    { "type": "text", "x_mm": 5, "y_mm": 23.5, "width_mm": 45, "height_mm": 16, "text": "€ {price}", "size_pt": 26, "weight": 700 },
+    { "type": "text", "x_mm": 5, "y_mm": 41, "width_mm": 45, "height_mm": 7, "text": "Net weight {weight}", "size_pt": 11 },
+    { "type": "text", "x_mm": 5, "y_mm": 48, "width_mm": 45, "height_mm": 7, "text": "Best before {best_before}", "size_pt": 11 },
+    { "type": "ean13", "x_mm": 56, "y_mm": 25, "width_mm": 39, "height_mm": 17, "data": "{barcode}" },
+    { "type": "text", "x_mm": 52, "y_mm": 47, "width_mm": 30, "height_mm": 7, "text": "Brewing tips", "size_pt": 10, "align": "right" },
+    { "type": "qr", "x_mm": 84, "y_mm": 44.5, "width_mm": 11, "height_mm": 11, "data": "https://example.com/{barcode}" }
+  ]
+}
