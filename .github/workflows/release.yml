@@ -34,6 +34,8 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev
 
       - name: Build the window
+        env:
+          BARCHASB_RELEASE: 1 # this program asks for newer releases, see app/src/update.rs
         run: |
           npm ci --prefix ui
           npx --yes @tauri-apps/cli@2.13.1 build --no-bundle -- --locked
@@ -50,8 +52,11 @@ jobs:
           cp -r README.md README.fa.md LICENSE docs barchasb/
           cp assets/fonts/OFL.txt barchasb/Dastkhat-OFL.txt # the font is inside the programs
           tar -czf barchasb-linux-x86_64.tar.gz barchasb
+          # What older programs ask for, to know if there is a newer one.
+          checksum=$(sha256sum < barchasb/barchasb-app | cut -d ' ' -f 1)
+          echo "{\"version\": \"${GITHUB_REF_NAME#v}\", \"checksum\": \"$checksum\"}" > latest.json
 
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" barchasb-linux-x86_64.tar.gz --verify-tag --notes-file notes.md --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" barchasb-linux-x86_64.tar.gz latest.json --verify-tag --notes-file notes.md --generate-notes

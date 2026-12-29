@@ -22,6 +22,7 @@ const root = fileURLToPath(new URL('../../..', import.meta.url));
 /** Where the programs are built. Set CARGO_TARGET_DIR to leave `target/` alone. */
 const target = process.env.CARGO_TARGET_DIR ?? join(root, 'target');
 const APP = join(target, 'release/barchasb-app');
+export const PROGRAM = APP;
 /** The `barchasb` command. */
 export const CLI = join(target, 'release/barchasb');
 export const FAKE_LP = join(root, 'tests/data/fake-lp');
@@ -100,6 +101,8 @@ function environment(folder: string): Record<string, string> {
     WLR_LIBINPUT_NO_DEVICES: '1',
     WLR_RENDERER: 'pixman',
     TAURI_WEBVIEW_AUTOMATION: 'true',
+    // Never asks GitHub for a newer release.
+    BARCHASB_LATEST: '',
   };
   for (const name of inherited) {
     const value = process.env[name];

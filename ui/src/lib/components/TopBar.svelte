@@ -1,6 +1,7 @@
 <!-- The slim bar on top: the file, undo, zoom and print. -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import DownloadIcon from '@lucide/svelte/icons/download';
   import FitIcon from '@lucide/svelte/icons/maximize';
   import DarkIcon from '@lucide/svelte/icons/moon';
   import NewIcon from '@lucide/svelte/icons/file-plus';
@@ -20,6 +21,7 @@
   import { files, leaveField } from '$lib/files.svelte';
   import { language } from '$lib/language.svelte';
   import { list } from '$lib/list.svelte';
+  import { release } from '$lib/release.svelte';
   import { texts } from '$lib/texts';
   import { theme } from '$lib/theme.svelte';
   import { view } from '$lib/view.svelte';
@@ -91,6 +93,19 @@
     {/if}
   </p>
 
+  {#if release.newer}
+    <Button
+      variant="outline"
+      class="animate-in fade-in snappy"
+      title={texts.topBar.newerReleaseHint(release.newer)}
+      disabled={files.busy}
+      onclick={() => release.openPage()}
+    >
+      <DownloadIcon />
+      {texts.topBar.newerRelease(release.newer)}
+    </Button>
+    <div class="bg-border mx-1 h-5 w-px"></div>
+  {/if}
   <IconButton tooltip={texts.topBar.zoomOut} onclick={() => view.zoomOut()}>
     <ZoomOutIcon />
   </IconButton>

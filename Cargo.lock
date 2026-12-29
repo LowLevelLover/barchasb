@@ -173,6 +173,8 @@ dependencies = [
  "barchasb",
  "cosmic-text",
  "serde",
+ "serde_json",
+ "soup3",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",

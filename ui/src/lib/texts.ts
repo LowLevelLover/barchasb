@@ -65,6 +65,9 @@ const english = {
     listHint: 'List (Ctrl+L)',
     print: 'Print',
     printHint: 'Print (Ctrl+P)',
+    newerRelease: (version: string) => `Get ${version}`,
+    newerReleaseHint: (version: string) =>
+      `Barchasb ${version} is out. Open its page on GitHub`,
     untitled: 'Untitled',
     unsaved: 'Unsaved changes',
   },

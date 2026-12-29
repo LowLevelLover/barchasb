@@ -212,7 +212,7 @@ Part 3:
 - No printing through the network from other programs, no folder that is watched, no design by AI, no other
   languages: not wanted for now.
 - Designs do not adapt to another label size.
-- No updates by itself: a new version is downloaded by hand.
+- No updates by itself: the window only says that there is a new version, and it is installed by hand.
 
 ## Open questions
 

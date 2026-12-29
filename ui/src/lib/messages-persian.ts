@@ -15,6 +15,7 @@ const MESSAGES: [english: string, persian: string][] = [
   ['Could not write the label: {error}', 'برچسب نوشته نشد: {error!}'],
   ['Could not read {path}: {error}', '{path} خوانده نشد: {error!}'],
   ['Could not save {path}: {error}', '{path} ذخیره نشد: {error!}'],
+  ['Could not open {page}: {error}', '{page} باز نشد: {error!}'],
   ['Could not delete {path}: {error}', '{path} حذف نشد: {error!}'],
   ['There is no design with this name.', 'طرحی با این نام وجود ندارد.'],
   [

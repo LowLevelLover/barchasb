@@ -95,6 +95,24 @@ needs WebKitGTK for the window and CUPS for printing.
 with a double click. It is only for your user, in `~/.local`, and needs no root.
 You can also start `./barchasb/barchasb-app` without installing it.
 
+When it starts, the window asks GitHub if there is a newer version, and then shows
+a button for it at the top. [How to switch that off](docs/guide.md#new-versions)
+
+### With Nix
+
+```sh
+nix profile add github:LowLevelLover/barchasb
+nix profile upgrade barchasb # later, for a new version
+```
+
+To open `.barchasb` files with a double click too, run this once and log in again:
+
+```sh
+install -D -m 644 ~/.nix-profile/share/mime/packages/barchasb.xml ~/.local/share/mime/packages/barchasb.xml
+update-mime-database ~/.local/share/mime
+xdg-mime default barchasb.desktop application/x-barchasb
+```
+
 To build it yourself, see [Development](#development).
 
 ## Quick start

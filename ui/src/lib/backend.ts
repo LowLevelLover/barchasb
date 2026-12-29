@@ -202,3 +202,12 @@ export function lastPrinted(): Promise<Printed[]> {
 export function fontNames(): Promise<string[]> {
   return invoke('font_names');
 }
+
+/** The version of the newest release if it is another program than this one. */
+export function newerRelease(): Promise<string | null> {
+  return invoke('newer_release');
+}
+
+export function openReleasePage(): Promise<void> {
+  return invoke('open_release_page');
+}

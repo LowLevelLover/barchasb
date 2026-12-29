@@ -2,6 +2,7 @@
 //! result in a web view.
 
 mod commands;
+mod update;
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -62,6 +63,8 @@ fn main() {
             commands::printer_state,
             commands::last_printed,
             commands::font_names,
+            commands::newer_release,
+            commands::open_release_page,
         ])
         .on_page_load(|page, load| {
             // Before that, the window has a background anyway.

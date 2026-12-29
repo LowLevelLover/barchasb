@@ -10,9 +10,11 @@
   import { pressKey } from '$lib/keys';
   import { language } from '$lib/language.svelte';
   import { list } from '$lib/list.svelte';
+  import { release } from '$lib/release.svelte';
 
   list.watch();
   files.openFirst();
+  release.check();
 </script>
 
 <svelte:window onkeydown={pressKey} />

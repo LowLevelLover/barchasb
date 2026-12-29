@@ -111,7 +111,14 @@ The team lead copies these into the `design.md` of the session.
       git tag -a v0.6.0 -m "Barchasb 0.6.0"
       git push origin master v0.6.0
       ```
-      Wait for the run on GitHub, and look at the page: the notes and the file.
+      Wait for the run on GitHub, and look at the page: the notes and the files.
+    - **At last**, put the new `version` and `sha256` into `flake.nix`, for those who
+      have it from Nix. GitHub knows the checksum:
+      ```sh
+      gh release view v0.6.0 --json assets --jq '.assets[] | .name + " " + .digest'
+      nix build && result/bin/barchasb preview examples/test-label.json /tmp/label.png
+      git commit -m "Update the Nix package to 0.6.0" flake.nix && git push
+      ```
 
 ## A new kind of object
 

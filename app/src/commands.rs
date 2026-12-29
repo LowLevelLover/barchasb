@@ -30,6 +30,8 @@ use serde::{Deserialize, Serialize};
 use tauri::State;
 use tauri::ipc::{Channel, Response};
 
+use crate::update;
+
 type Fonts<'a> = State<'a, Mutex<FontSystem>>;
 
 /// Enough for a big order of several rolls; more is a mistake.
@@ -324,6 +326,16 @@ pub async fn printer_names() -> Result<Vec<String>, String> {
 #[tauri::command]
 pub async fn font_names(fonts: Fonts<'_>) -> Result<Vec<String>, String> {
     Ok(text::font_names(&lock(&fonts)))
+}
+
+#[tauri::command]
+pub async fn newer_release() -> Option<String> {
+    update::newer_release()
+}
+
+#[tauri::command]
+pub async fn open_release_page() -> Result<(), String> {
+    update::open_page()
 }
 
 /// The day of a date such as "2026-12-25".

@@ -62,6 +62,9 @@ export const persian: Texts = {
     listHint: `لیست ${key('Ctrl+L')}`,
     print: 'چاپ',
     printHint: `چاپ ${key('Ctrl+P')}`,
+    newerRelease: (version) => `دریافت ${isolated(version)}`,
+    newerReleaseHint: (version) =>
+      `نسخهٔ ${isolated(version)} برچسب منتشر شده است. صفحهٔ آن را باز کنید`,
     untitled: 'بدون نام',
     unsaved: 'تغییرات ذخیره نشده است',
   },

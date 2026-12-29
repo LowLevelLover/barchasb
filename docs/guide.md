@@ -3,6 +3,7 @@
 [Barchasb](../README.md) · [Label files](label-files.md) · [راهنمای فارسی](../README.fa.md)
 
 - [The window](#the-window), with [sizes and designs for a new label](#a-new-label)
+  and [new versions](#new-versions)
 - [Lists](#lists): one label for every product, with [formulas](#columns-and-formulas)
 - [The printer](#the-printer): its settings, its state, and the log of the prints
 - [The command](#the-command)
@@ -99,6 +100,22 @@ label files in `~/.local/share/barchasb/designs/`, so you can copy them into the
 same folder on another computer. The pictures are inside them, except
 [pictures from the list](#a-picture-for-every-row). A list is not: the design
 holds the full path of its file.
+
+### New versions
+
+When the window starts, it asks GitHub for the newest release. If that is another
+program than yours, a button such as **Get 0.6.0** at the top opens its page, with
+what is new and the file to download. Nothing is installed by itself. To compare,
+the window uses the checksum (SHA-256) of the program.
+
+Nothing of you or your labels is sent, but GitHub sees your IP address, as for
+every page. To switch it off, start the window with an empty `BARCHASB_LATEST`:
+
+```sh
+BARCHASB_LATEST= barchasb-app
+```
+
+A program that you have built yourself does not ask.
 
 ## Lists
 
