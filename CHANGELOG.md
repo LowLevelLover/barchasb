@@ -4,6 +4,22 @@ What changed in each version of Barchasb, for the people who use it. The format 
 
 The changelog begins with version 0.5.0. For the versions before it, see the [releases](https://github.com/LowLevelLover/barchasb/releases).
 
+## [0.6.0] - 2026-12-29
+
+### Added
+
+- **A button when there is a newer version**, at the top of the window. It opens the page of the release, and nothing is installed by itself. To know it, the window asks GitHub when it starts. [How to switch that off](https://github.com/LowLevelLover/barchasb/blob/master/docs/guide.md#new-versions)
+- **A package for Nix**: `nix profile add github:LowLevelLover/barchasb`.
+- **A website** in [English](https://lowlevellover.github.io/barchasb/) and [Persian](https://lowlevellover.github.io/barchasb/fa/).
+
+### Changed
+
+- A new text begins with the font that you last chose for a text, also after a restart. If that font is not installed any more, the text has Dastkhat and a note says so.
+
+### Fixed
+
+- With a list of many or wide columns, the **Print** button and the settings of the label no longer leave the window. Only the table scrolls sideways.
+
 ## [0.5.0] - 2026-12-29
 
 ### Added
@@ -29,4 +45,5 @@ The changelog begins with version 0.5.0. For the versions before it, see the [re
 
 - A long path in an error message no longer runs out of its window.
 
+[0.6.0]: https://github.com/LowLevelLover/barchasb/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/LowLevelLover/barchasb/compare/v0.4.0...v0.5.0
