@@ -23,7 +23,7 @@ png = "0.18"
 qrcode-ai-gs1 = "0.14.2"
 resvg = { version = "0.51", default-features = false, features = ["raster-images"] }
 rxing = { version = "0.9", default-features = false, features = ["encoders", "qrcode", "oned", "encoding_rs", "pdf417", "aztec"] }
-serde = { version = "1", features = ["derive"] }
+serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 zeno = "0.3"
 zip = { version = "9.1", default-features = false, features = ["deflate"] }

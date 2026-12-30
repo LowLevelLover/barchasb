@@ -15,6 +15,7 @@ use std::collections::HashMap;
 use std::fmt::Display;
 use std::io::{Cursor, Read, Write};
 use std::path::Path;
+use std::sync::Arc;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
@@ -63,7 +64,7 @@ pub fn read_label(file: &[u8]) -> Result<Label, String> {
         if let Object::Image(image) = object
             && image.data.starts_with(PICTURES)
         {
-            image.data = STANDARD.encode(parts.read(&image.data)?);
+            image.data = STANDARD.encode(parts.read(&image.data)?).into();
         }
     }
     Ok(label)
@@ -82,7 +83,7 @@ pub fn write_label(label: &Label, path: &Path) -> Result<Vec<u8>, String> {
     let mut label = label.clone();
     let mut pictures = Vec::new();
     // The same picture is kept once, however often it is on the label.
-    let mut names: HashMap<String, String> = HashMap::new();
+    let mut names: HashMap<Arc<str>, Arc<str>> = HashMap::new();
     for object in &mut label.objects {
         let Object::Image(image) = object else {
             continue;
@@ -92,15 +93,15 @@ pub fn write_label(label: &Label, path: &Path) -> Result<Vec<u8>, String> {
             continue;
         }
         // What is not a picture stays in the label as it is.
-        let Ok(picture) = STANDARD.decode(&image.data) else {
+        let Ok(picture) = STANDARD.decode(image.data.as_bytes()) else {
             continue;
         };
         let Some(extension) = ending(&picture) else {
             continue;
         };
         let name = format!("{PICTURES}{}.{extension}", pictures.len() + 1);
-        let data = std::mem::replace(&mut image.data, name.clone());
-        names.insert(data, name.clone());
+        let data = std::mem::replace(&mut image.data, name.as_str().into());
+        names.insert(data, image.data.clone());
         pictures.push((name, picture));
     }
 

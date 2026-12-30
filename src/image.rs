@@ -83,7 +83,7 @@ pub fn draw_image(bitmap: &mut Bitmap, image: &Image) -> Result<(), String> {
         // The row has no value for the picture, so nothing is drawn.
         return Ok(());
     }
-    let file = STANDARD.decode(&image.data).map_err(damaged)?;
+    let file = STANDARD.decode(image.data.as_bytes()).map_err(damaged)?;
     let picture = open(&file)?;
     // Keeps the shape of the picture: it becomes as big as fits in the box.
     let (picture_width, picture_height) = picture.size();

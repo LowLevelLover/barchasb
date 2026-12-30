@@ -6,6 +6,6 @@ Comment=Design and print labels
 Comment[fa]=طراحی و چاپ برچسب
 Exec="@PROGRAM@" %f
 Icon=barchasb
-StartupWMClass=barchasb-app
+StartupWMClass=org.barchasb.designer
 Categories=Office;
 MimeType=application/x-barchasb;

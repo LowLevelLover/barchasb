@@ -48,11 +48,32 @@ fn after_installing_a_label_file_opens_with_the_app() {
         fs::write(folder.join(name), PROGRAM).unwrap();
     }
     let install = folder.join("install.sh");
+    // What version 0.6.0 left: its menu entry, chosen as the program for labels.
+    let applications = home.join("data/applications");
+    fs::create_dir_all(&applications).unwrap();
+    let old_entry = applications.join("barchasb.desktop");
+    fs::write(
+        &old_entry,
+        "[Desktop Entry]\nType=Application\nName=Barchasb\nExec=false\n",
+    )
+    .unwrap();
+    fs::create_dir_all(home.join("config")).unwrap();
+    fs::write(
+        home.join("config/mimeapps.list"),
+        "[Default Applications]\napplication/x-barchasb=barchasb.desktop\n",
+    )
+    .unwrap();
     // A second time, as for a new version.
     for _ in 0..2 {
         run(&home, install.to_str().unwrap(), &[]);
     }
     fs::remove_dir_all(&folder).unwrap();
+    // Left there, the menu would show Barchasb twice.
+    assert!(
+        !old_entry.exists(),
+        "the menu entry of 0.6.0 is still there"
+    );
+    assert!(applications.join("org.barchasb.designer.desktop").is_file());
     let app = home.join(".local/bin/barchasb-app");
     assert_eq!(app.metadata().unwrap().permissions().mode() & 0o777, 0o755);
 

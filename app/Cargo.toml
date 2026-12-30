@@ -4,15 +4,23 @@ version = "0.6.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
-[build-dependencies]
-tauri-build = { version = "2", features = [] }
+[lib]
+name = "barchasb_app"
+path = "src/lib.rs"
 
 [dependencies]
 barchasb = { path = ".." }
 cosmic-text = "0.19"
+# The window: NSH (Native Shell) draws it with GTK 4. https://github.com/longbridge/nsh
+nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.11.1", default-features = false }
+nsh-core = { git = "https://github.com/longbridge/nsh", tag = "v0.11.1", default-features = false }
+# `svg` draws the icons, `net` asks GitHub for a newer release.
+nsh-platform-linux = { git = "https://github.com/longbridge/nsh", tag = "v0.11.1", default-features = false, features = ["svg", "net"] }
+regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-soup3 = "0.9" # the web library of the window
-tauri = { version = "2", features = [] }
-tauri-plugin-clipboard-manager = "2"
-tauri-plugin-dialog = "2"
+sha2 = "0.10"
+
+[dev-dependencies]
+nsh-engine = { git = "https://github.com/longbridge/nsh", tag = "v0.11.1", default-features = false }
+nsh-testing = { git = "https://github.com/longbridge/nsh", tag = "v0.11.1", default-features = false }

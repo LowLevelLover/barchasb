@@ -2,6 +2,8 @@
 //! Persian dates follow the 33-year rule, which is right for 1300 to 1500.
 //! Other years are refused.
 
+use chrono::Datelike;
+
 use crate::label::DateStyle;
 use crate::numbers::{all_digits, to_normal_digits, to_persian_digits};
 
@@ -35,6 +37,12 @@ pub fn in_range(day: Day) -> bool {
     let first = from_persian(FIRST_PERSIAN_YEAR, 1, 1);
     let after_last = from_persian(LAST_PERSIAN_YEAR + 1, 1, 1);
     first <= day && day < after_last
+}
+
+/// Today, as the clock and the time zone of the computer have it.
+pub fn today() -> Day {
+    let date = chrono::Local::now().date_naive();
+    from_gregorian(date.year().into(), date.month().into(), date.day().into())
 }
 
 /// Reads a Gregorian or a Persian date, such as "2026-12-25" or "1405/10/04". A

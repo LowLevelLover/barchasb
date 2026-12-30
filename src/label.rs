@@ -2,15 +2,16 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
 use crate::fill::names_in;
 
 /// The widest the printer can print, across the roll.
-const MAX_ACROSS_MM: f32 = 108.0;
+pub const MAX_ACROSS_MM: f32 = 108.0;
 /// The longest the printer can print, along the roll.
-const MAX_ALONG_MM: f32 = 2286.0;
+pub const MAX_ALONG_MM: f32 = 2286.0;
 /// How far an object may stick out of the label because of rounding.
 const ROUNDING_MM: f32 = 0.01;
 /// The most digits a number is shown with after the point.
@@ -18,9 +19,9 @@ const MOST_DECIMALS: u8 = 6;
 /// The font of a text that names no other. It is built into the program.
 pub const DEFAULT_FONT: &str = "Dastkhat";
 /// The size of the value of a barcode that names no other.
-pub(crate) const DEFAULT_VALUE_SIZE_PT: f32 = 7.0;
+pub const DEFAULT_VALUE_SIZE_PT: f32 = 7.0;
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Label {
     /// The width and height are those of the label as it is read.
@@ -41,7 +42,7 @@ pub struct Label {
 }
 
 /// A CSV or Excel file with one label in each row.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ListFile {
     /// In a label file: relative to the folder of the label when the list lies
@@ -108,7 +109,7 @@ pub enum DateStyle {
     Gregorian,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum Object {
     Text(Text),
@@ -123,8 +124,11 @@ pub enum Object {
 }
 
 /// The box on the label that an object is drawn in.
-#[derive(Debug, Clone, Copy, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
 pub struct Area {
+    /// Only for the window: tells the objects apart. It is not saved.
+    #[serde(skip)]
+    pub id: u32,
     pub x_mm: f32,
     pub y_mm: f32,
     pub width_mm: f32,
@@ -154,7 +158,7 @@ pub struct Area {
     pub flip_vertical: bool,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Text {
     #[serde(flatten)]
@@ -190,7 +194,7 @@ pub struct Text {
     pub background: Background,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Code128 {
     #[serde(flatten)]
@@ -200,7 +204,7 @@ pub struct Code128 {
     pub value: ValueText,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Qr {
     #[serde(flatten)]
@@ -208,7 +212,7 @@ pub struct Qr {
     pub data: String,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ean13 {
     #[serde(flatten)]
@@ -220,7 +224,7 @@ pub struct Ean13 {
 }
 
 /// A barcode of one of the other kinds.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Barcode {
     #[serde(flatten)]
@@ -232,7 +236,7 @@ pub struct Barcode {
 }
 
 /// How the value of a barcode is written, if at all.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 pub struct ValueText {
     /// A 2D code, such as a Data Matrix, never has its value written.
     #[serde(default = "default_show_text")]
@@ -285,7 +289,7 @@ pub enum Kind {
     DatabarExpandedStacked,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Rectangle {
     #[serde(flatten)]
@@ -303,7 +307,7 @@ pub struct Rectangle {
     pub corner_mm: f32,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ellipse {
     #[serde(flatten)]
@@ -319,21 +323,22 @@ pub struct Ellipse {
 }
 
 /// A straight line: its whole box is black.
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Line {
     #[serde(flatten)]
     pub area: Area,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Image {
     #[serde(flatten)]
     pub area: Area,
-    /// A picture file as base64. Not used with a `file`.
+    /// A picture file as base64. Not used with a `file`. It can be many MB, so
+    /// copies of the object share it.
     #[serde(default)]
-    pub data: String,
+    pub data: Arc<str>,
     /// The path of the picture, for a picture from the list. It can hold
     /// {values}. A path that is not a full one starts at the folder of the list.
     /// Empty: the picture is in `data`.
@@ -639,7 +644,7 @@ impl Object {
 
     /// What a value can be put into: a text, the data of a barcode or QR code,
     /// or the path of a picture.
-    pub(crate) fn content(&self) -> Option<&str> {
+    pub fn content(&self) -> Option<&str> {
         match self {
             Object::Text(text) => Some(&text.text),
             Object::Code128(barcode) => Some(&barcode.data),
@@ -652,14 +657,14 @@ impl Object {
     }
 
     /// Whether it is a barcode or a QR code, which a scanner has to read.
-    pub(crate) fn is_code(&self) -> bool {
+    pub fn is_code(&self) -> bool {
         matches!(
             self,
             Object::Code128(_) | Object::Qr(_) | Object::Ean13(_) | Object::Barcode(_)
         )
     }
 
-    pub(crate) fn area(&self) -> &Area {
+    pub fn area(&self) -> &Area {
         match self {
             Object::Text(text) => &text.area,
             Object::Code128(barcode) => &barcode.area,
@@ -673,8 +678,22 @@ impl Object {
         }
     }
 
+    pub fn area_mut(&mut self) -> &mut Area {
+        match self {
+            Object::Text(text) => &mut text.area,
+            Object::Code128(barcode) => &mut barcode.area,
+            Object::Qr(qr) => &mut qr.area,
+            Object::Ean13(barcode) => &mut barcode.area,
+            Object::Barcode(barcode) => &mut barcode.area,
+            Object::Rectangle(rectangle) => &mut rectangle.area,
+            Object::Ellipse(ellipse) => &mut ellipse.area,
+            Object::Line(line) => &mut line.area,
+            Object::Image(image) => &mut image.area,
+        }
+    }
+
     /// The name of the object's type, as written in the label file.
-    fn kind(&self) -> &'static str {
+    pub fn kind(&self) -> &'static str {
         match self {
             Object::Text(_) => "text",
             Object::Code128(_) => "code128",

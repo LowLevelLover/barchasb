@@ -39,9 +39,9 @@ Part 5 needs parts 2 and 4.
 - `src/settings.rs` (`printers.json`, the settings of each printer), `src/log.rs` (`log.csv`, written
   by the window and the command) and `src/disk.rs` (their folders, and `write_safely`).
 - 300 dpi is one constant (`DOTS_PER_INCH`, `src/bitmap.rs:5`), used by `mm_to_dots`, `text.rs`,
-  `ean.rs`, `painter.rs`, and as `DOTS_PER_MM` in `ui/src/lib/label.ts:10`.
+  `ean.rs`, `painter.rs`, and as `DOTS_PER_MM` in `app/src/geometry.rs`.
 - `MAX_ACROSS_MM` 108 and `MAX_ALONG_MM` 2286 (`src/label.rs:10`).
-- The window keeps the last printer in `localStorage`.
+- The window remembers the last printer (`app/src/remembered.rs`).
 
 ## What the printers understand
 
@@ -80,7 +80,7 @@ is used:**
 
 They belong to the printer and not to the label, and the `barchasb` command needs them as well. So
 they stand in a file of their own, `printers.json` in the settings folder of the user
-(`~/.config/barchasb/`; library `dirs` 7, which Tauri already uses):
+(`~/.config/barchasb/`; library `dirs` 7, which the core already uses):
 
 ```json
 { "4B-3044TH": { "darkness": 10, "speed": 3, "shift_x_mm": 0.5, "shift_y_mm": -1 } }
@@ -163,7 +163,7 @@ pub fn write(printer: &str, settings: &PrinterSettings) -> Result<(), String>
   first label is on the left as it comes out of the printer. `SIZE` is the size of the strip.
 - **Window:** **Side by side** (`کنار هم`) and the gap between them in the settings of the label. The
   canvas shows the neighbours as grey labels, as it shows those before and after today
-  (`Canvas.svelte`, `neighbours`). The print window says how many labels and how many steps of the
+  (`app/src/canvas/`). The print window says how many labels and how many steps of the
   roll are used.
 
 ## Design of part 3
@@ -199,7 +199,7 @@ New fields of `Label`:
 - `SMALLEST_MODULE_DOTS` stays 2 for 203 and 300 dpi, and is 3 for 600, because thinner bars cannot be
   read.
 - **The window draws with the dots of the chosen printer.** Else a barcode could fit on the screen and
-  not on paper. `DOTS_PER_MM` (`label.ts:10`) becomes a value of `view.svelte.ts` that follows the
+  not on paper. `DOTS_PER_MM` (`geometry.rs`) becomes a value of `view.rs` that follows the
   settings of the last used printer. Changing the printer in the print window checks all rows again.
 - At 300 dpi every picture is the same as before.
 
@@ -244,7 +244,7 @@ New fields of `Label`:
   print and are not saved.
 - **Sheets that are known:** gLabels has a big collection of label sizes. Its files are part of a program
   under GPL-3.0; check the licence of the template files before any of them is copied. Take only the
-  common A4 and Letter sheets, about 50, into `ui/src/lib/sheets.ts`. The place to choose them is the
+  common A4 and Letter sheets, about 50, into `app/src/new_label/sheets.rs`. The place to choose them is the
   window for a new label (**New**, [Templates](templates-and-platform.md), part 1).
 
 ## Tasks
@@ -300,7 +300,7 @@ Part 2:
 9. `test` `strips` for (7, 5) on 2 lanes, for (1, 1) (2, 1) (3, 1) on 2 lanes, and for one lane, where
    the job is the same as before.
 10. `test` Two labels of 50 mm with a gap of 3 give `SIZE 103.0 mm`, and three are refused.
-11. `browser` Save 3 rows as PNG into a folder: 3 files. Once more: an error, and nothing is
+11. `window` Save 3 rows as PNG into a folder: 3 files. Once more: an error, and nothing is
     overwritten.
 
 Part 3:
@@ -309,22 +309,22 @@ Part 3:
     middle is white.
 13. `test` `BLINE 3 mm, 0 mm` and `GAP 0 mm, 0 mm` stand in the jobs of `mark` and `continuous`.
 14. `test` `fit_height` with a text of one line and one of five lines gives two different `SIZE`.
-15. `browser` An object in the corner of a round label is yellow in the print window.
+15. `window` An object in the corner of a round label is yellow in the print window.
 
 Part 4:
 
 16. `test` All pictures of the tests at 300 dpi are unchanged.
 17. `test` `zbarimg` reads Code 128, EAN-13 and QR from pictures with 203 and 600 dpi.
 18. `test` The dots of the ZPL job, read back from its hexadecimal digits, are those of the preview.
-19. `browser` An EAN-13 that is wide enough for 300 dpi and not for 203 becomes red when the 203 dpi
+19. `window` An EAN-13 that is wide enough for 300 dpi and not for 203 becomes red when the 203 dpi
     printer is chosen.
-20. `browser` A new printer is asked about once. Until then nothing is sent.
+20. `window` A new printer is asked about once. Until then nothing is sent.
 
 Part 5:
 
 21. `test` On the A4 sheet above, label 1 lies at 7 and 13 mm, label 5 at 73 and 47 mm.
 22. `test` 30 labels from the 5th place on: 2 pages, the first 4 places are empty.
-23. `browser` Mirrored: the whole page is mirrored, and the first label stands at the right.
+23. `window` Mirrored: the whole page is mirrored, and the first label stands at the right.
 
 **With the real printer** (ask first, 1 label each): darkness and speed in part 1, and the position after
 a shift of 2 mm.

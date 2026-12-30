@@ -2,11 +2,17 @@
 # A fake "lp" for the tests. It never talks to a printer.
 # FAKE_LP_DIR: the folder where the arguments and the input are saved.
 # FAKE_LP_FAIL: if set, print it as an error and fail (FAKE_LP_READ=no: without reading the input).
+# Each call adds a line to the file "jobs", so a test can count them. With a file
+# "slow" in FAKE_LP_DIR a job takes a second, so a test can act while it is sent.
 # A file "fail" in FAKE_LP_DIR does the same with its text, so a test can make lp
 # fail while the app runs.
 printf '%s\n' "$@" > "$FAKE_LP_DIR/args"
+echo >> "$FAKE_LP_DIR/jobs"
 if [ "$FAKE_LP_READ" != "no" ]; then
     "$FAKE_LP_CAT" > "$FAKE_LP_DIR/stdin"
+fi
+if [ -f "$FAKE_LP_DIR/slow" ]; then
+    sleep 1
 fi
 if [ -n "$FAKE_LP_FAIL" ]; then
     echo "$FAKE_LP_FAIL" >&2

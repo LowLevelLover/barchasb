@@ -26,17 +26,17 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 
 ## What is there today
 
-- `ui/src/lib/actions.ts`: one function per action on the selected objects;
-  `copiesOf` gives copies new ids and new group numbers.
-- `ui/src/lib/keys.ts`: `outsideFields` holds the keys for objects.
+- `app/src/actions.rs`: one function per action on the selected objects. Copies get
+  new ids and new group numbers there.
+- `app/src/keys.rs`: the keys of the window, also those for objects.
 - `src/bitmap.rs`: a dot knows how much black covers it, and whether it hides what
   lies behind it. So the order of the objects makes a difference on paper.
-- `ui/src/lib/components/ObjectView.svelte`: in the window, the pictures lie in the
-  order of the file. The boxes that are clicked lie above them, the smaller ones on
-  top, so that they can be reached with the mouse.
-- `ui/src/lib/geometry.ts`: `snap` goes to the nearest line, or else to a whole
+- `app/src/canvas/`: in the window, the pictures lie in the order of the file. The
+  boxes that are clicked lie above them, the smaller ones on top, so that they can be
+  reached with the mouse.
+- `app/src/geometry.rs`: `snap_move` goes to the nearest line, or else to a whole
   0.1 mm.
-- The window keeps `printer` and `theme` in `localStorage`.
+- The window remembers `printer` and `theme` (`app/src/remembered.rs`).
 
 ## Design of part 1
 
@@ -169,19 +169,19 @@ Four new fields of `Area` (`src/label.rs`), all `false` when not written:
 
 **Recent files**
 
-- `localStorage` key `recent`: up to 8 full paths, the newest first. A file goes in
+- Remembered under `recent`: up to 8 full paths, the newest first. A file goes in
   when it is opened or saved.
-- A small arrow beside **Open** in `TopBar.svelte` opens the list: the file name, and
-  below it the folder in grey. `files.openLabel(path?)` skips the file window when it
+- A small arrow beside **Open** in `app/src/top_bar.rs` opens the list: the file name,
+  and below it the folder in grey. `files::open_label` skips the file window when it
   gets a path; the question about unsaved changes stays.
 - A file that is gone gives the usual error and leaves the list.
 
 **Grid**
 
 - A button in the top bar beside the zoom switches it. Its menu has the step: 1, 2, 5
-  or 10 mm (in inches: 1/16, 1/8, 1/4, 1/2). `localStorage` key `grid`.
-- `Canvas.svelte` draws it as a CSS background of the label, under the objects.
-- With the grid on, `snap` (`geometry.ts`) goes to the nearest line of another
+  or 10 mm (in inches: 1/16, 1/8, 1/4, 1/2). Remembered under `grid`.
+- The canvas (`app/src/canvas/`) draws it on the label, under the objects.
+- With the grid on, `snap_move` (`geometry.rs`) goes to the nearest line of another
   object as today, or else to the grid instead of to 0.1 mm. Alt switches both off, as
   today.
 - The grid is never on paper.
@@ -190,8 +190,8 @@ Four new fields of `Area` (`src/label.rs`), all `false` when not written:
 
 - Only the window changes. The file, the commands and all calculations stay in
   millimetres.
-- `ui/src/lib/unit.svelte.ts`: `unit.code` is `mm` or `in` (`localStorage` key `unit`,
-  at first `mm`), with `shown(mm)` and `toMm(value)`. Inches have 3 digits after the
+- `app/src/unit.rs`: the unit is `mm` or `in` (remembered under `unit`, at first `mm`),
+  with `shown(mm)` and `to_mm(value)`. Inches have 3 digits after the
   point.
 - `NumberField` gets `length`: such a field shows and reads the chosen unit. All fields
   with `(mm)` in their name are lengths; the unit moves out of these texts into one
@@ -254,7 +254,7 @@ Part 1:
    shows an error.
 10. `browser` Ctrl+C in a text field copies the letters, not the object. All keys also
     work with a Persian keyboard layout.
-11. `browser` The speed tests (`ui/tests/app/speed.test.ts`) still pass with two
+11. `browser` The speed measurement of the real window still passes with two
     elements per object.
 
 Part 2:
@@ -271,11 +271,11 @@ Part 2:
 
 Part 3:
 
-17. `browser` Opening 9 files keeps the last 8. A deleted file shows an error and is
+17. `window` Opening 9 files keeps the last 8. A deleted file shows an error and is
     gone from the list.
-18. `browser` With a 5 mm grid, an object dropped at 12.2 mm lands at 10 mm; near the
+18. `window` With a 5 mm grid, an object dropped at 12.2 mm lands at 10 mm; near the
     edge of another object it lands at that edge; with Alt at 12.2.
-19. `browser` In inches, 25.4 mm is `1`. Typing `2` writes 50.8 into the file. Looking
+19. `window` In inches, 25.4 mm is `1`. Typing `2` writes 50.8 into the file. Looking
     at a label in inches does not make it unsaved.
 
 ## Known limits

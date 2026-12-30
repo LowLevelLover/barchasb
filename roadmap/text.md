@@ -109,12 +109,12 @@ New fields of `Text`, all left out when they have their default:
 - A symbol is a picture, not a letter. So it looks the same on every computer, and it is
   as big as its box. Choosing one adds an `image` object with the SVG file in it, 12 x 12
   mm, with a locked aspect ratio.
-- `ui/src/lib/symbols/`: the SVG files and one `symbols.ts` with the name of each in both
+- `app/src/symbols/`: the SVG files and one `mod.rs` with the name of each in both
   languages and its group. They are built into the window.
 - **AddBar:** a button **Symbols** (`نمادها`) opens a dialog with a search field, the groups
   and the pictures. One click adds the symbol and closes the dialog.
 - **Where they come from:** every file needs a licence that allows it, written down in
-  `ui/src/lib/symbols/SOURCES.md`:
+  `app/src/symbols/SOURCES.md`:
   - Lucide (ISC licence, already used for the buttons): phone, mail, pin, globe, recycling,
     umbrella, snowflake, flame, glass, arrows, thermometer, warning, lightning, leaf,
     truck, box, star, heart, check mark.
@@ -167,12 +167,12 @@ New fields of `Text`, all left out when they have their default:
   (`برای حروف انتخاب‌شده`) or `For the whole text` (`برای همهٔ متن`).
 - A change of the whole text takes this one setting out of all styles, as in other
   programs.
-- **Typing moves the styles.** `ui/src/lib/styles.ts`, with unit tests:
-  `moveStyles(styles, before, after)` finds what was typed from the common start and end of
+- **Typing moves the styles.** `app/src/styles.rs`, with unit tests:
+  `move_styles(styles, before, after)` finds what was typed from the common start and end of
   both texts. Letters typed inside a style or right behind it get its style. A style without
-  letters is removed. `setStyle(styles, from, to, change)` cuts and joins.
-- JavaScript counts in UTF-16, the file in code points: one function converts, and only
-  there.
+  letters is removed. `set_style(styles, from, to, change)` cuts and joins.
+- The text field may count the place of the cursor in other units than the file, which
+  counts in code points: one function converts, and only there.
 
 ## Design of part 4
 
@@ -228,8 +228,8 @@ New fields of `Text`, all left out when they have their default:
 
 1. Core: `styles`, `runs`, the checks, `fill`.
 2. Core: drawing with `set_rich_text`.
-3. Window: `styles.ts` with unit tests.
-4. Window: the buttons in `TextSettings.svelte`.
+3. Window: `styles.rs` with unit tests.
+4. Window: the buttons in the settings of a text (`app/src/settings/`).
 5. Texts and documents.
 
 **Part 4**
@@ -257,7 +257,7 @@ Part 2:
 8. `test` `Name: {name}\nWeight: {weight}\n\nEnd` with an empty weight becomes
    `Name: Tea\n\nEnd`. A line with one empty and one full value stays.
 9. `test` With the switch on, the empty weight is not yellow; with it off, it is.
-10. `browser` A symbol is added with one click, is sharp at 5 mm and at 60 mm, and is still
+10. `window` A symbol is added with one click, is sharp at 5 mm and at 60 mm, and is still
     there after saving and opening.
 11. `test` Every symbol file can be drawn and has a source in `SOURCES.md`.
 
@@ -271,7 +271,7 @@ Part 3:
     1 to 2.
 15. `test` (unit, window) Typing before, in, at the end of and after a style; deleting over its
     border; pasting; an emoji in the text.
-16. `browser` Select a word, press Bold: only this word is bold on the label. Undo takes it
+16. `window` Select a word, press Bold: only this word is bold on the label. Undo takes it
     back.
 
 Part 4:

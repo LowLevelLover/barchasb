@@ -15,7 +15,7 @@ const SEPARATORS: [u8; 3] = *b",;\t";
 
 /// The names of the columns, then one row for each product. Every row has as
 /// many cells as there are names.
-#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Table {
     pub names: Vec<String>,
     pub rows: Vec<Vec<String>>,

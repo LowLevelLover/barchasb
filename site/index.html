@@ -56,7 +56,7 @@
           <p class="note">
             <span data-version="Version {version}, {size} MB">Latest version</span>. Open source,
             no account.<br />
-            For Ubuntu 22.04, Debian 12 and newer (x86-64), and TSPL printers with 300 dpi.
+            For Ubuntu 24.04, Debian 13, Fedora 40 and newer (x86-64), and TSPL printers with 300 dpi.
             <a class="keep" href="#printer">Will mine work?</a>
           </p>
         </div>
@@ -271,7 +271,7 @@
           </p>
         </div>
         <div class="commands">
-          <pre tabindex="0"><code>sudo apt install libwebkit2gtk-4.1-0 cups-client desktop-file-utils
+          <pre tabindex="0"><code>sudo apt install libgtk-4-1 cups-client desktop-file-utils
 wget -qO- https://github.com/LowLevelLover/barchasb/releases/latest/download/barchasb-linux-x86_64.tar.gz | tar -xz
 ./barchasb/install.sh</code></pre>
           <button type="button" data-done="Copied" hidden>Copy</button>
@@ -279,6 +279,12 @@ wget -qO- https://github.com/LowLevelLover/barchasb/releases/latest/download/bar
         <p class="note">
           Have you downloaded the file already? Run the first command, unpack the file, and run
           <code>install.sh</code> in its folder.
+        </p>
+        <p class="note">
+          On Fedora, the first command is <code>sudo dnf install gtk4 cups-client desktop-file-utils</code>.
+          Barchasb needs GTK 4.14 or newer. For an older system, such as Ubuntu 22.04 or Debian 12, take
+          <a href="https://github.com/LowLevelLover/barchasb/releases/tag/v0.6.0">version 0.6.0</a>, which needs
+          <code>libwebkit2gtk-4.1-0</code> in place of <code>libgtk-4-1</code>.
         </p>
       </section>
     </main>
