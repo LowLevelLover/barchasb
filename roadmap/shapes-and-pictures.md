@@ -31,7 +31,7 @@ Part 2 needs the white inside of [Editing, part 1](editing.md).
   `draw_line` (54) makes the whole box black, so a line is always straight.
 - `zeno` 0.3 is already a dependency. It fills and strokes any path, also dashed.
 - `Object::content` (`src/label.rs:470`) gives one text that can hold `{values}`.
-- `files.pickPicture` (`ui/src/lib/files.svelte.ts`) with a filter for the endings.
+- `files::pick_picture` (`app/src/files.rs`) with a filter for the endings.
 
 ## Design of part 1
 
@@ -178,9 +178,9 @@ One new type, because they differ only in their points:
   Barchasb. The window offers **Turn the columns around** (`برعکس کردن ستون‌ها`) for Persian
   tables.
 - **Several texts in one object:** `Object::content` becomes `contents() -> Vec<&str>`,
-  and `fill`, `names_in`, the painter and `drawnWith` go over all of them.
+  and `fill`, `names_in`, the painter and `drawn_with` go over all of them.
 - `Problem::Smaller` gives the smallest text of the table.
-- **Window:** `TableSettings.svelte`: a field for each cell, laid out as the table is; +
+- **Window:** `app/src/settings/table.rs`: a field for each cell, laid out as the table is; +
   and - for rows and columns; the width of each column and the height of each row as a
   number. Columns can be inserted into the cell that has the cursor.
 
@@ -235,14 +235,14 @@ Part 2:
     the end.
 11. `test` A shape with a white inside and a shadow hides what is behind the shape, not
     what is behind the shadow.
-12. `browser` Every shape can be added, turned, resized, saved and opened again.
+12. `window` Every shape can be added, turned, resized, saved and opened again.
 
 Part 3:
 
 13. `test` A table of 2 x 2 with shares 1 and 2 has its middle line at a third, and all
     lines have the same thickness.
 14. `test` `{name}` in a cell is filled in for every row; a missing column is red.
-15. `browser` Adding and removing rows and columns keeps the other texts; each is one undo
+15. `window` Adding and removing rows and columns keeps the other texts; each is one undo
     step.
 
 ## Known limits

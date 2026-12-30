@@ -55,7 +55,7 @@
           <p class="note">
             <span data-version="نسخهٔ {version}، {size} مگابایت">آخرین نسخه</span>؛ متن‌باز و بدون
             ثبت‌نام.<br />
-            برای اوبونتو ۲۲.۰۴ یا دبیان ۱۲ به بالا (x86-64) و لیبل پرینترهای TSPL با دقت ۳۰۰ dpi.
+            برای اوبونتو ۲۴.۰۴، دبیان ۱۳ یا فدورا ۴۰ به بالا (x86-64) و لیبل پرینترهای TSPL با دقت ۳۰۰ dpi.
             <a class="keep" href="#printer">با پرینتر من کار می‌کند؟</a>
           </p>
         </div>
@@ -274,7 +274,7 @@
           </p>
         </div>
         <div class="commands">
-          <pre tabindex="0"><code>sudo apt install libwebkit2gtk-4.1-0 cups-client desktop-file-utils
+          <pre tabindex="0"><code>sudo apt install libgtk-4-1 cups-client desktop-file-utils
 wget -qO- https://github.com/LowLevelLover/barchasb/releases/latest/download/barchasb-linux-x86_64.tar.gz | tar -xz
 ./barchasb/install.sh</code></pre>
           <button type="button" data-done="کپی شد" hidden>کپی</button>
@@ -282,6 +282,12 @@ wget -qO- https://github.com/LowLevelLover/barchasb/releases/latest/download/bar
         <p class="note">
           فایل را قبلاً دانلود کرده‌اید؟ دستور اول را اجرا کنید، فایل را از حالت فشرده خارج کنید و
           <code>install.sh</code> را در پوشه‌اش اجرا کنید.
+        </p>
+        <p class="note">
+          در فدورا، دستور اول این است: <code>sudo dnf install gtk4 cups-client desktop-file-utils</code><br />
+          برنامه به GTK 4.14 یا بالاتر نیاز دارد. برای سیستم‌های قدیمی‌تر، مثل اوبونتو ۲۲.۰۴ یا دبیان ۱۲،
+          <a href="https://github.com/LowLevelLover/barchasb/releases/tag/v0.6.0">نسخهٔ ۰.۶.۰</a> را بگیرید که به جای
+          <code>libgtk-4-1</code> به <code>libwebkit2gtk-4.1-0</code> نیاز دارد.
         </p>
       </section>
     </main>

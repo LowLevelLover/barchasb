@@ -4,6 +4,30 @@ What changed in each version of Barchasb, for the people who use it. The format 
 
 The changelog begins with version 0.5.0. For the versions before it, see the [releases](https://github.com/LowLevelLover/barchasb/releases).
 
+## [Unreleased]
+
+### Changed
+
+- **A new window**, made with GTK 4 and without a web view. It looks and works as before, and starts faster.
+- **GTK 4.14 or newer is needed**: Ubuntu 24.04, Debian 13, Fedora 40 or newer. For an older system, stay with 0.6.0.
+- **Pinned to a dock or task bar? Pin Barchasb again.** Its entry in the menu of programs has a new name, so that KDE shows the right icon.
+- **The window forgets its saved choices once**: the language, light or dark, your own label sizes, the last size, the last font and the printer. Your labels, designs, printer settings and the log of the prints stay.
+- In the question about unsaved changes, **Enter** now saves the label, so that one Enter too much loses nothing.
+- The window can be made as small as 640 × 360, as in a tiling desktop: **List** and **Print** then show only their symbol, and the other windows and the list make room.
+- The mouse wheel does not scroll or zoom while something is being dragged on the label.
+- While a dialog is open, a screen reader can still read the window behind it.
+- On Ubuntu 24.04 (GTK 4.14), thin upper strokes of small letters can look faint at a scale such as 125 %.
+
+### Fixed
+
+- With a list from an Excel file, choosing another sheet and then **Save** in the question showed the wrong data.
+- A column `copies` that another program had just added to the list could be missed by the print window.
+- After saving a list with empty rows in it, or undoing that, a tick could stand on another row than the one you had ticked.
+- What you typed into a cell while the list was being read again was lost.
+- After deleting an object while still holding its slider, one **Undo** took back too much.
+- A design whose file another program had deleted stayed in the window for a new label, also after **Delete** on it.
+- In the print window, going through with **Tab** could change which rows are printed and how often: the box of **These rows** and the number after **Always** were chosen just by being reached.
+
 ## [0.6.0] - 2026-12-29
 
 ### Added
@@ -45,5 +69,6 @@ The changelog begins with version 0.5.0. For the versions before it, see the [re
 
 - A long path in an error message no longer runs out of its window.
 
+[Unreleased]: https://github.com/LowLevelLover/barchasb/compare/v0.6.0...HEAD
 [0.6.0]: https://github.com/LowLevelLover/barchasb/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/LowLevelLover/barchasb/compare/v0.4.0...v0.5.0

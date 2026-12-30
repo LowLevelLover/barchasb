@@ -79,9 +79,6 @@ const files = {
   'icon.svg': svg(),
   '32x32.png': usual[32],
   '128x128.png': usual[128],
-  '128x128@2x.png': usual[256],
-  'icon.png': usual[512],
-  // Tauri wants the picture of 32 pixels first.
   'icon.ico': ico([32, 16, 24, 48, 64, 256].map((size) => [size, usual[size]])),
   'icon.icns': icns([
     ['ic11', mac[32]], // 16 points, twice as sharp

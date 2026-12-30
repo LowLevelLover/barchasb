@@ -113,7 +113,7 @@ pub fn picture(
     });
     let mut bitmap = Painter::new(&label, fonts).paint(&values.names, cells, fonts)?;
     while bitmap.width.max(bitmap.height) > 2 * pixels {
-        bitmap = bitmap.halved();
+        bitmap = bitmap.scaled(bitmap.width.div_ceil(2), bitmap.height.div_ceil(2));
     }
     Ok(bitmap)
 }

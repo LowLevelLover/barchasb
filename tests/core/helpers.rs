@@ -150,8 +150,8 @@ pub fn dots(bitmap: &Bitmap) -> Vec<Vec<bool>> {
 
 /// The picture that the window gets: black, and see-through where uncovered.
 pub fn window_picture(bitmap: &Bitmap) -> image::RgbaImage {
-    let png = bitmap.to_transparent_png().unwrap();
-    image::load_from_memory(&png).unwrap().into_rgba8()
+    let (width, height) = (bitmap.width as u32, bitmap.height as u32);
+    image::RgbaImage::from_raw(width, height, bitmap.to_transparent_rgba()).unwrap()
 }
 
 /// Fails if the two bitmaps differ in size or in any dot.

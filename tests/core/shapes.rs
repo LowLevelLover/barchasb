@@ -138,8 +138,12 @@ fn very_big_and_one_dot_small_shapes_are_drawn() {
     }
 }
 
+fn halved(bitmap: &Bitmap) -> Bitmap {
+    bitmap.scaled(bitmap.width.div_ceil(2), bitmap.height.div_ceil(2))
+}
+
 #[test]
-fn a_halved_bitmap_is_as_grey_as_its_dots() {
+fn a_smaller_bitmap_is_as_grey_as_its_dots() {
     // 5 x 3 dots: `#` is black.
     let mut bitmap = Bitmap::new(5, 3);
     for (y, row) in ["##..#", "#....", "..#.#"].iter().enumerate() {
@@ -149,16 +153,22 @@ fn a_halved_bitmap_is_as_grey_as_its_dots() {
     }
     let greys =
         |bitmap: &Bitmap| -> Vec<u8> { window_picture(bitmap).pixels().map(|p| p.0[3]).collect() };
-    let half = bitmap.halved();
+    let half = bitmap.scaled(3, 2);
     assert_eq!((half.width, half.height), (3, 2));
     assert_eq!(greys(&half), [191, 0, 127, 0, 127, 255]);
-    let quarter = half.halved();
+    let quarter = half.scaled(2, 1);
     assert_eq!((quarter.width, quarter.height), (2, 1));
+    // Also to a size that does not divide the dots evenly, and never to a bigger one.
+    let narrow = bitmap.scaled(2, 3);
+    assert_eq!(greys(&narrow), [170, 127, 85, 0, 85, 127]);
+    let same = bitmap.scaled(50, 50);
+    assert_eq!((same.width, same.height), (5, 3));
+    assert_eq!(greys(&same), greys(&bitmap));
 
     // A thin line stays black, however small the picture gets.
     let mut line = draw_alone(line([0.0, 0.0, 80.0, 0.05])).unwrap();
     for _ in 0..12 {
-        line = line.halved();
+        line = line.scaled(line.width.div_ceil(2), 1);
         assert_eq!(line.height, 1);
         assert!(greys(&line).iter().all(|&grey| grey == 255));
     }
@@ -357,8 +367,8 @@ fn in_the_window_a_white_inside_is_opaque_white() {
         assert_eq!(middle.0, [255, 255, 255, 255], "{object}");
 
         // The small picture of a small label hides too, and only there.
-        let half = window_picture(&bitmap.halved());
-        let half_before = window_picture(&plain.halved());
+        let half = window_picture(&halved(&bitmap));
+        let half_before = window_picture(&halved(&plain));
         for (x, y, pixel) in half.enumerate_pixels() {
             let (left, top) = (2 * x as usize, 2 * y as usize);
             let any = [(0, 0), (1, 0), (0, 1), (1, 1)].iter().any(|&(dx, dy)| {
@@ -376,7 +386,7 @@ fn in_the_window_a_white_inside_is_opaque_white() {
                 assert_eq!(pixel.0, old, "halved {object} at {x}, {y}");
             }
         }
-        let small = window_picture(&bitmap.halved().halved().halved());
+        let small = window_picture(&halved(&halved(&halved(&bitmap))));
         let middle = small.get_pixel(small.width() / 2, small.height() / 2);
         assert_eq!(middle.0, [255, 255, 255, 255], "{object}");
     }

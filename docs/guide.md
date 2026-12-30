@@ -18,15 +18,31 @@ right (in Persian the other way round). **More codes** opens a menu with the
 other codes: barcodes of shops, cartons and stock, the 2D codes Data Matrix,
 PDF417 and Aztec, and the GS1 codes (GS1-128, GS1 Data Matrix and six kinds of
 DataBar). The kind can be changed later in the settings. What each kind can hold
-is in [Label files](label-files.md#barcodes). The buttons at the top show their
-keys. These are not shown anywhere:
+is in [Label files](label-files.md#barcodes).
 
+A button shows its key when the pointer rests on it (Save as shows it in its
+menu):
+
+- **Ctrl+N** new label, **Ctrl+O** open, **Ctrl+S** save, **Ctrl+Shift+S** save
+  as, **Ctrl+P** print, **Ctrl+L** list.
+- **Ctrl+Z** undo, **Ctrl+Shift+Z** redo.
+- **Ctrl+plus** and **Ctrl+minus** show the label bigger and smaller, **Ctrl+0**
+  fits it to the window.
+- **Ctrl+D** makes a copy of the selected objects, **Del** deletes them.
+- **Ctrl+G** and **Ctrl+Shift+G** group and ungroup, **Ctrl+]** and **Ctrl+[**
+  bring to front and send to back.
+- **Page Up** and **Page Down** show the label of another row of the list.
+
+No button shows these:
+
+- **Ctrl+Y** also redoes, **Backspace** also deletes.
+- **Ctrl+A** selects all objects that are not locked.
+- **Esc** selects nothing. During a drag it takes the drag back.
 - **Alt** while dragging switches snapping off.
 - A double click on an object of a group selects only that object.
 - **Shift** with a click adds an object to the selection, or takes it out.
 - **Ctrl** and the mouse wheel zoom.
 - The arrow keys move the selected objects by 0.5 mm, with **Shift** by 5 mm.
-- **Page Up** and **Page Down** show the label of another row of the list.
 - **Ctrl+C**, **Ctrl+X** and **Ctrl+V** copy, cut and paste objects, also between
   two labels and two windows. A pasted object stands where it was, or 2 mm
   further if that place is taken.
@@ -63,7 +79,7 @@ yellow note in its settings says so.
 
 With **Lock aspect ratio** in its settings, an object keeps its width and height
 in proportion when you change its size, with the mouse or in the fields. A new
-picture is locked from the start.
+picture is locked from the start, except one from the list.
 
 The button **Image** adds a picture from a PNG, JPEG, BMP, GIF, WebP or SVG file;
 of a GIF or WebP that moves, the first picture is taken. The picture is stored in
@@ -124,8 +140,9 @@ With a list you print one label for each product. Press **List** (Ctrl+L) and
 open a CSV or Excel file (`.csv`, `.tsv`, `.txt`, `.xlsx`, `.xlsm`, `.xls` or
 `.ods`). The first row holds the names of the columns, every other row is one
 product, and empty rows are skipped. A CSV file must be UTF-8 (in Excel: "CSV
-UTF-8"). [examples/products.json](../examples/products.json) is a label with the
-list [examples/products.csv](../examples/products.csv).
+UTF-8"). Of an Excel file with several sheets, choose the sheet beside the name
+of the file, above the table. [examples/products.json](../examples/products.json)
+is a label with the list [examples/products.csv](../examples/products.csv).
 
 Write `{name}` in a text, barcode or QR code to get the value of the column
 `name` there; the buttons under the field do it for you. `{today}` is today's

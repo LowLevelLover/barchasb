@@ -39,7 +39,7 @@
           install -D -m 644 barchasb.svg $out/share/icons/hicolor/scalable/apps/barchasb.svg
           install -D -m 644 -t $out/share/mime/packages barchasb.xml
           mkdir -p $out/share/applications
-          sed "s|@PROGRAM@|$out/bin/barchasb-app|" barchasb.desktop > $out/share/applications/barchasb.desktop
+          sed "s|@PROGRAM@|$out/bin/barchasb-app|" barchasb.desktop > $out/share/applications/org.barchasb.designer.desktop
           runHook postInstall
         '';
         # The checksum of the program as it is in the release: linking changes it.
@@ -65,23 +65,22 @@
       devShells.x86_64-linux.default = pkgs.mkShell {
         nativeBuildInputs = [
           pkgs.pkg-config
-          pkgs.wrapGAppsHook3 # collects the GSettings schemas, for file dialogs
+          pkgs.wrapGAppsHook4 # collects the GSettings schemas, for file dialogs
         ];
 
         buildInputs = [
-          pkgs.webkitgtk_4_1 # draws the window; also has WebKitWebDriver for the tests
-          pkgs.gtk3
-          pkgs.libsoup_3
+          pkgs.gtk4 # draws the window
         ];
 
         packages = [
           pkgs.rustup
           pkgs.zbar # reads barcodes in the tests
-          (pkgs.python3.withPackages (python: [ python.zxing-cpp python.pillow ])) # reads the codes that zbar cannot
+          # zxing-cpp reads the codes that zbar cannot.
+          (pkgs.python3.withPackages (python: [ python.zxing-cpp python.pillow ]))
           pkgs.cups # lp
-          pkgs.cargo-tauri
-          pkgs.nodejs_24
-          pkgs.cage # hidden screen for the window tests
+          pkgs.sway # hidden screen for the tests of the real window
+          pkgs.grim # its screenshots
+          pkgs.libxkbcommon # xkbcli, for its keyboard layouts
           pkgs.shared-mime-info # this and the next one: app/linux/install.sh
           pkgs.desktop-file-utils
         ];

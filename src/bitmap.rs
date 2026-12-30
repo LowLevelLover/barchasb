@@ -212,34 +212,35 @@ impl Bitmap {
         bitmap
     }
 
-    /// A copy half as big, for a small picture on the screen. Each of its dots
-    /// is as grey as the up to four dots it stands for.
-    pub fn halved(&self) -> Bitmap {
-        let mut half = Bitmap::new(self.width.div_ceil(2), self.height.div_ceil(2));
-        for y in 0..half.height {
-            let rows = 2 * y..(2 * y + 2).min(self.height);
-            for x in 0..half.width {
-                let columns = 2 * x..(2 * x + 2).min(self.width);
-                // At the end of an odd side there are fewer: a line one dot
-                // thin stays black.
+    /// A smaller copy, for the picture on the screen. Each of its dots is as
+    /// grey as the dots it stands for, so a thin line gets lighter but never
+    /// goes away. It is never bigger than this bitmap.
+    pub fn scaled(&self, width: usize, height: usize) -> Bitmap {
+        let mut small = Bitmap::new(width.min(self.width), height.min(self.height));
+        for y in 0..small.height {
+            let rows = (y * self.height).div_ceil(small.height)
+                ..((y + 1) * self.height).div_ceil(small.height);
+            for x in 0..small.width {
+                let columns = (x * self.width).div_ceil(small.width)
+                    ..((x + 1) * self.width).div_ceil(small.width);
                 let count = rows.len() * columns.len();
                 let sum: usize = rows
                     .clone()
                     .flat_map(|row| &self.dots[row * self.width..][columns.clone()])
                     .map(|&coverage| usize::from(coverage))
                     .sum();
-                half.dots[y * half.width + x] = (sum / count) as u8;
+                small.dots[y * small.width + x] = (sum / count) as u8;
                 let hides = rows.clone().any(|row| {
                     columns
                         .clone()
                         .any(|column| self.hides_at(row * self.width + column))
                 });
                 if hides {
-                    half.hide(x, y);
+                    small.hide(x, y);
                 }
             }
         }
-        half
+        small
     }
 
     /// The bitmap as a PNG picture, black and white as it is printed.
@@ -249,57 +250,37 @@ impl Bitmap {
             .iter()
             .map(|&coverage| if coverage >= BLACK_FROM { 0 } else { 255 })
             .collect();
-        self.encode_png(
-            png::ColorType::Grayscale,
-            png::Compression::Balanced,
-            &pixels,
-        )
-    }
-
-    /// The picture for the window: black, and as see-through as the dot is
-    /// uncovered. A dot that hides is not see-through.
-    pub fn to_transparent_png(&self) -> Result<Vec<u8>, String> {
-        // Two bytes for each dot: its grey, then how much it covers what is
-        // behind.
-        let pixels: Vec<u8> = self
-            .dots
-            .iter()
-            .enumerate()
-            .flat_map(|(index, &coverage)| {
-                if self.hides_at(index) {
-                    [255 - coverage, 255]
-                } else {
-                    [0, coverage]
-                }
-            })
-            .collect();
-        // It is made while the user resizes, so speed matters more than size.
-        self.encode_png(
-            png::ColorType::GrayscaleAlpha,
-            png::Compression::Fast,
-            &pixels,
-        )
-    }
-
-    fn encode_png(
-        &self,
-        color: png::ColorType,
-        compression: png::Compression,
-        pixels: &[u8],
-    ) -> Result<Vec<u8>, String> {
         let mut picture = Vec::new();
         let mut encoder = png::Encoder::new(&mut picture, self.width as u32, self.height as u32);
-        encoder.set_color(color);
+        encoder.set_color(png::ColorType::Grayscale);
         encoder.set_depth(png::BitDepth::Eight);
-        encoder.set_compression(compression);
+        encoder.set_compression(png::Compression::Balanced);
         encoder
             .write_header()
             .and_then(|mut writer| {
-                writer.write_image_data(pixels)?;
+                writer.write_image_data(&pixels)?;
                 writer.finish()
             })
             .map_err(|error| format!("Could not make the PNG picture: {error}"))?;
         Ok(picture)
+    }
+
+    /// The picture for the window, four bytes for each dot (red, green, blue,
+    /// alpha): black, and as see-through as the dot is uncovered. A dot that
+    /// hides is not see-through.
+    pub fn to_transparent_rgba(&self) -> Vec<u8> {
+        self.dots
+            .iter()
+            .enumerate()
+            .flat_map(|(index, &coverage)| {
+                if self.hides_at(index) {
+                    let grey = 255 - coverage;
+                    [grey, grey, grey, 255]
+                } else {
+                    [0, 0, 0, coverage]
+                }
+            })
+            .collect()
     }
 }
 

@@ -26,7 +26,7 @@ fn normal_digit(character: char) -> Option<char> {
 }
 
 /// Persian and Arabic digits become 0 to 9.
-pub(crate) fn to_normal_digits(text: &str) -> String {
+pub fn to_normal_digits(text: &str) -> String {
     text.chars()
         .map(|character| normal_digit(character).unwrap_or(character))
         .collect()
@@ -34,7 +34,7 @@ pub(crate) fn to_normal_digits(text: &str) -> String {
 
 /// The digits 0 to 9 become Persian ones, and a point between two digits
 /// becomes the Persian one.
-pub(crate) fn to_persian_digits(text: &str) -> String {
+pub fn to_persian_digits(text: &str) -> String {
     let mut result = String::new();
     let mut after_digit = false;
     let mut characters = text.chars().peekable();

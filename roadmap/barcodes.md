@@ -31,8 +31,8 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 - `src/ean13.rs`: `draw_bars` (61) with the longer guard bars, `draw_digits` (92),
   `check_13_digits` (122) for values from a list, `full_ean13` (139) for the check
   digit.
-- `ui/src/lib/components/settings/BarcodeSettings.svelte`: data, columns and "Show
-  the value".
+- `app/src/settings/`: the settings of a code, with its data, columns and "Show the
+  value".
 
 ## The libraries
 
@@ -249,7 +249,7 @@ may need another module size.
 - **BarcodeSettings:** for a `barcode`, a select **Kind** (`نوع کد`) on top, in the
   groups Shop, Cartons and stock, 2D, GS1 and Postal. With another kind, data that
   is still the sample of the old kind becomes the sample of the new one
-  (`SAMPLES: Record<Kind, string>` in `label.ts`). Data that the user typed stays,
+  (`sample` in `app/src/objects.rs`). Data that the user typed stays,
   and the error says what is wrong with it.
 - Below "Show the value": **Font**, **Size (pt)** and **Place** (`Below`, `Above`),
   only when the value is shown and only for the kinds that can have them. Reuse
@@ -270,7 +270,7 @@ may need another module size.
 | `settings.below`, `settings.above` | Below, Above | پایین، بالا |
 
 The names of the codes (Data Matrix, ITF-14 …) are the same in both languages: add
-them to `names` in `persian.test.ts:39`.
+them to the names that `app/tests/logic/persian.rs` leaves in English.
 
 ### Messages of the core
 
@@ -361,7 +361,7 @@ Part 3:
 16. `test` MSI `1234567` and every postal code have the bars of Zint, row by row.
 17. `test` A postal code in a box of 100 x 30 mm has the same size as in the smallest
     box that fits.
-18. `browser` Every kind can be added, moved, turned and saved, and opens again.
+18. `window` Every kind can be added, moved, turned and saved, and opens again.
 
 ## Known limits
 

@@ -1,83 +1,54 @@
-//! The designer window. It draws with the `barchasb` library and shows the
-//! result in a web view.
+//! The designer window. It draws with the `barchasb` library and shows it with NSH.
 
-mod commands;
-mod update;
+use nsh_platform_linux::{self as platform, gtk4};
 
-use std::sync::Mutex;
-use std::sync::atomic::{AtomicU32, Ordering};
-use std::thread;
-use std::time::Duration;
+use gtk4::{glib::EnumValue, prelude::ObjectExt};
 
-use barchasb::text::load_fonts;
-use tauri::webview::PageLoadEvent;
-use tauri::{Window, WindowEvent, window::Color};
-
-/// Counts how often the window got its background back.
-static BACKGROUNDS: AtomicU32 = AtomicU32::new(0);
-
-/// GTK fills the background of the window again for every picture that the page
-/// draws, though the page covers all of it. On a big screen that takes most of the
-/// time of a picture. So the window only has a background while it needs one: for
-/// the second in which the page draws itself in a new size.
-fn background_for_a_second(window: &Window) {
-    let _ = window.set_background_color(None);
-    let background = BACKGROUNDS.fetch_add(1, Ordering::SeqCst) + 1;
-    let window = window.clone();
-    thread::spawn(move || {
-        thread::sleep(Duration::from_secs(1));
-        // Not if the size has changed again since.
-        if BACKGROUNDS.load(Ordering::SeqCst) == background {
-            let _ = window.set_background_color(Some(Color(0, 0, 0, 0)));
-        }
+fn main() -> impl std::process::Termination {
+    // The file to open, as a full path. GTK does not get the arguments.
+    let first_file = std::env::args_os().nth(1).map(|path| {
+        let path = std::path::absolute(&path).unwrap_or_else(|_| path.into());
+        path.to_string_lossy().into_owned()
     });
+    whole_letters();
+    platform::run_app(
+        platform::AppSource::Rust(barchasb_app::root(first_file)),
+        platform::AppOptions {
+            app_id: barchasb_app::APP_ID.to_owned(),
+            title: barchasb_app::TITLE.to_owned(),
+            size: barchasb_app::SIZE,
+            ..Default::default()
+        },
+    )
 }
 
-fn main() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_clipboard_manager::init())
-        // Loading the fonts is slow, so it happens once.
-        .manage(Mutex::new(load_fonts()))
-        .manage(commands::Checks::default())
-        .invoke_handler(tauri::generate_handler![
-            commands::first_file,
-            commands::open_label,
-            commands::save_label,
-            commands::read_picture,
-            commands::read_objects,
-            commands::draw_object,
-            commands::read_list,
-            commands::save_list,
-            commands::calculate,
-            commands::designs,
-            commands::open_design,
-            commands::save_design,
-            commands::delete_design,
-            commands::design_picture,
-            commands::check_rows,
-            commands::print_labels,
-            commands::printer_names,
-            commands::printer_settings,
-            commands::save_printer_settings,
-            commands::printer_state,
-            commands::last_printed,
-            commands::font_names,
-            commands::newer_release,
-            commands::open_release_page,
-        ])
-        .on_page_load(|page, load| {
-            // Before that, the window has a background anyway.
-            if load.event() == PageLoadEvent::Finished {
-                let window = page.window();
-                background_for_a_second(&window);
-                window.clone().on_window_event(move |event| {
-                    if matches!(event, WindowEvent::Resized(_)) {
-                        background_for_a_second(&window);
-                    }
-                });
-            }
-        })
-        .run(tauri::generate_context!())
-        .expect("could not start the window");
+/// NSH cuts thin upper strokes off small letters at a scale like 1.25; letters
+/// without hinting are drawn whole. This place is used to tell GTK so, because
+/// NSH calls it when GTK has started and reads the settings right after it.
+fn whole_letters() {
+    // Made for native widgets of our own. We have none.
+    platform::set_components(|_| {
+        let Some(settings) = gtk4::Settings::default() else {
+            return;
+        };
+        // GTK before 4.16 has no such setting.
+        if settings.find_property("gtk-font-rendering").is_none() {
+            return;
+        }
+        let rendering = settings.property_value("gtk-font-rendering");
+        let Some((choices, chosen)) = EnumValue::from_value(&rendering) else {
+            return;
+        };
+        // A desktop that has chosen "manual" keeps its own choice.
+        if chosen.nick() != "manual"
+            && let Some(manual) = choices.to_value_by_nick("manual")
+        {
+            settings.set_property("gtk-font-rendering", manual);
+            settings.set_gtk_xft_hinting(0);
+            // "manual" also takes these from the desktop. Keep them as they
+            // were, or widths change and texts move.
+            settings.set_gtk_hint_font_metrics(false);
+            settings.set_gtk_xft_antialias(1);
+        }
+    });
 }

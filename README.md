@@ -73,14 +73,23 @@ Printers with 203 and 600 dpi, and with ZPL, are [planned](roadmap/printing.md).
 
 ## Installation
 
-Barchasb runs on Linux (x86-64): Ubuntu 22.04 or newer, Debian 12 or newer. It
-needs WebKitGTK for the window and CUPS for printing.
+Barchasb runs on Linux (x86-64): Ubuntu 24.04 or newer, Debian 13 or newer,
+Fedora 40 or newer. It needs GTK 4.14 or newer for the window and CUPS for
+printing. For an older system, such as Ubuntu 22.04 or Debian 12, take
+[version 0.6.0](https://github.com/LowLevelLover/barchasb/releases/tag/v0.6.0),
+which needs `libwebkit2gtk-4.1-0` in place of `libgtk-4-1` below.
+
+The window can be made as small as 640 × 360, as a tiling desktop may do. It is
+tried with Hyprland, Sway, openbox (X11), GNOME Shell and KDE's KWin, the last
+two without a full desktop around them.
 
 1. Install what it needs:
 
    ```sh
-   sudo apt install libwebkit2gtk-4.1-0 cups-client desktop-file-utils
+   sudo apt install libgtk-4-1 cups-client desktop-file-utils
    ```
+
+   On Fedora: `sudo dnf install gtk4 cups-client desktop-file-utils`
 
 2. Download `barchasb-linux-x86_64.tar.gz` from the
    [releases](https://github.com/LowLevelLover/barchasb/releases).
@@ -111,7 +120,7 @@ To open `.barchasb` files with a double click too, run this once and log in agai
 ```sh
 install -D -m 644 ~/.nix-profile/share/mime/packages/barchasb.xml ~/.local/share/mime/packages/barchasb.xml
 update-mime-database ~/.local/share/mime
-xdg-mime default barchasb.desktop application/x-barchasb
+xdg-mime default org.barchasb.designer.desktop application/x-barchasb
 ```
 
 To build it yourself, see [Development](#development).
@@ -154,30 +163,29 @@ printed from the window.
 
 ## Development
 
-The core and the command are written in Rust, the window in
-[Svelte](https://svelte.dev) with [Tauri](https://tauri.app). The tools come from
-[Nix](https://nixos.org):
+Barchasb is written in Rust. The window is made with
+[NSH (Native Shell)](https://github.com/longbridge/nsh), which draws it with
+GTK 4. The tools come from [Nix](https://nixos.org):
 
 ```sh
 nix develop
-npm ci --prefix ui
-cargo tauri build --no-bundle   # the window: target/release/barchasb-app
-cargo build --release           # the command: target/release/barchasb
+cargo build --release -p barchasb-app   # the window: target/release/barchasb-app
+cargo build --release                   # the command: target/release/barchasb
 ```
 
 | Folder | What is in it |
 |---|---|
 | `src` | The core (labels, drawing, codes, lists, TSPL) and the command |
-| `app` | The program around the window |
-| `ui` | The window |
-| `tests`, `ui/tests` | The tests of the core, and of the window |
-| `site` | The website. `ui/tests/app/site.test.ts` makes its pictures from the real window |
+| `app` | The window |
+| `tests`, `app/tests` | The tests of the core, and of the window |
+| `site` | The website. `app/tests/site.py` makes its pictures from the real window |
 
 Run the tests in the same shell. None of them can reach a real printer:
 
 ```sh
-cargo test              # reads the printed codes back with zbarimg and ZXing
-npm test --prefix ui    # uses the real window like a person, on a hidden screen
+cargo test                                # reads the printed codes back with zbarimg and ZXing
+cargo test -p barchasb-app                # the window, without a screen
+python3 app/tests/real_window.py check    # uses the real window like a person, on a hidden screen
 ```
 
 Bug reports and ideas are welcome in the

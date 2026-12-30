@@ -14,14 +14,11 @@ permissions:
 jobs:
   release:
     # Not the Nix shell: a program built there only runs with the same Nix store.
-    # The oldest Ubuntu, because the programs also run on newer systems, but not
-    # on older ones.
-    runs-on: ubuntu-22.04
+    # The oldest Ubuntu with the GTK that the window needs (4.14), because the
+    # programs also run on newer systems, but not on older ones.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
 
       - name: Take the notes from the changelog
         run: |
@@ -31,14 +28,12 @@ jobs:
       - name: Install the libraries of the window
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev
+          sudo apt-get install -y libgtk-4-dev
 
       - name: Build the window
         env:
           BARCHASB_RELEASE: 1 # this program asks for newer releases, see app/src/update.rs
-        run: |
-          npm ci --prefix ui
-          npx --yes @tauri-apps/cli@2.13.1 build --no-bundle -- --locked
+        run: cargo build --release --locked -p barchasb-app
 
       - name: Build the command
         run: cargo build --release --locked

@@ -56,11 +56,12 @@ The team lead copies these into the `design.md` of the session.
 4. **What you see is what is printed.** The window shows the bitmap of the core
    (`render::draw_object`). Nothing is drawn a second time in the window.
 5. **One wrong label stops the whole print** (`print_labels`,
-   `app/src/commands.rs:189`). A new way to go wrong becomes a `Problem`
+   `app/src/commands.rs`). A new way to go wrong becomes a `Problem`
    (`src/painter.rs:16`): `Broken` is red, everything else is yellow.
-6. **Two languages.** Every text of the window is in `ui/src/lib/texts.ts` and in
-   `texts-persian.ts`. Every message of `src/` and `app/src/` has a line in
-   `messages-persian.ts`. `ui/tests/unit/persian.test.ts` fails if one is
+6. **Two languages.** Every text of the window has its name in
+   `app/src/texts.rs` and its words in `app/src/texts/english.rs` and
+   `persian.rs`. Every message of `src/` and `app/src/` has a line in
+   `app/src/texts/messages.rs`. `app/tests/logic/persian.rs` fails if one is
    missing. In core messages about an object, the sentence starts with a verb
    ("has no data.").
 7. **No real print.** Tests use only the fake `lp` in `tests/data/fake-lp`. For a
@@ -97,8 +98,8 @@ The team lead copies these into the `design.md` of the session.
     page, and stops when the version has none.
     - **Number:** as [Semantic Versioning](https://semver.org) says. Until 1.0, new
       features raise the middle number (0.5.0 to 0.6.0), and a release with only
-      fixes raises the last one. It is the same in `Cargo.toml`, `app/Cargo.toml`,
-      `ui/package.json` and the two lock files.
+      fixes raises the last one. It is the same in `Cargo.toml`, `app/Cargo.toml`
+      and `Cargo.lock`.
     - **Changelog:** a new section on top, `## [0.6.0] - 2027-01-31`, as
       [Keep a Changelog](https://keepachangelog.com) says: Added, Changed,
       Deprecated, Removed, Fixed, Security, only those that are needed. It holds
@@ -113,39 +114,43 @@ The team lead copies these into the `design.md` of the session.
       ```
       Wait for the run on GitHub, and look at the page: the notes and the files.
     - **At last**, put the new `version` and `sha256` into `flake.nix`, for those who
-      have it from Nix. GitHub knows the checksum:
+      have it from Nix. With the first release after 0.6.0, the package there also
+      needs `gtk4` and `wrapGAppsHook4` in place of WebKitGTK, `gtk3`, `libsoup_3`,
+      `glib-networking` and `wrapGAppsHook3`. GitHub knows the checksum, and `sha256`
+      takes it as printed, with `sha256:` in front. The command does not draw a
+      window, so open the window once too, and in it the file window (Ctrl+O):
       ```sh
       gh release view v0.6.0 --json assets --jq '.assets[] | .name + " " + .digest'
       nix build && result/bin/barchasb preview examples/test-label.json /tmp/label.png
+      result/bin/barchasb-app
       git commit -m "Update the Nix package to 0.6.0" flake.nix && git push
       ```
 
 ## A new kind of object
 
-These places have to know it. The compiler finds the Rust ones, except the last
-two.
+These places have to know it. The compiler finds most of them, but not the last
+three.
 
 - `src/label.rs`: the struct, `Object` (line 98), `check` (424), `content` (470),
   `area` (480), `kind` (494)
 - `src/render.rs:38`: drawing it
 - `src/fill.rs:31`: only if it takes `{values}`
 - `src/painter.rs:222` `dots_to_keep_free`: only if it needs a white border
-- `ui/src/lib/label.ts`: the type, `FileObject` (56), `newObject` (114)
-- `ui/src/lib/list.svelte.ts:101` `drawnWith`: only if it takes `{values}`
-- `ui/src/lib/components/AddBar.svelte:22` and `Settings.svelte:40`
-- `ui/src/lib/texts.ts:6` and `:18`, `texts-persian.ts`, and the names in
-  `messages-persian.ts:75`
+- `app/src/objects.rs`: `ObjectType` and `new_object`
+- `app/src/texts/english.rs` and `persian.rs`: the names
+- `app/src/list.rs` `drawn_with`: only if it takes `{values}`
+- `app/src/add_bar.rs`: its button, and `app/src/settings/`: its settings
+- `app/src/texts/messages.rs`: its name in the messages
 
 ## Commands
 
 All inside `nix develop`:
 
 ```sh
-cargo test                          # the library and the command
+cargo test                                # the library and the command
+cargo test -p barchasb-app                # the window, without a screen
 cargo clippy --workspace --all-targets
 cargo fmt --all
-npm ci --prefix ui
-npm run check --prefix ui
-cargo tauri build --no-bundle       # before the tests of the window
-npm test --prefix ui                # unit tests, then the real app on a hidden screen
+cargo build --release -p barchasb-app     # before the next command
+python3 app/tests/real_window.py check    # the real window on a hidden screen
 ```

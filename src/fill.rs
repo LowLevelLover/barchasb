@@ -74,9 +74,9 @@ pub fn fill(
                 .any(|(_, cell)| cell.is_empty());
             // Without a value there is no picture, and nothing is drawn.
             image.data = if is_empty {
-                String::new()
+                Default::default()
             } else {
-                read_picture_file(list.folder(), &plain, &shown)?
+                read_picture_file(list.folder(), &plain, &shown)?.into()
             };
         }
         _ => {}

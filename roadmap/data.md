@@ -34,8 +34,8 @@ Build them in this order.
 - `src/dates.rs`: a `Day` is one number; `show_day` (107) writes it in three styles.
 - `Painter` and `Problem` (`src/painter.rs`), `print_labels` (`app/src/commands.rs:189`) with
   the rows and their copies.
-- Window: `ColumnDialog.svelte` for one column, `list.svelte.ts` with the values,
-  `PrintDialog.svelte`, `backend.today()` (`backend.ts:74`).
+- Window: `app/src/list_panel/column_dialog.rs` for one column, `app/src/list.rs` with
+  the values, `app/src/print/`, and the date of the computer in `app/src/commands.rs`.
 
 ## Design of part 1
 
@@ -44,10 +44,10 @@ Build them in this order.
 - **`{now}`** is a new built-in column behind `today`: date and time of the computer. Its
   plain value is `2026-12-26 14:05`, on the label it is `۱۴:۰۵`. A list with a column `now` wins,
   as for `today`.
-- `calculate` gets `now` instead of `today`, as `2026-12-26 14:05`. The window sends it from
-  `backend.ts`.
+- `calculate` gets `now` instead of `today`, as `2026-12-26 14:05`. The window reads it in
+  `app/src/commands.rs`.
 - **When the clock is read:** when the label is opened, after every change, and again when the
-  print window opens (`list.refresh`, `list.svelte.ts:166`). All labels of one print have the same
+  print window opens (`List::refresh`, `app/src/list.rs`). All labels of one print have the same
   time. While nobody does anything, the time on the screen stands still.
 - **A pattern for dates and times.** New field `pattern` of `Column`, empty by default. It says
   how a date is written, `style` says which calendar:
@@ -66,7 +66,7 @@ Build them in this order.
   `hh:nn` in the digits of its calendar.
 - A date in a list keeps its time if it has one (`2026-12-26 14:05`), for `hh` and `nn`. Without
   one they are 00.
-- **Window:** in `ColumnDialog.svelte` the style is a select with ready examples of today's date,
+- **Window:** in `column_dialog.rs` the style is a select with ready examples of today's date,
   in both calendars, and **Own pattern…** (`الگوی دلخواه…`) at the end, which shows a field and
   one line of help.
 
@@ -112,7 +112,7 @@ Build them in this order.
 - **Window:** the dialog for a new column asks first what it is: **Column of the list**
   (`ستون لیست`), **Own value** (`مقدار ثابت`) or **Calculated** (`محاسبه‌شده`). Without a list there
   are only the last two. The button for it stands under the fields of a text or barcode, where
-  columns are inserted (`InsertColumns.svelte`), as **New value…** (`مقدار جدید…`).
+  columns are inserted (`list_panel/insert_columns.rs`), as **New value…** (`مقدار جدید…`).
 
 ### Ask before printing
 
@@ -157,7 +157,7 @@ Build them in this order.
   2. Before the first byte goes to `lp`, the app reads the label file again, puts the new `next`
      into it and writes it with `write_safely`. Only this one number is changed; other unsaved changes
      stay unsaved. In the window, the new number is set in all undo steps, as
-     `#setListFile` does it (`editor.svelte.ts:274`), so undo never brings an old number back.
+     a new name of the list file is set there (`app/src/editor.rs`), so undo never brings an old number back.
   3. If the file has another `next` than the window, somebody else has printed. Nothing is printed:
      `The serial number was changed by another program. Open the label again.`
   4. If the file cannot be written, nothing is printed.
@@ -222,30 +222,30 @@ Part 1:
    `Saturday 26 December 2026`.
 5. `test` An object with `{stock} > 0` is missing on the label with stock 0, and its wrong EAN-13
    does not stop the print there. With stock `x` it is red.
-6. `browser` Page Down to a row where the object is not shown leaves its dashed box, which can be
+6. `window` Page Down to a row where the object is not shown leaves its dashed box, which can be
    selected.
-7. `browser` The print window shows the time at which it was opened.
+7. `window` The print window shows the time at which it was opened.
 
 Part 2:
 
 8. `test` An own value `shop` can be used in the formula `{shop} & "!"`, whatever its name is.
-9. `browser` Two asked values, typed and printed: the job has them. The label is not unsaved, and the
+9. `window` Two asked values, typed and printed: the job has them. The label is not unsaved, and the
    print window opens again with the typed ones.
-10. `browser` With **Print at once with Enter**, three scans send three jobs to the fake `lp`, each
+10. `window` With **Print at once with Enter**, three scans send three jobs to the fake `lp`, each
     with its own value, and the cursor is back in the first field each time.
-11. `browser` A scan that fits no row, or two, prints nothing and says so.
+11. `window` A scan that fits no row, or two, prints nothing and says so.
 
 Part 3:
 
 12. `test` 2 rows with 3 copies each, from 121: the labels have the numbers 121 to 126 in the order
     of the print, for "1 1 2 2" and for "1 2 1 2".
-13. `browser` After the print the file has `next` 127, and the unsaved move of an object is still
+13. `window` After the print the file has `next` 127, and the unsaved move of an object is still
     unsaved and not in the file.
-14. `browser` With a failing fake `lp`, the file has 127 as well, and the message names 121 to 126.
-15. `browser` The file is changed to 200 by hand while the label is open: nothing is printed.
-16. `browser` A folder without the right to write: nothing is printed.
-17. `browser` First number 121 again, 2 labels: `next` stays 127.
-18. `browser` Undo after a print does not bring 121 back.
+14. `window` With a failing fake `lp`, the file has 127 as well, and the message names 121 to 126.
+15. `window` The file is changed to 200 by hand while the label is open: nothing is printed.
+16. `window` A folder without the right to write: nothing is printed.
+17. `window` First number 121 again, 2 labels: `next` stays 127.
+18. `window` Undo after a print does not bring 121 back.
 19. `test` 9999 labels with serial numbers: note the time and the memory. One label of 100 x 60 mm
     is about 105 kB in the job, so the whole job is about 1 GB. If that is too much, the job is sent
     in parts of 500 labels, all checked before the first one.

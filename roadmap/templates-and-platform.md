@@ -21,15 +21,15 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 
 ## What is there today
 
-- **New** opens the window for a new label (part 1): `ui/src/lib/components/new-label/`,
-  `ui/src/lib/sizes.ts` and `src/designs.rs`.
+- **New** opens the window for a new label (part 1): `app/src/new_label/` and
+  `src/designs.rs`.
 - `examples/` has four files. They are not part of the app.
 - `src/main.rs`: `barchasb preview <label.json> <picture.png>` and `barchasb print <label.json>
   <printer> <copies>`. Labels with values are refused (`needs_values`, line 65).
 - `src/list.rs`, `src/columns.rs` and `src/painter.rs` already do everything that a list needs; only
   the app uses them.
 - The release is built for Linux only (`.github/workflows/release.yml`).
-- The tests of the window drive the real app in `cage` with WebKitWebDriver. Both exist only on Linux.
+- The tests of the real window drive it on a hidden screen of `sway`, which exists only on Linux.
 
 ## Design of part 1
 
@@ -96,8 +96,8 @@ barchasb printers
   the library as `src/order.rs`: `print_job(label, values, wanted, fonts) -> Result<Vec<u8>, String>`,
   with `MOST_LABELS`. `Label::open(path)` with the path of the list and `save` move as well, from
   `open_label` and `save_label`.
-- `typed_rows` in Rust does what `typedRows` does in `ui/src/lib/print-order.ts:33`. Both get the same
-  table of test cases, from one JSON file in `tests/data/`.
+- `typed_rows` moves from `app/src/print/order.rs` into the library, so both read typed rows the same
+  way.
 - **Today's date:** the standard library does not know the local time. Take `jiff` 1 (MIT or Unlicense) for it.
 - The arguments are read by hand, about 40 lines, no library.
 - Exit code 0 for printed, 1 for every error, as today.
@@ -108,16 +108,18 @@ barchasb printers
 
 | Place | Today | Then |
 |---|---|---|
-| `src/printer.rs` | `lp`, `lpstat` | macOS has the same programs. Windows: `src/printer_windows.rs` with the `windows` crate (0.62, already in `Cargo.lock` through Tauri): `EnumPrintersW` for the names, then `OpenPrinterW`, `StartDocPrinterW` with the data type `RAW`, `StartPagePrinter`, `WritePrinter`, `EndDocPrinter`. |
-| `ui/src/lib/keys.ts:36` | `event.ctrlKey` | On macOS `event.metaKey`; the button texts say `⌘` there |
-| `TopBar.svelte:31` | the file name behind the last `/` | also behind `\` |
-| `messages-persian.ts:48` | `No such file or directory (os error 2)` | Windows has other sentences. Take the message from `ErrorKind` in one function of the core, so it is the same everywhere |
+| `src/printer.rs` | `lp`, `lpstat` | macOS has the same programs. Windows: `src/printer_windows.rs` with the `windows` crate (0.62): `EnumPrintersW` for the names, then `OpenPrinterW`, `StartDocPrinterW` with the data type `RAW`, `StartPagePrinter`, `WritePrinter`, `EndDocPrinter`. |
+| `app/src/keys.rs` | Ctrl | On macOS the Command key; the button texts say `⌘` there |
+| `app/src/top_bar.rs` | the file name behind the last `/` | also behind `\` |
+| `app/src/texts/messages.rs` | `No such file or directory (os error 2)` | Windows has other sentences. Take the message from `ErrorKind` in one function of the core, so it is the same everywhere |
 | `app/src/main.rs` | | `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]`, else a black window opens as well |
-| `app/tauri.conf.json` | all icons, also `icon.ico` and `icon.icns` | nothing to do. `app/icons/export.mjs` makes them; not `cargo tauri icon`, which would replace the small drawings |
+| `app/icons/` | all icons, also `icon.ico` and `icon.icns` | nothing to do. `app/icons/export.mjs` makes them |
 
-- A double click on a `.barchasb` file: `bundle.fileAssociations` in `tauri.conf.json` does it on both.
-  Windows starts the app with the path, as Linux does (`first_file`, `app/src/commands.rs`). macOS sends
-  `RunEvent::Opened` instead, also to an app that is already open.
+- NSH also draws on Windows (`nsh-platform-windows`) and macOS (`nsh-platform-macos`), so the window
+  needs no other interface. How its apps are packaged: <https://nsh.dev/docs/packaging>.
+- A double click on a `.barchasb` file has to be set up in the packages of both. Windows starts the app
+  with the path, as Linux does (`first_file`, `app/src/main.rs`). macOS does not: it tells the app which
+  file to open, also an app that is already open.
 - Paths in label files are written with `/` on every system, so that a folder with a label and its list
   can be moved between them. Reading takes both.
 - Fonts: `load_system_fonts` works on all three. The label with the built-in font must have the same
@@ -130,20 +132,19 @@ files:
 
 | Runner | Result |
 |---|---|
-| `ubuntu-22.04` | `barchasb-linux-x86_64.tar.gz`, as today |
+| `ubuntu-24.04` | `barchasb-linux-x86_64.tar.gz`, as today |
 | `windows-latest` | `barchasb-windows-setup.exe` (NSIS), and a ZIP with `barchasb.exe` |
 | `macos-latest` | `barchasb-macos-arm64.dmg` and `barchasb-macos-x86_64.dmg` (target `x86_64-apple-darwin`), with the command inside |
 
 - The other two run `cargo test` as well. The tests that need `zbarimg` or the fake `lp` (shell scripts)
   are left out on Windows. The tests of the window stay on Linux.
-- **The programs are not signed.** What the Tauri documents say about that:
+- **The programs are not signed.** What the systems do with such a program:
   - Windows shows a SmartScreen warning for a downloaded program that is not signed. The user can go on.
     With Smart App Control on Windows 11, it cannot be started at all.
-  - macOS needs at least an "ad-hoc" signature on Apple Silicon: `"signingIdentity": "-"`. The user still
+  - macOS needs at least an "ad-hoc" signature on Apple Silicon (`codesign -s -`). The user still
     has to allow the app in **Privacy & Security**. A real signature needs an Apple account for 99 $ a
     year.
   - The README explains both, with the steps to open the program.
-- Windows gets WebView2 from its installer if it is missing (the default of Tauri).
 
 ### How it is tested without the machines
 
