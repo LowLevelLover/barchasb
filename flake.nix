@@ -13,21 +13,18 @@
       barchasb = pkgs.stdenv.mkDerivation (package: {
         pname = "barchasb";
         # Both change after every release: rule 14 in roadmap/README.md.
-        version = "0.6.0";
+        version = "0.7.0";
         src = pkgs.fetchurl {
           url = "https://github.com/LowLevelLover/barchasb/releases/download/v${package.version}/barchasb-linux-x86_64.tar.gz";
-          sha256 = "19783066a09af2acfca239b2a171f4b35406b35530a7eedf162e814906cb4310";
+          sha256 = "41734d165583fb5eea4cbfae07d45e0568a5f9f880e1f882822caee244069a49";
         };
 
         nativeBuildInputs = [
           pkgs.autoPatchelfHook
-          pkgs.wrapGAppsHook3 # collects the GSettings schemas, for file dialogs
+          pkgs.wrapGAppsHook4 # collects the GSettings schemas, for file dialogs
         ];
         buildInputs = [
-          pkgs.webkitgtk_4_1
-          pkgs.gtk3
-          pkgs.libsoup_3
-          pkgs.glib-networking # HTTPS, to ask for a newer release
+          pkgs.gtk4
           pkgs.stdenv.cc.cc.lib
         ];
 
