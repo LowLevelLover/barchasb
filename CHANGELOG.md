@@ -4,7 +4,7 @@ What changed in each version of Barchasb, for the people who use it. The format 
 
 The changelog begins with version 0.5.0. For the versions before it, see the [releases](https://github.com/LowLevelLover/barchasb/releases).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-30
 
 ### Changed
 
@@ -69,6 +69,7 @@ The changelog begins with version 0.5.0. For the versions before it, see the [re
 
 - A long path in an error message no longer runs out of its window.
 
-[Unreleased]: https://github.com/LowLevelLover/barchasb/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/LowLevelLover/barchasb/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/LowLevelLover/barchasb/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/LowLevelLover/barchasb/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/LowLevelLover/barchasb/compare/v0.4.0...v0.5.0
