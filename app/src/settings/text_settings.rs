@@ -138,6 +138,7 @@ fn numbers(state: State, id: u32, object: Memo<Object>) -> impl IntoElement {
         value: move || text_of(object).map_or(0.0, |text| text.size_pt),
         min: 1.0,
         max: f32::INFINITY,
+        length: false,
         on_change: move |size| change(state, id, |text| text.size_pt = size),
     });
     let line_spacing = number_field(NumberField {
@@ -145,6 +146,7 @@ fn numbers(state: State, id: u32, object: Memo<Object>) -> impl IntoElement {
         value: move || text_of(object).map_or(1.0, |text| text.line_spacing),
         min: 0.5,
         max: 3.0,
+        length: false,
         on_change: move |spacing| change(state, id, |text| text.line_spacing = spacing),
     });
     view()

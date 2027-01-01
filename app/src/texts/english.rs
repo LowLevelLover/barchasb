@@ -3,6 +3,8 @@
 use nsh_core::prelude::LayoutDirection;
 
 use super::*;
+use crate::grid::{STEPS_IN, STEPS_MM};
+use crate::unit;
 
 /// The names as they stand inside a sentence.
 fn name_in_sentence(kind: ObjectType) -> &'static str {
@@ -45,6 +47,10 @@ pub static ENGLISH: Texts = Texts {
     direction: LayoutDirection::Ltr,
     other_language: "فارسی",
     number: |number| number.to_string(),
+    with_unit: |name, unit| match unit {
+        Unit::Mm => format!("{name} (mm)"),
+        Unit::Inch => format!("{name} (in)"),
+    },
     message: |message| left_to_right(message.to_string()),
     close: "Close",
     object_names: |kind| match kind {
@@ -66,6 +72,7 @@ pub static ENGLISH: Texts = Texts {
     top_bar: TopBar {
         new: "New (Ctrl+N)",
         open: "Open (Ctrl+O)",
+        recent: "Recent files",
         save: "Save (Ctrl+S)",
         save_as: "Save as",
         save_as_file: "Save as… (Ctrl+Shift+S)",
@@ -76,6 +83,15 @@ pub static ENGLISH: Texts = Texts {
         zoom_out: "Zoom out (Ctrl+minus)",
         fit: "Fit to window (Ctrl+0)",
         zoom: |percent| format!("{percent}%"),
+        grid: "Grid",
+        grid_size: "Grid size",
+        grid_step: |step, unit| match unit {
+            Unit::Mm => format!("{} mm", STEPS_MM[step]),
+            Unit::Inch => {
+                let (top, bottom) = STEPS_IN[step];
+                format!("{top}/{bottom} in")
+            }
+        },
         light_theme: "Light theme",
         dark_theme: "Dark theme",
         list: "List",
@@ -93,7 +109,13 @@ pub static ENGLISH: Texts = Texts {
         own_sizes: "My sizes",
         common_sizes: "Common sizes",
         measure: "Measure your label: the name on the box is often not exact.",
-        size: |width, height| format!("{width} × {height}"),
+        size: |width, height, unit| {
+            format!(
+                "{} × {}",
+                unit::value(width, unit),
+                unit::value(height, unit)
+            )
+        },
         delete_size: |name| format!("Delete the size {name}"),
         empty: "Empty",
         designs: |name| match name {
@@ -122,14 +144,17 @@ pub static ENGLISH: Texts = Texts {
     },
     settings: Settings {
         label: "Label",
-        width: "Width (mm)",
-        height: "Height (mm)",
-        gap: "Gap (mm)",
+        width: "Width",
+        height: "Height",
+        gap: "Gap",
         turn_label: "Turn label",
         save_size: "Save this size…",
+        unit: "Unit",
+        mm: "mm",
+        inch: "inch",
         lock_aspect: "Lock aspect ratio",
-        x: "X (mm)",
-        y: "Y (mm)",
+        x: "X",
+        y: "Y",
         several: |count| format!("{count} objects selected"),
         group: |count| format!("Group of {count} objects"),
         align_start: "Align left",
@@ -197,8 +222,8 @@ pub static ENGLISH: Texts = Texts {
         see_through: "See-through",
         white: "White",
         black: "Black",
-        line: "Line (mm)",
-        corner: "Corner (mm)",
+        line: "Line",
+        corner: "Corner",
         picture: "Picture",
         one_picture: "One picture",
         from_list: "From the list",
@@ -403,8 +428,8 @@ pub static ENGLISH: Texts = Texts {
         darkness_as_is: "Darkness: as in the printer",
         speed: "Speed (inches per second)",
         speed_as_is: "Speed: as in the printer",
-        shift_right: "Shift right (mm)",
-        shift_down: "Shift down (mm)",
+        shift_right: "Shift right",
+        shift_down: "Shift down",
         shift_hint: "Right and down are meant with the edge that comes out of the printer first \
                      at the top. A shift below 0 goes left or up.",
         cancel: "Cancel",

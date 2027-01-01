@@ -15,8 +15,8 @@ use crate::helpers::*;
 /// x and y of the one selected object.
 fn position(app: &Headless) -> (String, String) {
     (
-        value(app, words().settings.x),
-        value(app, words().settings.y),
+        value(app, &mm(words().settings.x)),
+        value(app, &mm(words().settings.y)),
     )
 }
 
@@ -24,8 +24,8 @@ fn position(app: &Headless) -> (String, String) {
 fn rectangle() -> Headless {
     let mut app = start();
     add(&mut app, Rectangle);
-    set_number(&mut app, words().settings.x, "10");
-    set_number(&mut app, words().settings.y, "10");
+    set_number(&mut app, &mm(words().settings.x), "10");
+    set_number(&mut app, &mm(words().settings.y), "10");
     app
 }
 
@@ -149,15 +149,15 @@ fn a_picture_keeps_its_shape_and_can_be_replaced_and_made_of_dots() {
     app.wait_for_within(&format!("text:{}", s.replace_picture), WAIT)
         .unwrap();
     // 30 mm, in the middle of the 100 x 60 mm label.
-    let place = [s.x, s.y, s.width, s.height].map(|name| value(&app, name));
+    let place = [s.x, s.y, s.width, s.height].map(|name| value(&app, &mm(name)));
     assert_eq!(place, ["35", "15", "30", "30"]);
     press(&mut app, s.dots);
     app.on_open_dialog(vec![repository().join("app/icons/32x32.png")])
         .unwrap();
     press_words(&mut app, s.replace_picture);
     // A new picture is locked, so the height follows the width.
-    set_number(&mut app, s.width, "20");
-    assert_eq!(value(&app, s.height), "20");
+    set_number(&mut app, &mm(s.width), "20");
+    assert_eq!(value(&app, &mm(s.height)), "20");
     let label = now(&mut app);
     let Object::Image(image) = &label.objects[0] else {
         panic!("{:?}", label.objects[0]);
@@ -236,7 +236,10 @@ fn image_offers_a_column_with_a_list_and_asks_for_a_file_without_one() {
     see(&mut app, s.one_picture);
     press_words(&mut app, s.from_list);
     see(&mut app, &(words().object_error)(Image, "has no picture."));
-    assert_eq!([value(&app, s.width), value(&app, s.height)], ["20", "20"]);
+    assert_eq!(
+        [value(&app, &mm(s.width)), value(&app, &mm(s.height))],
+        ["20", "20"]
+    );
     press(&mut app, &(words().insert.value)("photo"));
     assert_eq!(value(&app, s.picture_file), "{photo}");
     gone(
@@ -338,7 +341,7 @@ fn everything_can_be_undone_and_redone_step_by_step() {
         |app| key(app, "left"),
         |app| key(app, "ctrl+d"),
         |app| press(app, words().settings.rotate),
-        |app| set_number(app, words().settings.width, "33"),
+        |app| set_number(app, &mm(words().settings.width), "33"),
         |app| {
             key(app, "ctrl+a");
             press(app, words().settings.align_start);
@@ -460,13 +463,16 @@ fn another_language_keeps_the_label_the_selection_and_undo() {
 
 #[test]
 fn numbers_are_shown_and_typed_in_persian_and_the_file_holds_normal_ones() {
+    use barchasb_app::unit::Unit;
     let mut app = start_with(None, &[("language", "fa")]);
     add_in(&mut app, Rectangle);
     let s = &PERSIAN.settings;
-    set_number(&mut app, s.x, "۱۲٫۵");
-    set_number(&mut app, s.line, "1.5");
-    assert_eq!(value(&app, s.x), "۱۲٫۵");
-    assert_eq!(value(&app, s.line), "۱٫۵");
+    let x_fa = with_unit(&PERSIAN, s.x, Unit::Mm);
+    let line_fa = with_unit(&PERSIAN, s.line, Unit::Mm);
+    set_number(&mut app, &x_fa, "۱۲٫۵");
+    set_number(&mut app, &line_fa, "1.5");
+    assert_eq!(value(&app, &x_fa), "۱۲٫۵");
+    assert_eq!(value(&app, &line_fa), "۱٫۵");
     let file = scratch().join("numbers.json");
     app.on_save_dialog(Some(file.clone())).unwrap();
     press(&mut app, PERSIAN.top_bar.save);
@@ -582,8 +588,8 @@ fn an_empty_clipboard_and_texts_of_other_programs_are_left_alone() {
 fn two() -> Headless {
     let mut app = rectangle();
     add(&mut app, Qr);
-    set_number(&mut app, words().settings.x, "60");
-    set_number(&mut app, words().settings.y, "30");
+    set_number(&mut app, &mm(words().settings.x), "60");
+    set_number(&mut app, &mm(words().settings.y), "30");
     app
 }
 
@@ -684,7 +690,7 @@ fn copy_and_cut_without_a_selection_leave_the_clipboard_and_the_label_alone() {
 #[test]
 fn a_text_of_another_window_gets_the_defaults_and_fits_a_smaller_label() {
     let mut app = start();
-    set_number(&mut app, words().settings.width, "50");
+    set_number(&mut app, &mm(words().settings.width), "50");
     let text = serde_json::json!([{"type": "text", "x_mm": 5, "y_mm": 5, "width_mm": 90,
         "height_mm": 10, "text": "{price}", "size_pt": 12}]);
     paste_text(&mut app, &ours(text));
@@ -1095,7 +1101,10 @@ fn one_turn_swaps_the_sides_undo_takes_it_back_and_four_turns_change_nothing() {
     key(&mut app, "escape");
     let before = now(&mut app);
     press_words(&mut app, s.turn_label);
-    assert_eq!([value(&app, s.width), value(&app, s.height)], ["60", "100"]);
+    assert_eq!(
+        [value(&app, &mm(s.width)), value(&app, &mm(s.height))],
+        ["60", "100"]
+    );
     undo(&mut app);
     assert_eq!(now(&mut app), before);
     for _ in 0..4 {
@@ -1150,9 +1159,9 @@ fn choosing_a_font_leaves_the_list_so_ctrl_z_then_undoes_the_font() {
     key(&mut app, "ctrl+y");
     shows_font(&mut app, &other);
     // Enter leaves a number field, so an arrow then moves the object.
-    set_number(&mut app, s.x, "10");
+    set_number(&mut app, &mm(s.x), "10");
     key(&mut app, "right");
-    assert_eq!(value(&app, s.x), "10.5");
+    assert_eq!(value(&app, &mm(s.x)), "10.5");
 }
 
 #[test]
@@ -1322,4 +1331,21 @@ fn deleting_the_last_object_with_a_problem_and_printing_at_once_does_not_crash()
     app.back().unwrap();
     gone(&mut app, &format!("text:{}", words().print.printed_so_far));
     assert!(now(&mut app).objects.is_empty());
+}
+
+#[test]
+fn arrow_keys_keep_half_and_five_mm_steps_with_grid_on_and_in_inches() {
+    let mut app = rectangle();
+    let s = &words().settings;
+    press(&mut app, words().top_bar.grid);
+    app.wait_for_within("id:grid", WAIT).unwrap();
+    key(&mut app, "escape");
+    press(&mut app, s.inch);
+    // Select the rectangle again and nudge with arrows.
+    app.press("id:canvas >> role:button[Rectangle]").unwrap();
+    key(&mut app, "right");
+    key(&mut app, "shift+down");
+    let area = *now(&mut app).objects[0].area();
+    assert!((area.x_mm - 10.5).abs() < 1e-3, "{}", area.x_mm);
+    assert!((area.y_mm - 15.0).abs() < 1e-3, "{}", area.y_mm);
 }

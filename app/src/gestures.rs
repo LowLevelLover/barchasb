@@ -271,6 +271,12 @@ pub fn move_to(state: State, dx: f32, dy: f32, alt: bool) {
     let free = Snapping {
         lines: &no_lines,
         reach: 0.0,
+        grid: None,
+    };
+    let grid = if alt {
+        None
+    } else {
+        state.grid.step_mm_untracked(state.unit.get_untracked())
     };
     let label = state.editor.label.get_untracked();
     batch(|| match &mut gesture {
@@ -292,6 +298,7 @@ pub fn move_to(state: State, dx: f32, dy: f32, alt: bool) {
             let to = Snapping {
                 lines: if alt { &no_lines } else { lines },
                 reach,
+                grid,
             };
             let (shown_x, shown_y, _) = snap_move(start, dx, dy, free, &label);
             let (x, y, guides) = snap_move(start, dx, dy, to, &label);
@@ -319,6 +326,7 @@ pub fn move_to(state: State, dx: f32, dy: f32, alt: bool) {
             let (snapped, guides) = resized(Snapping {
                 lines: if alt { &no_lines } else { lines },
                 reach,
+                grid,
             });
             live.show_guides(&guides, scale);
             *landing = Some(snapped);

@@ -47,6 +47,7 @@ icons! {
     Ellipsis = "ellipsis",
     FilePlus = "file-plus",
     FolderOpen = "folder-open",
+    Grid3x3 = "grid-3x3",
     Group = "group",
     Image = "image",
     Italic = "italic",

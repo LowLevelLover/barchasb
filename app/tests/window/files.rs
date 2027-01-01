@@ -220,7 +220,7 @@ fn nothing_is_asked_after_undo_back_to_the_saved_label() {
     let mut app = start();
     add(&mut app, Qr);
     save_as(&mut app, &scratch().join("same.json"));
-    set_number(&mut app, words().settings.x, "3");
+    set_number(&mut app, &mm(words().settings.x), "3");
     wait_marked(&mut app);
     press(&mut app, words().top_bar.undo);
     gone(&mut app, &format!("label:{}", words().top_bar.unsaved));
@@ -455,4 +455,94 @@ fn every_kind_of_object_can_be_added_and_is_drawn_without_an_error() {
             Image
         ]
     );
+}
+
+#[test]
+fn recent_files_keep_last_eight_open_without_dialog_ask_when_unsaved_drop_missing_and_persist() {
+    use nsh_testing::MemoryStorage;
+
+    let own = scratch();
+    let storage = MemoryStorage::new([("language".to_string(), "en".to_string())]);
+    let mut app = start_keeping(storage.clone());
+    let recent_btn = format!("label:{}", words().top_bar.recent);
+    // Disabled when empty.
+    assert_eq!(app.screen().enabled(&recent_btn), Ok(false));
+
+    // Save 9 files so only files 2..=9 remain, newest first.
+    let mut paths = Vec::new();
+    for i in 1..=9 {
+        let path = own.join(format!("recent-{i}.json"));
+        save_as(&mut app, &path);
+        paths.push(path);
+    }
+    until_on(&mut app, &recent_btn);
+    press(&mut app, words().top_bar.recent);
+    for i in 2..=9 {
+        see(&mut app, &format!("recent-{i}.json"));
+    }
+    assert!(!app.shows("recent-1.json"));
+    let menu_text = app.screen().texts().join("\n");
+    let pos_9 = menu_text.find("recent-9.json").unwrap();
+    let pos_2 = menu_text.find("recent-2.json").unwrap();
+    assert!(pos_9 < pos_2, "newest first: {menu_text}");
+    app.back().unwrap();
+
+    // Opening from recent skips the file dialog.
+    let requests_before = app.screen().file_requests().len();
+    press(&mut app, words().top_bar.recent);
+    press_words(&mut app, "recent-3.json");
+    see(&mut app, "recent-3.json");
+    assert_eq!(app.screen().file_requests().len(), requests_before);
+
+    // Opening from recent with unsaved changes still asks (Cancel keeps, Discard opens).
+    add(&mut app, Qr);
+    wait_marked(&mut app);
+    press(&mut app, words().top_bar.recent);
+    press_words(&mut app, "recent-4.json");
+    see(&mut app, title());
+    press_words(&mut app, words().unsaved.cancel);
+    gone(&mut app, &format!("text:{}", title()));
+    assert!(marked(&app));
+    see(&mut app, "recent-3.json");
+
+    press(&mut app, words().top_bar.recent);
+    press_words(&mut app, "recent-4.json");
+    see(&mut app, title());
+    press_words(&mut app, words().unsaved.discard);
+    see(&mut app, "recent-4.json");
+    assert!(!marked(&app));
+
+    add(&mut app, Line);
+    wait_marked(&mut app);
+    press(&mut app, words().top_bar.recent);
+    press_words(&mut app, "recent-3.json");
+    see(&mut app, title());
+    press_words(&mut app, words().unsaved.save);
+    see(&mut app, "recent-3.json");
+    assert!(!marked(&app));
+    wait(&mut app, "saved recent-4", |_| {
+        count(&label_in(&paths[3])) == 1
+    });
+
+    // Deleting a file and clicking it in recent shows the error and removes it.
+    std::fs::remove_file(&paths[4]).unwrap(); // recent-5.json
+    press(&mut app, words().top_bar.recent);
+    press_words(&mut app, "recent-5.json");
+    see(&mut app, words().files.problem);
+    press_words(&mut app, words().files.ok);
+    gone(&mut app, &format!("text:{}", words().files.problem));
+    press(&mut app, words().top_bar.recent);
+    assert!(!app.shows("recent-5.json"));
+    app.back().unwrap();
+
+    // Persists across restart.
+    wait(&mut app, "recent files stored", |_| {
+        storage.entries().contains_key("recent")
+    });
+    drop(app);
+    let mut app = start_keeping(storage);
+    until_on(&mut app, &recent_btn);
+    press(&mut app, words().top_bar.recent);
+    see(&mut app, "recent-4.json");
+    assert!(!app.shows("recent-5.json"));
 }

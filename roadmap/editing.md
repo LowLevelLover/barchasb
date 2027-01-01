@@ -9,7 +9,7 @@ Read [the rules for every part](README.md#rules-for-every-part) first.
 |---|---|---|
 | 1 | White that covers, order, clipboard. **Done** | `/agent-team Build part 1 of roadmap/editing.md, 2 review rounds` |
 | 2 | Lock, objects that are not printed, flip. **Done** | `/agent-team Build part 2 of roadmap/editing.md, 1 review round` |
-| 3 | Recent files, grid, inches | `/agent-team Build part 3 of roadmap/editing.md, 1 review round` |
+| 3 | Recent files, grid, inches. **Done** | `/agent-team Build part 3 of roadmap/editing.md, 1 review round` |
 
 ## Features
 
@@ -290,4 +290,4 @@ Part 3:
 1. Part 1: should Ctrl+V with a normal text on the clipboard make a new text object?
    Answered: no.
 2. Part 3: is the smallest step of the arrow keys fine as it is (0.5 mm), also with a
-   grid? Recommended: yes.
+   grid? Answered: yes.

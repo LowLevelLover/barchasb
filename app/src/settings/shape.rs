@@ -73,6 +73,7 @@ pub fn shape(state: State, id: u32, object: Memo<Object>) -> impl IntoElement {
         value: move || object.with(line_mm),
         min: 0.1,
         max: f32::INFINITY,
+        length: true,
         on_change: move |mm| {
             state.editor.change_object(id, |object| match object {
                 Object::Rectangle(r) => r.line_mm = mm,
@@ -88,6 +89,7 @@ pub fn shape(state: State, id: u32, object: Memo<Object>) -> impl IntoElement {
             value: move || object.with(corner_mm).unwrap_or_default(),
             min: 0.0,
             max: f32::INFINITY,
+            length: true,
             on_change: move |mm| {
                 state.editor.change_object(id, |object| {
                     if let Object::Rectangle(r) = object {

@@ -4,6 +4,7 @@
 //! The canvas scrolls in both directions, so it keeps its own offset. The label
 //! is never mirrored: x runs from the left.
 
+mod grid;
 mod marks;
 mod motion;
 mod object;
@@ -497,6 +498,7 @@ fn label(canvas: Canvas) -> View {
         .test_id("label")
         .bind_scale(&canvas.label_in.0)
         .bind_opacity(&canvas.label_in.1)
+        .child(grid::grid(canvas))
         .child(pictures)
         .child(boxes)
         // A frame moves with its group: that of a locked one stays.

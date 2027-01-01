@@ -172,6 +172,11 @@ fn the_font_box_and_choices_have_names_and_the_titles_of_the_settings_are_headin
             &[s.label],
             "the headings of the label",
         );
+        says(
+            named(&tree(&mut app), Toolbar),
+            &[s.unit],
+            "the unit choice of the label",
+        );
 
         press(&mut app, &(w.add_bar)(Text));
         let nodes = tree(&mut app);

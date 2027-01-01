@@ -152,7 +152,7 @@ fn press(state: State, name: &str, ctrl: bool, shift: bool) {
     if ctrl {
         match name {
             "n" => return files::ask_new_label(state),
-            "o" => return files::open_label(state),
+            "o" => return files::open_label(state, None),
             "s" if shift => return files::save_as(state),
             "s" => return files::save(state),
             "p" => return files::ask_print(state),

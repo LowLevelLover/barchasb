@@ -52,6 +52,7 @@ fn place_field(
         value: move || object.with(|object| read(object.area())),
         min: f32::NEG_INFINITY,
         max: f32::INFINITY,
+        length: true,
         on_change: move |number| {
             let edit = |object: &mut Object| write(object.area_mut(), number);
             state.editor.change_object(id, edit);
@@ -73,6 +74,7 @@ fn size_field(
         value: move || object.with(|object| read(object.area())),
         min: f32::NEG_INFINITY,
         max: f32::INFINITY,
+        length: true,
         on_change: move |number| {
             // The size of the label is needed while one of its objects changes.
             let size = state.editor.label.get_untracked();

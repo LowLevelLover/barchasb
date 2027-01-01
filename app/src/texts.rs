@@ -14,6 +14,7 @@ pub use english::ENGLISH;
 pub use persian::PERSIAN;
 
 use crate::objects::ObjectType;
+use crate::unit::Unit;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Language {
@@ -79,6 +80,8 @@ pub struct Texts {
     /// The button for the other language, in that language.
     pub other_language: &'static str,
     pub number: fn(&dyn Display) -> String,
+    /// A length field title with the chosen unit after it.
+    pub with_unit: fn(&str, Unit) -> String,
     /// A message of the app itself, which is always in English.
     pub message: fn(&str) -> String,
     pub close: &'static str,
@@ -112,6 +115,7 @@ pub struct Canvas {
 pub struct TopBar {
     pub new: &'static str,
     pub open: &'static str,
+    pub recent: &'static str,
     pub save: &'static str,
     pub save_as: &'static str,
     pub save_as_file: &'static str,
@@ -122,6 +126,9 @@ pub struct TopBar {
     pub zoom_out: &'static str,
     pub fit: &'static str,
     pub zoom: fn(i32) -> String,
+    pub grid: &'static str,
+    pub grid_size: &'static str,
+    pub grid_step: fn(usize, Unit) -> String,
     pub light_theme: &'static str,
     pub dark_theme: &'static str,
     pub list: &'static str,
@@ -140,7 +147,7 @@ pub struct NewLabel {
     pub own_sizes: &'static str,
     pub common_sizes: &'static str,
     pub measure: &'static str,
-    pub size: fn(f32, f32) -> String,
+    pub size: fn(f32, f32, Unit) -> String,
     pub delete_size: fn(&str) -> String,
     pub empty: &'static str,
     /// The ready-made designs, by their name without the language.
@@ -170,6 +177,9 @@ pub struct Settings {
     pub gap: &'static str,
     pub turn_label: &'static str,
     pub save_size: &'static str,
+    pub unit: &'static str,
+    pub mm: &'static str,
+    pub inch: &'static str,
     pub lock_aspect: &'static str,
     pub x: &'static str,
     pub y: &'static str,

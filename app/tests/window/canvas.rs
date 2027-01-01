@@ -41,8 +41,8 @@ impl Canvas {
         key(&mut self.app, "escape");
         add(&mut self.app, object_type);
         let s = &words().settings;
-        for (name, mm) in [(s.width, width), (s.height, height), (s.x, x), (s.y, y)] {
-            set_number(&mut self.app, name, &mm.to_string());
+        for (name, value) in [(s.width, width), (s.height, height), (s.x, x), (s.y, y)] {
+            set_number(&mut self.app, &mm(name), &value.to_string());
         }
     }
 
@@ -590,7 +590,7 @@ fn a_typed_width_is_there_when_a_handle_is_pulled_at_once() {
     c.place(Rectangle, 30.0, 20.0, 40.0, 20.0);
     // Measured now: it saves the label, which leaves the field.
     let by = c.by(-5.0, 0.0);
-    fill(&mut c.app, words().settings.width, "50");
+    fill(&mut c.app, &mm(words().settings.width), "50");
     c.app.hold_keys("alt", true).unwrap();
     c.app
         .drag("id:handle-e", by, DragOptions::default())
@@ -633,4 +633,92 @@ fn the_wheel_does_nothing_while_something_is_dragged() {
         let now = app.screen().layout("id:label").unwrap().unwrap().bounds;
         now.size.width.0 > before.size.width.0 + 1.0
     });
+}
+
+#[test]
+fn grid_toggles_shows_steps_in_active_unit_persists_and_snaps_move_and_resize() {
+    use barchasb_app::unit::Unit;
+    use nsh_testing::MemoryStorage;
+
+    let storage = MemoryStorage::new([("language".to_string(), "en".to_string())]);
+    let mut app = start_keeping(storage.clone());
+    let file = scratch().join("grid.json");
+    save_as(&mut app, &file);
+    let t = &words().top_bar;
+
+    assert!(!app.screen().matches("id:grid").unwrap());
+    press(&mut app, t.grid);
+    app.wait_for_within("id:grid", WAIT).unwrap();
+
+    // Step menu lists 1, 2, 5, 10 mm and updates check mark.
+    press(&mut app, t.grid_size);
+    for step in 0..4 {
+        see(&mut app, &(t.grid_step)(step, Unit::Mm));
+    }
+    press_words(&mut app, &(t.grid_step)(3, Unit::Mm));
+    press(&mut app, t.grid_size);
+    assert_eq!(
+        app.screen()
+            .accessibility_state(&format!(
+                "role:menuitemradio[{}]",
+                (t.grid_step)(3, Unit::Mm)
+            ))
+            .unwrap()
+            .checked,
+        Some(nsh_core::Checked::True)
+    );
+    app.back().unwrap();
+
+    // Switching unit to inch changes step menu labels to fractions of an inch.
+    press(&mut app, words().settings.inch);
+    press(&mut app, t.grid_size);
+    for step in 0..4 {
+        see(&mut app, &(t.grid_step)(step, Unit::Inch));
+    }
+    app.back().unwrap();
+
+    // Turning off, picking a step turns grid back on.
+    press(&mut app, words().settings.mm);
+    press(&mut app, t.grid);
+    gone(&mut app, "id:grid");
+    press(&mut app, t.grid_size);
+    press_words(&mut app, &(t.grid_step)(2, Unit::Mm)); // 5 mm
+    app.wait_for_within("id:grid", WAIT).unwrap();
+
+    // Persists across restart.
+    wait(&mut app, "grid stored", |_| {
+        storage.entries().contains_key("grid")
+    });
+    drop(app);
+    let app = start_keeping(storage);
+    assert!(app.screen().matches("id:grid").unwrap());
+    drop(app);
+
+    // Dragging & resizing snap to the 5 mm grid (lines take priority; Alt disables both).
+    let mut c = Canvas::new();
+    press(&mut c.app, t.grid);
+    c.app.wait_for_within("id:grid", WAIT).unwrap();
+    c.place(Ellipse, 52.6, 3.0, 20.0, 4.0);
+    c.place(Rectangle, 10.0, 10.0, 20.0, 10.0);
+
+    // Dropped at 12.2 mm -> lands on 10 mm grid line.
+    c.drag(&object(Rectangle), 2.2, 0.0, "");
+    assert_eq!(c.boxed(1)[0], 10.0);
+
+    // With Alt held -> lands near 12.2 mm (grid disabled).
+    c.drag(&object(Rectangle), 2.2, 0.0, "alt");
+    assert!((c.boxed(1)[0] - 12.2).abs() < 0.3, "{:?}", c.boxed(1));
+    press(&mut c.app, t.undo);
+
+    // Near the edge of the other object (52.6 mm) -> snaps to 52.6 mm, not 55 mm.
+    c.drag(&object(Rectangle), 42.2, 0.0, "");
+    assert!((c.boxed(1)[0] - 52.6).abs() < 1e-3, "{:?}", c.boxed(1));
+    press(&mut c.app, t.undo);
+
+    // Resizing snaps to 5 mm grid; Alt disables snapping.
+    c.drag("id:handle-e", 7.2, 0.0, "");
+    assert_eq!(c.boxed(1)[2], 25.0);
+    press(&mut c.app, t.undo);
+    c.drag("id:handle-e", 7.2, 0.0, "alt");
+    assert!((c.boxed(1)[2] - 27.2).abs() < 0.3, "{:?}", c.boxed(1));
 }

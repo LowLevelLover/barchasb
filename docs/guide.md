@@ -68,6 +68,19 @@ window and is not on paper. **Flip left to right** and **Flip top to bottom**
 mirror one object. A barcode or QR code cannot be flipped, because no scanner
 could read it.
 
+The arrow beside **Open** lists up to 8 recently opened or saved files; a file
+that is no longer there shows the usual error and leaves the list. The **Grid**
+button beside the zoom switches a helper grid on or off, and its arrow chooses
+the step: 1, 2, 5 or 10 mm (or 1/16, 1/8, 1/4, 1/2 in). When the grid is on,
+moving and resizing snap to lines of the label or other objects first, or else
+to the grid; **Alt** switches snapping off. The grid is only for the window and
+is never printed.
+
+When nothing is selected, **Unit** in the settings of the label switches lengths
+between **mm** and **inch** (with 3 digits after the point). Files and the
+command always stay in millimetres, and the arrow keys keep their steps (0.5 mm,
+or 5 mm with **Shift**).
+
 Below the field of a text are its settings. Beside the weight are **Italic** and
 **Underline**. **Line spacing** says how far the lines are apart. **Alignment**
 can be **Automatic**, **Left**, **Centre**, **Right** or **Justify** (stretching

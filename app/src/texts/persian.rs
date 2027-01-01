@@ -7,6 +7,8 @@ use nsh_core::prelude::LayoutDirection;
 
 use super::messages::{in_persian, isolated};
 use super::*;
+use crate::grid::{STEPS_IN, STEPS_MM};
+use crate::unit;
 
 /// A key, which stays in one piece inside the brackets.
 macro_rules! key {
@@ -37,6 +39,10 @@ pub static PERSIAN: Texts = Texts {
     direction: LayoutDirection::Rtl,
     other_language: "English",
     number,
+    with_unit: |name, unit| match unit {
+        Unit::Mm => format!("{name} (میلی‌متر)"),
+        Unit::Inch => format!("{name} (اینچ)"),
+    },
     message: in_persian,
     close: "بستن",
     object_names: |kind| match kind {
@@ -58,6 +64,7 @@ pub static PERSIAN: Texts = Texts {
     top_bar: TopBar {
         new: concat!("برچسب جدید ", key!("Ctrl+N")),
         open: concat!("باز کردن ", key!("Ctrl+O")),
+        recent: "فایل‌های اخیر",
         save: concat!("ذخیره ", key!("Ctrl+S")),
         save_as: "ذخیره با نام دیگر",
         save_as_file: concat!("ذخیره با نام دیگر… ", key!("Ctrl+Shift+S")),
@@ -68,6 +75,15 @@ pub static PERSIAN: Texts = Texts {
         zoom_out: concat!("کوچک‌تر دیدن ", key!("Ctrl+-")),
         fit: concat!("هم‌اندازهٔ پنجره ", key!("Ctrl+0")),
         zoom: |percent| format!("{}٪", number(&percent)),
+        grid: "شبکه",
+        grid_size: "اندازهٔ شبکه",
+        grid_step: |step, unit| match unit {
+            Unit::Mm => format!("{} میلی‌متر", number(&STEPS_MM[step])),
+            Unit::Inch => {
+                let (top, bottom) = STEPS_IN[step];
+                format!("{}/{} اینچ", number(&top), number(&bottom))
+            }
+        },
         light_theme: "حالت روشن",
         dark_theme: "حالت تیره",
         list: "لیست",
@@ -90,7 +106,13 @@ pub static PERSIAN: Texts = Texts {
         own_sizes: "اندازه‌های من",
         common_sizes: "اندازه‌های رایج",
         measure: "برچسب خود را اندازه بگیرید: عدد روی جعبه همیشه دقیق نیست.",
-        size: |width, height| format!("{} × {}", number(&width), number(&height)),
+        size: |width, height, unit| {
+            format!(
+                "{} × {}",
+                number(&unit::value(width, unit)),
+                number(&unit::value(height, unit))
+            )
+        },
         delete_size: |name| format!("حذف اندازهٔ {}", isolated(name)),
         empty: "خالی",
         designs: |name| match name {
@@ -119,14 +141,17 @@ pub static PERSIAN: Texts = Texts {
     },
     settings: Settings {
         label: "برچسب",
-        width: "عرض (میلی‌متر)",
-        height: "ارتفاع (میلی‌متر)",
-        gap: "فاصلهٔ دو برچسب (میلی‌متر)",
+        width: "عرض",
+        height: "ارتفاع",
+        gap: "فاصلهٔ دو برچسب",
         turn_label: "چرخاندن برچسب",
         save_size: "ذخیرهٔ این اندازه…",
+        unit: "واحد",
+        mm: "میلی‌متر",
+        inch: "اینچ",
         lock_aspect: "قفل نسبت عرض و ارتفاع",
-        x: "از چپ (میلی‌متر)",
-        y: "از بالا (میلی‌متر)",
+        x: "از چپ",
+        y: "از بالا",
         several: |count| format!("{} مورد انتخاب شده", number(&count)),
         group: |count| format!("گروه با {} مورد", number(&count)),
         align_start: "چسباندن به چپ",
@@ -196,8 +221,8 @@ pub static PERSIAN: Texts = Texts {
         see_through: "شفاف",
         white: "سفید",
         black: "سیاه",
-        line: "خط (میلی‌متر)",
-        corner: "گردی گوشه (میلی‌متر)",
+        line: "خط",
+        corner: "گردی گوشه",
         picture: "تصویر",
         one_picture: "یک تصویر",
         from_list: "از روی لیست",
@@ -412,8 +437,8 @@ pub static PERSIAN: Texts = Texts {
         darkness_as_is: "پررنگی: همان تنظیم چاپگر",
         speed: "سرعت (اینچ در ثانیه)",
         speed_as_is: "سرعت: همان تنظیم چاپگر",
-        shift_right: "جابه‌جایی به راست (میلی‌متر)",
-        shift_down: "جابه‌جایی به پایین (میلی‌متر)",
+        shift_right: "جابه‌جایی به راست",
+        shift_down: "جابه‌جایی به پایین",
         shift_hint: "راست و پایین یعنی وقتی لبه‌ای که اول از چاپگر بیرون می‌آید بالا باشد. عدد \
                      کمتر از ۰ به چپ یا بالا می‌برد.",
         cancel: "انصراف",

@@ -14,6 +14,7 @@ use crate::fields::leave_if_typing;
 use crate::numbers::{parse_number, show_number};
 use crate::state::state;
 use crate::texts::texts;
+use crate::unit;
 
 /// A line of text to type in. `on_change` gets the text after every key.
 pub fn text_field(
@@ -275,6 +276,7 @@ pub struct NumberField<V, C> {
     pub value: V,
     pub min: f32,
     pub max: f32,
+    pub length: bool,
     pub on_change: C,
 }
 
@@ -302,13 +304,27 @@ where
         value,
         min,
         max,
+        length,
         on_change,
     } = field;
     let state = state();
+    let title = move || {
+        if length {
+            SharedString::from((texts().with_unit)(label, state.unit.get()))
+        } else {
+            SharedString::from(label)
+        }
+    };
     let value = Rc::new(value);
     let shown = {
         let value = value.clone();
-        move || show_number(f64::from(value()))
+        move || {
+            if length {
+                unit::shown(value(), state.unit.get())
+            } else {
+                show_number(f64::from(value()))
+            }
+        }
     };
     // What is in the field: the value, until the user types.
     let typed = signal(shown.clone()());
@@ -323,7 +339,12 @@ where
         if let Some(number) = parse_number(&text)
             && text != before
         {
-            on_change((number as f32).clamp(min, max));
+            let raw = if length {
+                unit::to_mm(number, state.unit.get_untracked())
+            } else {
+                number as f32
+            };
+            on_change(raw.clamp(min, max));
         }
         // The label may have corrected the number, or it was none: show what holds now.
         typed.set(untracked(&shown));
@@ -334,10 +355,10 @@ where
     let select_once = stored(auto_focus);
     let commit_late = commit.clone();
     label_above(
-        label,
+        title,
         text_field(move || typed.get(), move |text| typed.set(text.to_owned()))
             .ltr()
-            .label(label)
+            .label(title)
             .element_ref(&input)
             .auto_focus(auto_focus)
             .on_focus(move || {

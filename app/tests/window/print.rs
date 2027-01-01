@@ -973,3 +973,40 @@ fn what_was_printed_so_far_can_be_scrolled_to_the_oldest_print() {
         .expect("the lines scroll");
     assert_eq!(outside_now(&app), None);
 }
+
+#[test]
+fn turning_the_grid_on_does_not_change_what_is_printed() {
+    let _one = alone();
+    let mut app = start();
+    add(&mut app, Text);
+    fill(&mut app, words().settings.text, "grid check");
+    open_print(&mut app);
+    nothing_sent();
+    print(&mut app, 1);
+    let end = Instant::now() + WAIT;
+    while sent().is_none() {
+        assert!(Instant::now() < end, "nothing was sent without grid");
+        app.wait(Duration::from_millis(10)).unwrap();
+    }
+    window_closed(&mut app);
+    let without_grid = sent().expect("job without grid");
+
+    press(&mut app, words().top_bar.grid);
+    app.wait_for_within("id:grid", WAIT).unwrap();
+    open_print(&mut app);
+    nothing_sent();
+    print(&mut app, 1);
+    let end = Instant::now() + WAIT;
+    while sent().is_none() {
+        assert!(Instant::now() < end, "nothing was sent with grid");
+        app.wait(Duration::from_millis(10)).unwrap();
+    }
+    window_closed(&mut app);
+    let with_grid = sent().expect("job with grid");
+    assert!(
+        with_grid == without_grid,
+        "printed bytes differed ({} vs {} bytes)",
+        with_grid.len(),
+        without_grid.len()
+    );
+}

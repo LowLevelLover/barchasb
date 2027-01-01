@@ -1,5 +1,5 @@
 //! The choices of the user that the window remembers: `language`, `theme`,
-//! `sizes`, `last-size`, `last-font` and `printer`.
+//! `sizes`, `last-size`, `last-font`, `printer`, `unit`, `grid` and `recent`.
 
 use nsh_core::storage::Storage;
 

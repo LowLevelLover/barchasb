@@ -195,14 +195,21 @@ pub fn ask_name(state: State, what: Naming) {
     state.files.naming.set(Some(what));
 }
 
-pub fn open_label(state: State) {
+pub fn open_label(state: State, path: Option<String>) {
     run(state, async move {
         if !may_drop_all(state).await? {
             return Ok(());
         }
-        let dialog = file_dialog().filter(label_files());
-        if let Some(path) = dialog.open_file().await? {
-            show_opened(state, state.editor.open(text_of(&path)).await?);
+        let path = match path {
+            Some(path) => Some(path),
+            None => file_dialog()
+                .filter(label_files())
+                .open_file()
+                .await?
+                .map(|chosen| text_of(&chosen)),
+        };
+        if let Some(path) = path {
+            open_path(state, path).await?;
         }
         Ok(())
     });
@@ -212,9 +219,26 @@ pub fn open_label(state: State) {
 /// file does it.
 pub fn open_first(state: State, path: String) {
     run(state, async move {
-        show_opened(state, state.editor.open(path).await?);
+        open_path(state, path).await?;
         Ok(())
     });
+}
+
+async fn open_path(state: State, path: String) -> Result<(), String> {
+    match state.editor.open(path.clone()).await {
+        Ok(list_problem) => {
+            state.recent.add(&path);
+            show_opened(state, list_problem);
+            Ok(())
+        }
+        Err(error) => {
+            if matches!(std::fs::metadata(&path), Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+            {
+                state.recent.remove(&path);
+            }
+            Err(error)
+        }
+    }
 }
 
 pub fn save(state: State) {
@@ -411,7 +435,8 @@ async fn save_to(state: State, path: Option<String>) -> Result<bool, String> {
             text_of(&chosen)
         }
     };
-    state.editor.save(path).await?;
+    state.editor.save(path.clone()).await?;
+    state.recent.add(&path);
     Ok(true)
 }
 

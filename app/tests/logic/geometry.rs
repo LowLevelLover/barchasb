@@ -100,6 +100,7 @@ fn a_moved_box_snaps_to_the_nearest_line_in_reach() {
         let snapping = Snapping {
             lines: &lines,
             reach: 1.0,
+            grid: None,
         };
         snap_move(&area(10.0, 10.0, 20.0, 10.0), dx, dy, snapping, &label)
     };
@@ -130,6 +131,7 @@ fn each_handle_resizes_only_its_sides_and_stays_on_the_label() {
         let snapping = Snapping {
             lines: &lines,
             reach: 1.0,
+            grid: None,
         };
         let start = area(30.0, 20.0, 40.0, 20.0);
         sides(&resize(&start, Handle { x, y }, dx, dy, snapping, 1.0, &label).0)
@@ -153,6 +155,7 @@ fn each_handle_resizes_only_its_sides_and_stays_on_the_label() {
     let snapping = Snapping {
         lines: &lines,
         reach: 1.0,
+        grid: None,
     };
     let start = area(30.0, 20.0, 40.0, 20.0);
     let (resized, guides) = resize(
@@ -169,7 +172,11 @@ fn each_handle_resizes_only_its_sides_and_stays_on_the_label() {
 }
 
 fn locked(start: Area, x: i8, y: i8, dx: f32, dy: f32, lines: &Lines) -> (Area, Lines) {
-    let snapping = Snapping { lines, reach: 1.0 };
+    let snapping = Snapping {
+        lines,
+        reach: 1.0,
+        grid: None,
+    };
     resize_locked(&start, Handle { x, y }, dx, dy, snapping, 1.0, &blank())
 }
 
@@ -444,4 +451,97 @@ fn turning_the_whole_label() {
         turn_label(&mut label);
     }
     assert_eq!(label, before);
+}
+
+#[test]
+fn moving_and_resizing_snap_to_the_grid_unless_a_line_is_in_reach() {
+    use barchasb_app::grid::step_mm_for;
+    use barchasb_app::unit::Unit;
+
+    let label = blank();
+    let start = area(10.0, 10.0, 20.0, 10.0);
+
+    // 5 mm grid: lands on 10 mm when no line is in reach.
+    let no_lines = none();
+    let grid5 = Snapping {
+        lines: &no_lines,
+        reach: 1.0,
+        grid: Some(5.0),
+    };
+    let (dx, dy, guides) = snap_move(&start, 2.2, 3.1, grid5, &label);
+    assert!(
+        (dx - 0.0).abs() < 1e-4 && (dy - 5.0).abs() < 1e-4,
+        "{dx} {dy}"
+    );
+    assert_eq!(guides, none());
+
+    // A line in reach takes priority over the grid.
+    let lines = Lines {
+        x: vec![12.6],
+        y: vec![],
+    };
+    let with_line = Snapping {
+        lines: &lines,
+        reach: 1.0,
+        grid: Some(5.0),
+    };
+    let (dx, dy, guides) = snap_move(&start, 2.2, 3.1, with_line, &label);
+    assert!(
+        (dx - 2.6).abs() < 1e-4 && (dy - 5.0).abs() < 1e-4,
+        "{dx} {dy}"
+    );
+    assert_eq!(guides.x, [12.6]);
+
+    // Grid snapping with 1/16 in step.
+    let inch_step = step_mm_for(0, Unit::Inch);
+    assert!((inch_step - 25.4 / 16.0).abs() < 1e-4);
+    let grid_in = Snapping {
+        lines: &no_lines,
+        reach: 1.0,
+        grid: Some(inch_step),
+    };
+    let (dx, _, _) = snap_move(&start, 1.0, 0.0, grid_in, &label);
+    let landed_x = start.x_mm + dx;
+    let multiples = landed_x / inch_step;
+    assert!(
+        (multiples - multiples.round()).abs() < 1e-4,
+        "expected multiple of {inch_step}, got {landed_x}"
+    );
+
+    // Resize snaps the moved edge to the grid, unless a line is closer (in reach).
+    let (resized, guides) = resize(&start, Handle { x: 1, y: 0 }, 7.2, 0.0, grid5, 1.0, &label);
+    assert_eq!(sides(&resized), [10.0, 10.0, 25.0, 10.0]);
+    assert_eq!(guides, none());
+
+    let line_at_37 = Lines {
+        x: vec![37.0],
+        y: vec![],
+    };
+    let (resized, guides) = resize(
+        &start,
+        Handle { x: 1, y: 0 },
+        7.2,
+        0.0,
+        Snapping {
+            lines: &line_at_37,
+            reach: 1.0,
+            grid: Some(5.0),
+        },
+        1.0,
+        &label,
+    );
+    assert_eq!(sides(&resized), [10.0, 10.0, 27.0, 10.0]);
+    assert_eq!(guides.x, [37.0]);
+
+    // Locked resize snaps the driven edge to the grid while keeping aspect ratio.
+    let (locked_box, _) = resize_locked(
+        &area(10.0, 10.0, 20.0, 10.0),
+        Handle { x: 1, y: 1 },
+        11.2,
+        5.6,
+        grid5,
+        1.0,
+        &label,
+    );
+    close(sides(&locked_box), [10.0, 10.0, 30.0, 15.0]);
 }

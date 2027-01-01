@@ -88,11 +88,21 @@ pub struct Lines {
     pub y: Vec<f32>,
 }
 
-/// What a box snaps to: the lines, and how near it must come to one.
+/// What a box snaps to: the lines, how near it must come to one, and an
+/// optional grid step in millimetres.
 #[derive(Clone, Copy)]
 pub struct Snapping<'a> {
     pub lines: &'a Lines,
     pub reach: f32,
+    pub grid: Option<f32>,
+}
+
+/// Rounds to the nearest multiple of `grid`, or to 0.1 mm when `grid` is none.
+fn snap_step(mm: f32, grid: Option<f32>) -> f32 {
+    match grid {
+        Some(step) if step > 0.0 => (mm / step).round() * step,
+        _ => round(mm),
+    }
 }
 
 /// The start, the middle and the end of one side of a box.
@@ -125,13 +135,14 @@ fn nearest_to_zero(numbers: impl Iterator<Item = f32>) -> Option<f32> {
 }
 
 /// How far to shift so that one of the points lies on the nearest line within
-/// reach. Without such a line: so that the first point is on a whole 0.1 mm.
-fn snap(points: &[f32], lines: &[f32], reach: f32) -> f32 {
+/// reach. Without such a line: so that the first point lands on the grid, or
+/// on a whole 0.1 mm when the grid is off.
+fn snap(points: &[f32], lines: &[f32], reach: f32, grid: Option<f32>) -> f32 {
     let shifts = points
         .iter()
         .flat_map(|point| lines.iter().map(move |line| line - point));
     nearest_to_zero(shifts.filter(|shift| shift.abs() <= reach))
-        .unwrap_or_else(|| round(points[0]) - points[0])
+        .unwrap_or_else(|| snap_step(points[0], grid) - points[0])
 }
 
 /// The lines that the points lie on: they are shown as guides. One line for
@@ -159,9 +170,21 @@ pub fn snap_move(
     snapping: Snapping,
     label: &Label,
 ) -> (f32, f32, Lines) {
-    let Snapping { lines, reach } = snapping;
-    let snapped_x = dx + snap(&points(area.x_mm + dx, area.width_mm), &lines.x, reach);
-    let snapped_y = dy + snap(&points(area.y_mm + dy, area.height_mm), &lines.y, reach);
+    let Snapping { lines, reach, grid } = snapping;
+    let snapped_x = dx
+        + snap(
+            &points(area.x_mm + dx, area.width_mm),
+            &lines.x,
+            reach,
+            grid,
+        );
+    let snapped_y = dy
+        + snap(
+            &points(area.y_mm + dy, area.height_mm),
+            &lines.y,
+            reach,
+            grid,
+        );
     let (x, y) = limit_move(&[*area], snapped_x, snapped_y, label);
     let guides = Lines {
         x: touched(&points(area.x_mm + x, area.width_mm), &lines.x),
@@ -188,9 +211,9 @@ pub fn resize(
     smallest: f32,
     label: &Label,
 ) -> (Area, Lines) {
-    let Snapping { lines, reach } = snapping;
+    let Snapping { lines, reach, grid } = snapping;
     let moved = |edge: f32, by: f32, lines: &[f32], min: f32, max: f32| {
-        clamp(edge + by + snap(&[edge + by], lines, reach), min, max)
+        clamp(edge + by + snap(&[edge + by], lines, reach, grid), min, max)
     };
 
     let mut left = area.x_mm;
@@ -244,7 +267,7 @@ pub fn resize_locked(
     smallest: f32,
     label: &Label,
 ) -> (Area, Lines) {
-    let Snapping { lines, reach } = snapping;
+    let Snapping { lines, reach, grid } = snapping;
     let Area {
         x_mm: left,
         y_mm: top,
@@ -298,7 +321,7 @@ pub fn resize_locked(
         .unwrap_or_else(|| {
             // A handle moves at least one edge.
             let edge = edges.iter().find(|e| e.size.abs() == longest).unwrap();
-            (round(edge.fixed + edge.size * wanted) - edge.fixed) / edge.size - wanted
+            (snap_step(edge.fixed + edge.size * wanted, grid) - edge.fixed) / edge.size - wanted
         });
 
     let room_width = match handle.x {

@@ -49,8 +49,9 @@ an account.
 - **Twenty-two kinds of codes.** QR, Code 128, EAN-13, EAN-8, UPC-A, UPC-E,
   ISBN, ITF-14, Code 39, Code 93, Codabar, Data Matrix, PDF417, Aztec, GS1-128,
   GS1 Data Matrix and six kinds of GS1 DataBar.
-- **A real editor.** Snapping, groups, locks, alignment, undo, copy and paste
-  between windows, and italic, underlined or white-on-black text.
+- **A real editor.** Recent files, a grid, inches beside millimetres, snapping,
+  groups, locks, alignment, undo, copy and paste between windows, and italic,
+  underlined or white-on-black text.
 - **Pictures for thermal paper.** PNG, JPEG, BMP, GIF, WebP and SVG files, and
   three ways to turn logos and photos into clean black and white.
 - **Persian and English.** Both in the window and on the label, with right-to-left
@@ -201,7 +202,6 @@ These features are planned, not built yet. Each area has a complete
 | Area | What comes |
 |---|---|
 | [Barcodes](roadmap/barcodes.md) | MSI and postal codes |
-| [Editing](roadmap/editing.md) | Recent files, a grid, and inches |
 | [Shapes and pictures](roadmap/shapes-and-pictures.md) | More lines and shapes, shadows, tables |
 | [Text](roadmap/text.md) | Several styles in one text, lines without a value left out, symbols, text effects, text around shapes |
 | [Data](roadmap/data.md) | The time and more dates, conditions, own values without a list, values asked for or scanned when printing, serial numbers |

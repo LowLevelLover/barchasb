@@ -83,7 +83,7 @@ fn the_window_for_a_new_label_starts_on_a_thing_that_shows() {
         let mut app = start_sized(None, &[("language", "en")], (960.0, height));
         key(&mut app, "ctrl+n");
         see(&mut app, words().new_label.empty);
-        let width = format!("role:dialog >> label:{}", words().settings.width);
+        let width = format!("role:dialog >> label:{}", mm(words().settings.width));
         let before = app
             .screen()
             .input_text(&width)

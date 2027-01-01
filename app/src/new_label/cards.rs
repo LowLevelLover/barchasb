@@ -11,6 +11,7 @@ use super::NewLabel;
 use crate::commands::{self, in_background};
 use crate::files;
 use crate::objects::Size;
+use crate::state::state;
 use crate::texts::texts;
 use crate::ui::theme::RADIUS_MD;
 use crate::ui::{Icon, Variant, button, icon_button, scroll_area, tooltip};
@@ -132,10 +133,11 @@ fn start_card(name: SharedString, size: Memo<Option<Size>>, content: View) -> Bu
         .rounded(px(RADIUS_MD))
         .bg(rgb(0xffffff))
         .child(content);
+    let state = state();
     let size = text(move || {
         let size = size.get();
         size.map_or_else(String::new, |size| {
-            (texts().new_label.size)(size.width_mm, size.height_mm)
+            (texts().new_label.size)(size.width_mm, size.height_mm, state.unit.get())
         })
     })
     .h_4()

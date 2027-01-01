@@ -96,18 +96,16 @@ fn settings_are_saved_shown_again_and_used_for_that_printer_only() {
             .matches(&format!("label:{}", p.darkness))
             .unwrap()
     );
+    let (right, down) = (mm(p.shift_right), mm(p.shift_down));
     assert_eq!(
-        [
-            number_in(&app, p.shift_right),
-            number_in(&app, p.shift_down)
-        ],
+        [number_in(&app, &right), number_in(&app, &down)],
         ["0", "0"]
     );
     press(&mut app, p.darkness_as_is);
     press(&mut app, p.speed_as_is);
     assert_eq!(number_in(&app, p.speed), "3");
-    set_number(&mut app, p.shift_right, "1");
-    set_number(&mut app, p.shift_down, "-2");
+    set_number(&mut app, &right, "1");
+    set_number(&mut app, &down, "-2");
     save_settings(&mut app);
     assert_eq!(
         stored(),
@@ -117,10 +115,7 @@ fn settings_are_saved_shown_again_and_used_for_that_printer_only() {
     assert!(!switch_on(&app, p.darkness_as_is) && !switch_on(&app, p.speed_as_is));
     assert_eq!(number_in(&app, p.speed), "3");
     assert_eq!(
-        [
-            number_in(&app, p.shift_right),
-            number_in(&app, p.shift_down)
-        ],
+        [number_in(&app, &right), number_in(&app, &down)],
         ["1", "-2"]
     );
     app.back().unwrap();
@@ -130,10 +125,7 @@ fn settings_are_saved_shown_again_and_used_for_that_printer_only() {
     settings_open(&mut app, SECOND);
     assert!(switch_on(&app, p.darkness_as_is) && switch_on(&app, p.speed_as_is));
     assert_eq!(
-        [
-            number_in(&app, p.shift_right),
-            number_in(&app, p.shift_down)
-        ],
+        [number_in(&app, &right), number_in(&app, &down)],
         ["0", "0"]
     );
     app.back().unwrap();
@@ -173,7 +165,8 @@ fn numbers_outside_the_limits_become_the_limit() {
         set_number(&mut app, p.speed, typed);
         assert_eq!(number_in(&app, p.speed), shown, "{typed:?}");
     }
-    for name in [p.shift_right, p.shift_down] {
+    let (right, down) = (mm(p.shift_right), mm(p.shift_down));
+    for name in [right.as_str(), down.as_str()] {
         for (typed, shown) in [
             ("11", "10"),
             ("-11", "-10"),
@@ -189,7 +182,7 @@ fn numbers_outside_the_limits_become_the_limit() {
     save_settings(&mut app);
     assert_eq!(stored()[FIRST]["speed"], 14.0);
     settings_open(&mut app, FIRST);
-    fill(&mut app, p.shift_down, "-11");
+    fill(&mut app, &down, "-11");
     save_settings(&mut app);
     assert_eq!(stored()[FIRST]["shift_y_mm"], -10.0);
     assert_eq!(sent(), None);
@@ -201,12 +194,13 @@ fn cancel_and_escape_save_nothing_and_leave_the_print_window_open() {
     let mut app = start();
     let p = &words().printer;
     open_print(&mut app);
+    let right = mm(p.shift_right);
     for way in ["cancel", "escape"] {
         settings_open(&mut app, FIRST);
         assert!(switch_on(&app, p.darkness_as_is), "{way}: nothing was kept");
-        assert_eq!(number_in(&app, p.shift_right), "0");
+        assert_eq!(number_in(&app, &right), "0");
         press(&mut app, p.darkness_as_is);
-        fill(&mut app, p.shift_right, "5");
+        fill(&mut app, &right, "5");
         if way == "cancel" {
             in_print(&mut app, p.cancel);
         } else {
@@ -556,4 +550,27 @@ fn the_messages_of_the_printer_and_of_the_log_are_in_persian() {
     .unwrap();
     app.wait_for_within("text:/ذخیره نشد/", WAIT).unwrap();
     std::fs::remove_dir(log_file()).unwrap();
+}
+
+#[test]
+fn printer_shift_uses_inches_and_still_clamps_to_10_mm_while_speed_is_unchanged() {
+    use barchasb_app::unit::Unit;
+    let _one = alone();
+    let mut app = start();
+    let p = &words().printer;
+    press(&mut app, words().settings.inch);
+    open_print(&mut app);
+    settings_open(&mut app, FIRST);
+    let right = with_unit(words(), p.shift_right, Unit::Inch);
+    let down = with_unit(words(), p.shift_down, Unit::Inch);
+    press(&mut app, p.speed_as_is);
+    assert_eq!(number_in(&app, p.speed), "3");
+    set_number(&mut app, &right, "1");
+    assert_eq!(number_in(&app, &right), "0.394");
+    set_number(&mut app, &down, "-1");
+    assert_eq!(number_in(&app, &down), "-0.394");
+    save_settings(&mut app);
+    assert_eq!(stored()[FIRST]["shift_x_mm"], 10.0);
+    assert_eq!(stored()[FIRST]["shift_y_mm"], -10.0);
+    assert_eq!(stored()[FIRST]["speed"], 3.0);
 }

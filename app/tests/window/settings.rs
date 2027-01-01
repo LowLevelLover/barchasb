@@ -17,7 +17,7 @@ fn set(app: &mut Headless, name: &str, to: &str) {
 /// x, y, width and height as the fields show them.
 fn boxed(app: &Headless) -> [String; 4] {
     let words = &words().settings;
-    [words.x, words.y, words.width, words.height].map(|name| value(app, name))
+    [words.x, words.y, words.width, words.height].map(|name| value(app, &mm(name)))
 }
 
 fn redo(app: &mut Headless) {
@@ -35,14 +35,15 @@ fn a_number_counts_on_enter_or_when_the_field_is_left_not_on_every_key() {
     add(&mut app, Rectangle);
     let [x, y, _, _] = boxed(&app);
     save_as(&mut app, &scratch().join("number.json"));
-    fill(&mut app, s.x, "10");
+    let (x_f, y_f, w_f) = (mm(s.x), mm(s.y), mm(s.width));
+    fill(&mut app, &x_f, "10");
     app.wait(Duration::from_millis(200)).unwrap();
     assert!(!marked(&app), "nothing has changed yet");
-    app.submit(&format!("label:{}", s.x)).unwrap();
+    app.submit(&format!("label:{x_f}")).unwrap();
     wait(&mut app, "mark of a change", marked);
     // Another field takes the focus: that counts too.
-    fill(&mut app, s.y, "7");
-    app.type_text(&format!("label:{}", s.width), "").unwrap();
+    fill(&mut app, &y_f, "7");
+    app.type_text(&format!("label:{w_f}"), "").unwrap();
     wait(&mut app, "y of 7", |app| {
         boxed(app) == ["10", "7", "30", "15"]
     });
@@ -57,20 +58,21 @@ fn a_wrong_number_is_corrected_and_persian_digits_count() {
     let mut app = start();
     let s = &words().settings;
     add(&mut app, Rectangle);
-    set(&mut app, s.x, "500");
-    set(&mut app, s.y, "-5");
+    let (x_f, y_f, w_f, h_f) = (mm(s.x), mm(s.y), mm(s.width), mm(s.height));
+    set(&mut app, &x_f, "500");
+    set(&mut app, &y_f, "-5");
     assert_eq!(boxed(&app), ["70", "0", "30", "15"]);
-    set(&mut app, s.width, "0");
-    set(&mut app, s.height, "9999");
+    set(&mut app, &w_f, "0");
+    set(&mut app, &h_f, "9999");
     assert_eq!(boxed(&app), ["70", "0", "1", "60"]);
     for nonsense in ["abc", "", "1e3", "--2"] {
-        set(&mut app, s.width, nonsense);
-        assert_eq!(value(&app, s.width), "1", "{nonsense:?}");
+        set(&mut app, &w_f, nonsense);
+        assert_eq!(value(&app, &w_f), "1", "{nonsense:?}");
     }
-    set(&mut app, s.width, "۱۲٫۵");
-    assert_eq!(value(&app, s.width), "12.5");
-    set(&mut app, s.width, "2,5");
-    assert_eq!(value(&app, s.width), "2.5");
+    set(&mut app, &w_f, "۱۲٫۵");
+    assert_eq!(value(&app, &w_f), "12.5");
+    set(&mut app, &w_f, "2,5");
+    assert_eq!(value(&app, &w_f), "2.5");
 }
 
 #[test]
@@ -79,15 +81,16 @@ fn with_the_lock_width_and_height_follow_each_other() {
     let s = &words().settings;
     add(&mut app, Rectangle);
     press(&mut app, s.lock_aspect);
-    set(&mut app, s.width, "40");
+    let (w_f, h_f) = (mm(s.width), mm(s.height));
+    set(&mut app, &w_f, "40");
     assert_eq!(boxed(&app)[2..], ["40", "20"]);
-    set(&mut app, s.height, "10");
+    set(&mut app, &h_f, "10");
     assert_eq!(boxed(&app)[2..], ["20", "10"]);
     undo(&mut app);
     assert_eq!(boxed(&app)[2..], ["40", "20"]);
     assert!(now(&mut app).objects[0].area().lock_aspect);
     press(&mut app, s.lock_aspect);
-    set(&mut app, s.width, "50");
+    set(&mut app, &w_f, "50");
     assert_eq!(boxed(&app)[2..], ["50", "20"]);
     assert!(!now(&mut app).objects[0].area().lock_aspect);
 }
@@ -97,12 +100,12 @@ fn a_smaller_label_moves_objects_in_and_makes_big_ones_smaller_as_one_step() {
     let mut app = start();
     let s = &words().settings;
     add(&mut app, Rectangle);
-    set(&mut app, s.x, "60");
+    set(&mut app, &mm(s.x), "60");
     key(&mut app, "escape");
     see(&mut app, s.turn_label);
-    set(&mut app, s.width, "20");
+    set(&mut app, &mm(s.width), "20");
     assert_eq!(
-        [s.width, s.height, s.gap].map(|name| value(&app, name)),
+        [s.width, s.height, s.gap].map(|name| value(&app, &mm(name))),
         ["20", "60", "2"]
     );
     let label = now(&mut app);
@@ -120,11 +123,11 @@ fn a_smaller_label_moves_objects_in_and_makes_big_ones_smaller_as_one_step() {
 fn the_label_stays_printable() {
     let mut app = start();
     let s = &words().settings;
-    set(&mut app, s.width, "500");
-    set(&mut app, s.height, "0");
-    set(&mut app, s.gap, "-3");
+    set(&mut app, &mm(s.width), "500");
+    set(&mut app, &mm(s.height), "0");
+    set(&mut app, &mm(s.gap), "-3");
     assert_eq!(
-        [s.width, s.height, s.gap].map(|name| value(&app, name)),
+        [s.width, s.height, s.gap].map(|name| value(&app, &mm(name))),
         ["108", "1", "0"]
     );
 }
@@ -243,7 +246,7 @@ fn turning_keeps_an_object_exact_and_on_the_label() {
         add(&mut app, Rectangle);
         let [x, y, width, height] = before;
         for (name, to) in [(s.width, width), (s.height, height), (s.x, x), (s.y, y)] {
-            set(&mut app, name, to);
+            set(&mut app, &mm(name), to);
         }
         for _ in 0..turns {
             press(&mut app, s.rotate);
@@ -275,8 +278,8 @@ fn several_objects_are_aligned_and_deleted_together_and_cannot_be_rotated() {
     let mut app = start();
     let s = &words().settings;
     add(&mut app, Rectangle);
-    set(&mut app, s.x, "5");
-    set(&mut app, s.y, "5");
+    set(&mut app, &mm(s.x), "5");
+    set(&mut app, &mm(s.y), "5");
     add(&mut app, Qr);
     key(&mut app, "ctrl+a");
     see(&mut app, &(s.several)(2));
@@ -409,9 +412,9 @@ fn switches_and_choices_of_the_other_objects_reach_the_label_file() {
     let s = &words().settings;
     add(&mut app, Ellipse);
     press(&mut app, s.black);
-    set(&mut app, s.line, "2");
+    set(&mut app, &mm(s.line), "2");
     add(&mut app, Rectangle);
-    set(&mut app, s.corner, "3");
+    set(&mut app, &mm(s.corner), "3");
     add(&mut app, Ean13);
     press(&mut app, s.show_text);
     let objects = now(&mut app).objects;
@@ -610,12 +613,103 @@ fn one_press_right_after_typing_acts_at_once_and_the_typing_is_its_own_step() {
 
     // The same for a number field of the label and "Turn label".
     key(&mut app, "escape");
-    fill(&mut app, s.width, "80");
+    fill(&mut app, &mm(s.width), "80");
     press_words(&mut app, s.turn_label);
-    let size = |app: &Headless| [value(app, s.width), value(app, s.height)];
+    let size = |app: &Headless| [value(app, &mm(s.width)), value(app, &mm(s.height))];
     assert_eq!(size(&app), ["60", "80"]);
     undo(&mut app);
     assert_eq!(size(&app), ["80", "60"]);
     undo(&mut app);
     assert_eq!(size(&app), ["100", "60"]);
+}
+
+#[test]
+fn switching_unit_to_inches_converts_without_marking_unsaved_persists_and_saves_mm() {
+    use barchasb_app::texts::PERSIAN;
+    use barchasb_app::unit::Unit;
+
+    let own = scratch();
+    let file = own.join("units.json");
+    let storage = MemoryStorage::new([("language".to_string(), "en".to_string())]);
+    let mut app = start_keeping(storage.clone());
+    let s = &words().settings;
+    save_as(&mut app, &file);
+    assert!(!marked(&app));
+
+    // Switch to inch: 100 x 60 mm displays in inches, label stays clean and exact.
+    press(&mut app, s.inch);
+    let w_in = with_unit(words(), s.width, Unit::Inch);
+    let h_in = with_unit(words(), s.height, Unit::Inch);
+    let g_in = with_unit(words(), s.gap, Unit::Inch);
+    assert_eq!(value(&app, &w_in), "3.937");
+    assert_eq!(value(&app, &h_in), "2.362");
+
+    // Focusing and leaving length fields without typing must not mark unsaved or round mm.
+    app.type_text(&format!("label:{w_in}"), "").unwrap();
+    app.submit(&format!("label:{w_in}")).unwrap();
+    app.type_text(&format!("label:{h_in}"), "").unwrap();
+    key(&mut app, "tab");
+    app.wait(Duration::from_millis(200)).unwrap();
+    assert!(!marked(&app), "focus/blur without typing marked unsaved");
+    assert_eq!(label_in(&file).width_mm, 100.0);
+
+    // 25.4 mm shows as 1 in; typing 2 saves 50.8 mm.
+    set(&mut app, &w_in, "1");
+    assert_eq!(value(&app, &w_in), "1");
+    assert_eq!(now(&mut app).width_mm, 25.4);
+    set(&mut app, &w_in, "2");
+    let saved = now(&mut app);
+    assert!((saved.width_mm - 50.8).abs() < 1e-3, "{}", saved.width_mm);
+
+    // Verify all object length fields use inches while Size (pt) & Line spacing stay unchanged.
+    add(&mut app, Text);
+    assert!(
+        app.screen()
+            .matches(&format!("label:{}", with_unit(words(), s.x, Unit::Inch)))
+            .unwrap()
+    );
+    assert!(
+        app.screen()
+            .matches(&format!("label:{}", with_unit(words(), s.y, Unit::Inch)))
+            .unwrap()
+    );
+    assert!(app.screen().matches(&format!("label:{}", s.size)).unwrap());
+    assert!(
+        app.screen()
+            .matches(&format!("label:{}", s.line_spacing))
+            .unwrap()
+    );
+    add(&mut app, Rectangle);
+    assert!(
+        app.screen()
+            .matches(&format!("label:{}", with_unit(words(), s.line, Unit::Inch)))
+            .unwrap()
+    );
+    assert!(
+        app.screen()
+            .matches(&format!(
+                "label:{}",
+                with_unit(words(), s.corner, Unit::Inch)
+            ))
+            .unwrap()
+    );
+    // Also check gap in inches on label settings.
+    key(&mut app, "escape");
+    assert!(app.screen().matches(&format!("label:{g_in}")).unwrap());
+
+    // Persian labels use (اینچ).
+    press_words(&mut app, words().other_language);
+    let ps = &PERSIAN.settings;
+    let pw_in = with_unit(&PERSIAN, ps.width, Unit::Inch);
+    see(&mut app, &pw_in);
+    press_words(&mut app, PERSIAN.other_language);
+    see(&mut app, &w_in);
+
+    // Unit persists across restart.
+    wait(&mut app, "unit stored", |_| {
+        storage.entries().get("unit").map(String::as_str) == Some("in")
+    });
+    drop(app);
+    let app = start_keeping(storage);
+    assert!(app.screen().matches(&format!("label:{w_in}")).unwrap());
 }

@@ -8,7 +8,8 @@ use crate::files::{self, Naming};
 use crate::leave_field;
 use crate::state::State;
 use crate::texts::texts;
-use crate::ui::{Icon, NumberField, Variant, button, icon, number_field};
+use crate::ui::{Icon, NumberField, Opt, Variant, button, choice, icon, number_field};
+use crate::unit::{self, Unit};
 
 pub fn label(state: State) -> impl IntoElement {
     let words = &texts().settings;
@@ -18,6 +19,7 @@ pub fn label(state: State) -> impl IntoElement {
             value: move || state.editor.label.with(read),
             min: f32::NEG_INFINITY,
             max: f32::INFINITY,
+            length: true,
             on_change: move |number| state.editor.change(|label| write(label, number)),
         })
     };
@@ -61,4 +63,16 @@ pub fn label(state: State) -> impl IntoElement {
                 .child(icon(Icon::BookmarkPlus))
                 .child(text(words.save_size)),
         )
+        .child(choice(
+            Some(words.unit),
+            vec![
+                Opt::word(Unit::Mm, words.mm),
+                Opt::word(Unit::Inch, words.inch),
+            ],
+            move || state.unit.get(),
+            move |chosen| {
+                unit::remember(chosen);
+                state.unit.set(chosen);
+            },
+        ))
 }

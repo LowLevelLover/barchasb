@@ -3,9 +3,10 @@
 use std::rc::Rc;
 
 use nsh_base::{
-    ButtonElement, MenuElement, MenuEvent, SelectEntry, SelectEvent, SelectGroup, SelectItem,
-    ToggleElement, menu as base_menu, menu_item, theme,
+    ButtonElement, MenuElement, MenuEvent, MenuItemElement, SelectEntry, SelectEvent, SelectGroup,
+    SelectItem, ToggleElement, menu as base_menu, menu_item, theme,
 };
+use nsh_core::AccessibilityRole;
 use nsh_core::element::{IntoTooltip, StyleRefinement};
 use nsh_core::prelude::*;
 
@@ -127,30 +128,8 @@ pub enum MenuPart {
     Item(SharedString, Rc<dyn Fn()>),
 }
 
-/// A menu that opens when `trigger` is pressed. Chain `.placement(..)` for
-/// another side than below.
-pub fn menu(trigger: impl IntoElement + 'static, parts: Vec<MenuPart>) -> MenuElement {
-    let parts = parts
-        .into_iter()
-        .enumerate()
-        .map(|(index, part)| match part {
-            // A group stands apart from the one above it.
-            MenuPart::Heading(title) => view()
-                .when(index > 0, |v| v.pt_2())
-                .child(heading(title))
-                .into_element(),
-            MenuPart::Item(label, act) => menu_item()
-                .on_select(move || act())
-                .px(px(6.0))
-                .py_1()
-                .rounded(px(RADIUS_MD))
-                .text_sm()
-                .hover(|s| s.bg(|| theme().accent))
-                .focus(|s| s.bg(|| theme().accent))
-                .accessibility_label(label.clone())
-                .child(text(label))
-                .into_element(),
-        });
+/// Shared frame and open-state tracking for menus.
+fn menu_shell(trigger: impl IntoElement + 'static) -> MenuElement {
     let follow = follow_popup();
     base_menu()
         .offset(px(4.0))
@@ -163,7 +142,80 @@ pub fn menu(trigger: impl IntoElement + 'static, parts: Vec<MenuPart>) -> MenuEl
             }
         })
         .trigger(trigger)
-        .children(parts)
+}
+
+fn styled_menu_item(label: SharedString, on_select: impl Fn() + 'static) -> MenuItemElement {
+    menu_item()
+        .on_select(on_select)
+        .px(px(6.0))
+        .py_1()
+        .rounded(px(RADIUS_MD))
+        .text_sm()
+        .hover(|s| s.bg(|| theme().accent))
+        .focus(|s| s.bg(|| theme().accent))
+        .accessibility_label(label)
+}
+
+/// A menu item with custom content (for example a file name and its folder).
+pub fn menu_row(
+    label: impl Into<SharedString>,
+    on_select: impl Fn() + 'static,
+    content: impl IntoElement,
+) -> AnyElement {
+    styled_menu_item(label.into(), on_select)
+        .child(content)
+        .into_element()
+}
+
+/// A menu item that acts as one choice of a group, with a check mark when chosen.
+pub fn menu_radio(
+    label: SharedString,
+    checked: bool,
+    on_select: impl Fn() + 'static,
+) -> AnyElement {
+    styled_menu_item(label.clone(), on_select)
+        .role(AccessibilityRole::MenuItemRadio)
+        .checked(Some(checked))
+        .child(
+            view()
+                .flex_row()
+                .items_center()
+                .gap(px(6.0))
+                .child(text(label).flex_1().whitespace_nowrap())
+                .child(
+                    view()
+                        .opacity(if checked { 1.0 } else { 0.0 })
+                        .child(icon(Icon::Check)),
+                ),
+        )
+        .into_element()
+}
+
+/// A menu whose items rebuild reactively when the underlying state changes.
+pub fn dynamic_menu(
+    trigger: impl IntoElement + 'static,
+    items: impl Fn() -> Vec<AnyElement> + 'static,
+) -> MenuElement {
+    menu_shell(trigger).child(dynamic(move || view().children(items())))
+}
+
+/// A menu that opens when `trigger` is pressed. Chain `.placement(..)` for
+/// another side than below.
+pub fn menu(trigger: impl IntoElement + 'static, parts: Vec<MenuPart>) -> MenuElement {
+    let parts = parts
+        .into_iter()
+        .enumerate()
+        .map(|(index, part)| match part {
+            // A group stands apart from the one above it.
+            MenuPart::Heading(title) => view()
+                .when(index > 0, |v| v.pt_2())
+                .child(heading(title))
+                .into_element(),
+            MenuPart::Item(label, act) => styled_menu_item(label.clone(), move || act())
+                .child(text(label))
+                .into_element(),
+        });
+    menu_shell(trigger).children(parts)
 }
 
 /// The choices of a list, in parts, each with an optional title.

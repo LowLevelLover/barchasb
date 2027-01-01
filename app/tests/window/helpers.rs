@@ -9,6 +9,7 @@ use barchasb::label::{Label, Object};
 use barchasb_app::commands::open_label;
 use barchasb_app::objects::ObjectType;
 use barchasb_app::texts::{ENGLISH, Texts};
+use barchasb_app::unit::Unit;
 use nsh_core::platform::{Environment, Os};
 use nsh_core::storage::StorageBackend;
 use nsh_engine::{EngineConfig, Points, Size};
@@ -23,6 +24,16 @@ pub const WAIT: Duration = Duration::from_secs(60);
 
 pub fn words() -> &'static Texts {
     &ENGLISH
+}
+
+/// A length field label in `unit` for the given language.
+pub fn with_unit(words: &Texts, name: &str, unit: Unit) -> String {
+    (words.with_unit)(name, unit)
+}
+
+/// A length field label in millimetres in English.
+pub fn mm(name: &str) -> String {
+    with_unit(words(), name, Unit::Mm)
 }
 
 /// A folder of its own for one test.
@@ -378,6 +389,7 @@ pub fn top_bar(words: &Texts) -> Vec<String> {
     let icons = [
         t.new,
         t.open,
+        t.recent,
         t.save,
         t.save_as,
         t.undo,
@@ -385,6 +397,8 @@ pub fn top_bar(words: &Texts) -> Vec<String> {
         t.zoom_out,
         t.zoom_in,
         t.fit,
+        t.grid,
+        t.grid_size,
         t.dark_theme,
     ];
     let worded = [words.other_language, t.list, t.print];

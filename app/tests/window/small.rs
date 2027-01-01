@@ -5,6 +5,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use barchasb_app::objects::ObjectType::Rectangle;
 use barchasb_app::texts::{ENGLISH, PERSIAN, Texts};
+use barchasb_app::unit::Unit;
 use nsh_engine::{Point, Points, Size};
 use nsh_testing::Headless;
 
@@ -192,7 +193,10 @@ fn the_printer_settings_in_a_small_window() {
         wrong.push(case.outside(&app, &close_of(w, 1)));
         wrong.push(case.outside(&app, &in_dialog(w.printer.cancel)));
         wrong.push(case.outside(&app, &in_dialog(w.printer.save)));
-        wrong.push(case.not_reached(&mut app, &field(w.printer.shift_down)));
+        wrong.push(case.not_reached(
+            &mut app,
+            &field(&with_unit(w, w.printer.shift_down, Unit::Mm)),
+        ));
     });
 }
 
@@ -206,7 +210,7 @@ fn the_window_for_a_new_label_in_a_small_window() {
         see(&mut app, w.new_label.common_sizes);
         wrong.push(case.outside(&app, &close_of(w, 0)));
         for name in [w.settings.width, w.settings.height, w.settings.gap] {
-            wrong.push(case.not_reached(&mut app, &field(name)));
+            wrong.push(case.not_reached(&mut app, &field(&with_unit(w, name, Unit::Mm))));
         }
         // The first choice: an empty label.
         wrong.push(case.not_reached(&mut app, &format!("text:{}", w.new_label.empty)));
@@ -226,7 +230,10 @@ fn rows_of_common_sizes_show_when_the_window_for_a_new_label_opens() {
         // Two sizes in a row, in the order of the list.
         let sides = [25.0, 50.0, 60.0, 75.0, 100.0];
         for (width, height) in sides.map(|height| (100.0, height)) {
-            let button = format!("role:button[{}]", (w.new_label.size)(width, height));
+            let button = format!(
+                "role:button[{}]",
+                (w.new_label.size)(width, height, Unit::Mm)
+            );
             wrong.push(case.outside(&app, &button));
         }
     });

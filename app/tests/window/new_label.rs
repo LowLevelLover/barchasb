@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use barchasb_app::objects::ObjectType::{Line, Qr, Rectangle};
+use barchasb_app::unit::Unit;
 use nsh_testing::{Headless, MemoryStorage};
 
 use crate::common::folder;
@@ -60,7 +61,7 @@ fn dialog_fill(app: &mut Headless, name: &str, value: &str) {
     app.clear(&field(name)).unwrap();
     let words = &words().settings;
     rest(app, "the other fields", |app| {
-        [words.width, words.height, words.gap].map(|name| dialog_value(app, name))
+        [words.width, words.height, words.gap].map(|name| dialog_value(app, &mm(name)))
     });
     app.clear(&field(name)).unwrap();
     app.type_text(&field(name), value).unwrap();
@@ -72,13 +73,13 @@ fn tab(app: &mut Headless) {
 }
 
 fn size_text(width: f32, height: f32) -> String {
-    (words().new_label.size)(width, height)
+    (words().new_label.size)(width, height, Unit::Mm)
 }
 
 /// Width, height and gap of the label, from its settings. Nothing is selected.
 fn label_size(app: &Headless) -> [String; 3] {
     let s = &words().settings;
-    [s.width, s.height, s.gap].map(|name| value(app, name))
+    [s.width, s.height, s.gap].map(|name| value(app, &mm(name)))
 }
 
 fn give_name(app: &mut Headless, name: &str, button: &str) {
@@ -149,9 +150,10 @@ fn ctrl_n_and_enter_give_an_empty_label_in_the_last_used_size() {
     app.press_char("5").unwrap();
     app.press_char("0").unwrap();
     let s = &words().settings;
-    dialog_fill(&mut app, s.height, "30");
-    dialog_fill(&mut app, s.gap, "3");
-    app.submit(&field(s.gap)).unwrap();
+    let (h_f, g_f) = (mm(s.height), mm(s.gap));
+    dialog_fill(&mut app, &h_f, "30");
+    dialog_fill(&mut app, &g_f, "3");
+    app.submit(&field(&g_f)).unwrap();
     made(&mut app, ["50", "30", "3"]);
     key(&mut app, "ctrl+n");
     see(&mut app, words().new_label.empty);
@@ -174,19 +176,20 @@ fn a_common_size_fills_the_fields_and_a_typed_one_is_corrected() {
     let _one = own_designs();
     let mut app = start();
     let s = &words().settings;
+    let (w_f, h_f) = (mm(s.width), mm(s.height));
     open_new(&mut app);
     press_words(&mut app, &size_text(76.0, 50.0));
-    assert_eq!(dialog_value(&app, s.width), "76");
-    assert_eq!(dialog_value(&app, s.height), "50");
+    assert_eq!(dialog_value(&app, &w_f), "76");
+    assert_eq!(dialog_value(&app, &h_f), "50");
     take_empty(&mut app);
     assert_eq!(label_size(&app), ["76", "50", "2"]);
 
     open_new(&mut app);
-    assert_eq!(dialog_value(&app, s.width), "76");
+    assert_eq!(dialog_value(&app, &w_f), "76");
     for (typed, shown) in [("500", "108"), ("abc", "108"), ("", "108")] {
-        dialog_fill(&mut app, s.width, typed);
+        dialog_fill(&mut app, &w_f, typed);
         tab(&mut app);
-        assert_eq!(dialog_value(&app, s.width), shown, "{typed:?}");
+        assert_eq!(dialog_value(&app, &w_f), shown, "{typed:?}");
     }
     take_empty(&mut app);
     assert_eq!(label_size(&app), ["108", "50", "2"]);
@@ -197,9 +200,10 @@ fn enter_after_a_typed_number_or_a_size_makes_the_label() {
     let _one = own_designs();
     let mut app = start();
     let s = &words().settings;
+    let w_f = mm(s.width);
     open_new(&mut app);
-    dialog_fill(&mut app, s.width, "500");
-    app.submit(&field(s.width)).unwrap();
+    dialog_fill(&mut app, &w_f, "500");
+    app.submit(&field(&w_f)).unwrap();
     window_gone(&mut app);
     assert_eq!(label_size(&app), ["108", "60", "2"]);
 
@@ -217,8 +221,8 @@ fn an_own_size_is_there_after_a_restart_turned_as_it_was_until_it_is_deleted() {
     let mut app = start_keeping(storage.clone());
     let s = &words().settings;
     let name = "رول مغازه";
-    set_number(&mut app, s.width, "101");
-    set_number(&mut app, s.height, "63.5");
+    set_number(&mut app, &mm(s.width), "101");
+    set_number(&mut app, &mm(s.height), "63.5");
     press_words(&mut app, s.turn_label);
     let turned = now(&mut app);
     assert_eq!((turned.width_mm, turned.height_mm), (63.5, 101.0));
@@ -247,8 +251,8 @@ fn an_own_size_is_there_after_a_restart_turned_as_it_was_until_it_is_deleted() {
     );
     open_new(&mut app);
     press_words(&mut app, name);
-    dialog_fill(&mut app, s.height, "90");
-    app.submit(&field(s.height)).unwrap();
+    dialog_fill(&mut app, &mm(s.height), "90");
+    app.submit(&field(&mm(s.height))).unwrap();
     window_gone(&mut app);
     let other = now(&mut app);
     assert_eq!(
@@ -274,7 +278,7 @@ fn a_second_size_with_the_same_name_replaces_the_first() {
     let mut app = start();
     let naming = &words().naming;
     save_size(&mut app, "shop", naming.save);
-    set_number(&mut app, words().settings.width, "80");
+    set_number(&mut app, &mm(words().settings.width), "80");
     press_words(&mut app, words().settings.save_size);
     see(&mut app, naming.name);
     assert!(!app.shows(naming.taken));
@@ -293,7 +297,7 @@ fn a_second_size_with_the_same_name_replaces_the_first() {
     open_new(&mut app);
     assert_eq!(app.screen().count("text:shop").unwrap(), 1);
     press_words(&mut app, "shop");
-    assert_eq!(dialog_value(&app, words().settings.width), "80");
+    assert_eq!(dialog_value(&app, &mm(words().settings.width)), "80");
 }
 
 #[test]
@@ -589,4 +593,46 @@ fn the_window_works_when_the_designs_cannot_be_listed() {
     take_empty(&mut app);
     assert_eq!(label_size(&app), ["50", "30", "2"]);
     std::fs::remove_file(designs()).unwrap();
+}
+
+#[test]
+fn new_label_dialog_shows_and_accepts_inches_for_fields_sizes_and_cards() {
+    let _one = own_designs();
+    let mut app = start();
+    let s = &words().settings;
+    save_size(&mut app, "my-inch", words().naming.save);
+    press(&mut app, s.inch);
+
+    open_new(&mut app);
+    let w_in = with_unit(words(), s.width, Unit::Inch);
+    let h_in = with_unit(words(), s.height, Unit::Inch);
+    let g_in = with_unit(words(), s.gap, Unit::Inch);
+    see(&mut app, &w_in);
+    see(&mut app, &h_in);
+    see(&mut app, &g_in);
+    // Common size 100 x 60 mm and My size 100 x 60 mm show in inches.
+    let size_in = (words().new_label.size)(100.0, 60.0, Unit::Inch);
+    see(&mut app, &size_in);
+    // Ready-made price-tag design (50 x 30 mm) shows its card dimensions in inches.
+    let card_in = (words().new_label.size)(50.0, 30.0, Unit::Inch);
+    see(&mut app, &card_in);
+
+    // Typing 2 x 1 in creates a 50.8 x 25.4 mm label.
+    app.clear(&field(&w_in)).unwrap();
+    app.type_text(&field(&w_in), "2").unwrap();
+    app.clear(&field(&h_in)).unwrap();
+    app.type_text(&field(&h_in), "1").unwrap();
+    app.submit(&field(&h_in)).unwrap();
+    window_gone(&mut app);
+    let created = now(&mut app);
+    assert!(
+        (created.width_mm - 50.8).abs() < 1e-3,
+        "{}",
+        created.width_mm
+    );
+    assert!(
+        (created.height_mm - 25.4).abs() < 1e-3,
+        "{}",
+        created.height_mm
+    );
 }

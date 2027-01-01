@@ -7,7 +7,10 @@ use crate::editor::Editor;
 use crate::fields::Fields;
 use crate::files::Files;
 use crate::gestures::Live;
+use crate::grid::Grid;
 use crate::list::List;
+use crate::recent::Recent;
+use crate::unit::{self, Unit};
 use crate::view::ViewScale;
 
 /// `Copy`: closures take it as they take a signal.
@@ -20,6 +23,9 @@ pub struct State {
     pub files: Files,
     /// What to do when the field that is being typed in is left.
     pub fields: Fields,
+    pub unit: Signal<Unit>,
+    pub grid: Grid,
+    pub recent: Recent,
     /// The version of a newer release, if there is one.
     pub release: Signal<Option<String>>,
     /// How much the content of the window is seen: it fades in anew for another
@@ -37,6 +43,9 @@ impl State {
             list: List::new(editor),
             files: Files::new(),
             fields: Fields::new(),
+            unit: signal(unit::load()),
+            grid: Grid::new(),
+            recent: Recent::new(),
             release: signal(None),
             fade: animated_value(1.0),
         }

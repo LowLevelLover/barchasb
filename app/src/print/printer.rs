@@ -253,6 +253,7 @@ fn settings_fields(draft: Signal<Option<PrinterSettings>>) -> View {
             value: move || read().speed.unwrap_or(SPEED),
             min: 1.0,
             max: 14.0,
+            length: false,
             on_change: move |number| change(&|settings| settings.speed = Some(number)),
         })
     });
@@ -261,6 +262,7 @@ fn settings_fields(draft: Signal<Option<PrinterSettings>>) -> View {
         value: move || read().shift_x_mm,
         min: -10.0,
         max: 10.0,
+        length: true,
         on_change: move |number| change(&|settings| settings.shift_x_mm = number),
     });
     let shift_down = number_field(NumberField {
@@ -268,6 +270,7 @@ fn settings_fields(draft: Signal<Option<PrinterSettings>>) -> View {
         value: move || read().shift_y_mm,
         min: -10.0,
         max: 10.0,
+        length: true,
         on_change: move |number| change(&|settings| settings.shift_y_mm = number),
     });
     view()

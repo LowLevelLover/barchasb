@@ -162,6 +162,7 @@ fn size_and_place(state: State, id: u32, object: Memo<Object>) -> impl IntoEleme
         value: move || value_of(object).map_or(0.0, |value| value.value_size_pt),
         min: 4.0,
         max: f32::INFINITY,
+        length: false,
         on_change: move |size| change_value(state, id, |value| value.value_size_pt = size),
     });
     let place = choice(

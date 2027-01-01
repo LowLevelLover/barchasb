@@ -120,7 +120,9 @@ fn size_side(new: NewLabel) -> View {
                     button(Variant::Outline)
                         .direction(LayoutDirection::Ltr)
                         .on_press(move || new.pick(size))
-                        .child(text((words.size)(size.width_mm, size.height_mm)))
+                        .child(text(move || {
+                            (words.size)(size.width_mm, size.height_mm, new.state.unit.get())
+                        }))
                 })),
         );
     // In a low window the form scrolls with the sizes, or it would hide them.
@@ -153,7 +155,7 @@ fn own_size(new: NewLabel, own: ReadSignal<OwnSize>) -> View {
         .child(
             text(move || {
                 let size = own.get().size;
-                (words.size)(size.width_mm, size.height_mm)
+                (words.size)(size.width_mm, size.height_mm, new.state.unit.get())
             })
             .direction(LayoutDirection::Ltr)
             .text_color(|| theme().muted_foreground),
@@ -182,6 +184,7 @@ fn size_fields(new: NewLabel, low: bool) -> View {
         value: move || new.size.get().width_mm,
         min: f32::MIN,
         max: f32::MAX,
+        length: true,
         on_change: move |width_mm| {
             let size = new.size.get_untracked();
             new.choose(Size {
@@ -196,6 +199,7 @@ fn size_fields(new: NewLabel, low: bool) -> View {
         value: move || new.size.get().height_mm,
         min: f32::MIN,
         max: f32::MAX,
+        length: true,
         on_change: move |height_mm| {
             let size = new.size.get_untracked();
             new.choose(Size {
@@ -210,6 +214,7 @@ fn size_fields(new: NewLabel, low: bool) -> View {
         value: move || new.size.get().gap_mm,
         min: f32::MIN,
         max: f32::MAX,
+        length: true,
         on_change: move |gap_mm| {
             let size = new.size.get_untracked();
             new.choose(Size { gap_mm, ..size });

@@ -22,7 +22,9 @@ pub use input::{
     slider_field, small_title, start_aligned, text_field,
 };
 pub use nsh_base::radio_group;
-pub use popups::{MenuPart, Select, menu, popup_open, select, tooltip};
+pub use popups::{
+    MenuPart, Select, dynamic_menu, menu, menu_radio, menu_row, popup_open, select, tooltip,
+};
 pub(crate) use popups::{card, follow_popup, gone};
 pub use toggles::{check_row, checkbox, radio_row, switch_row, toggle};
 

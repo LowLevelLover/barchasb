@@ -746,7 +746,7 @@ def shot(argv):
 # message of its own, which is not ours.
 APP_FAILED = r"panicked|CRITICAL(?!.*gtk_tree_store)|GLib-GIO-ERROR"
 TOOLBAR_Y = 23
-NEW, OPEN, SAVE = 24, 61, 97
+NEW, OPEN, SAVE = 24, 60, 114
 # From the right edge of the window.
 PERSIAN, THEME, LIST, PRINT = 217, 168, 115, 44
 CANVAS = (100, 50, 990, 800)  # where the label is, with nothing else open
@@ -2695,7 +2695,7 @@ def r41(check):
             screen.click(*button)
             shade(name, ground, pressed)
         for name, button, inside, ground in (("More codes with its menu open", (43, 320), (160, 340), (12, 320)),
-                                             ("Save as with its menu open", (133, 23), (150, 60), (121, 12))):
+                                             ("Save as with its menu open", (150, 23), (167, 60), (138, 12))):
             screen.click(*button)
             screen.settle(quiet=1.0)
             screen.glide(*inside, 0.15)
