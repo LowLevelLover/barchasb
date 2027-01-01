@@ -69,7 +69,9 @@ mirror one object. A barcode or QR code cannot be flipped, because no scanner
 could read it.
 
 Below the field of a text are its settings. Beside the weight are **Italic** and
-**Underline**. **Line spacing** says how far the lines are apart. **Line
+**Underline**. **Line spacing** says how far the lines are apart. **Alignment**
+can be **Automatic**, **Left**, **Centre**, **Right** or **Justify** (stretching
+wrapped lines of a paragraph to both sides). **Line
 breaks** says where a long line breaks: **At words**, **Anywhere**, also inside
 a word, or **Only with Enter**, so that a long line makes the text smaller. A
 white or black **Background** fills the box and hides what is behind it; on

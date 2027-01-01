@@ -3,8 +3,9 @@
 use std::collections::BTreeSet;
 
 use cosmic_text::{
-    Attrs, Buffer, CacheKeyFlags, Color, Family, FontSystem, Metrics, PhysicalGlyph, Renderer,
-    Shaping, Style, SwashCache, UnderlineStyle, fontdb, render_decoration,
+    Attrs, Buffer, CacheKeyFlags, Color, DecorationSpan, Family, FontSystem, LayoutGlyph,
+    LayoutRun, Metrics, PhysicalGlyph, Renderer, Shaping, Style, SwashCache, UnderlineStyle,
+    fontdb, render_decoration,
 };
 
 use crate::bitmap::{Bitmap, DOTS_PER_INCH};
@@ -96,11 +97,21 @@ fn draw_letters(
     };
 
     let left = size * side_space(text);
+    let line_width = width - 2.0 * left;
     let top = shift_down + missing_height(&buffer) / 2.0;
     let mut cache = SwashCache::new();
-    for line in buffer.layout_runs() {
+    let mut runs = buffer.layout_runs().peekable();
+    while let Some(line) = runs.next() {
+        let wrapped = runs.peek().is_some_and(|next| next.line_i == line.line_i);
+        let justified = (text.align == Some(Align::Justify) && wrapped)
+            .then(|| justify_line(&line, line_width))
+            .flatten();
+        let (glyphs, decorations) = match &justified {
+            Some((glyphs, decorations)) => (glyphs.as_slice(), decorations.as_slice()),
+            None => (line.glyphs, line.decorations),
+        };
         let origin = (left, top + line.line_y);
-        for glyph in line.glyphs {
+        for glyph in glyphs {
             let glyph = glyph.physical(origin, 1.0);
             cache.with_pixels(
                 fonts,
@@ -116,7 +127,12 @@ fn draw_letters(
             bitmap,
             origin: (left.round() as i32, top.round() as i32),
         };
-        render_decoration(&mut underline, &line, Color::rgb(0, 0, 0));
+        let decorated = LayoutRun {
+            glyphs,
+            decorations,
+            ..line
+        };
+        render_decoration(&mut underline, &decorated, Color::rgb(0, 0, 0));
     }
     let smaller = size < points_to_dots(text.size_pt);
     Ok(smaller.then_some(Shrunk {
@@ -222,10 +238,12 @@ fn fit_text(
 
 /// Breaks the text into lines for one font size.
 fn lay_out(text: &Text, attrs: &Attrs, size: f32, width: f32, fonts: &mut FontSystem) -> Buffer {
-    let align = text.align.map(|align| match align {
-        Align::Left => cosmic_text::Align::Left,
-        Align::Center => cosmic_text::Align::Center,
-        Align::Right => cosmic_text::Align::Right,
+    let align = text.align.and_then(|align| match align {
+        Align::Left => Some(cosmic_text::Align::Left),
+        Align::Center => Some(cosmic_text::Align::Center),
+        Align::Right => Some(cosmic_text::Align::Right),
+        // Laid out in the paragraph's own direction, then justified per wrapped line.
+        Align::Justify => None,
     });
     let line_height = size * LINE_HEIGHT * text.line_spacing;
     let mut buffer = Buffer::new(fonts, Metrics::new(size, line_height));
@@ -248,6 +266,73 @@ fn lay_out(text: &Text, attrs: &Attrs, size: f32, width: f32, fonts: &mut FontSy
     }
     buffer.shape_until_scroll(fonts, false);
     buffer
+}
+
+/// Stretches the spaces between the words of one wrapped line so that its ends
+/// reach both sides of `width`.
+fn justify_line(line: &LayoutRun, width: f32) -> Option<(Vec<LayoutGlyph>, Vec<DecorationSpan>)> {
+    let is_space = |glyph: &LayoutGlyph| {
+        line.text
+            .get(glyph.start..glyph.end)
+            .is_some_and(|part| !part.is_empty() && part.chars().all(char::is_whitespace))
+    };
+    let first = line.glyphs.iter().position(|glyph| !is_space(glyph))?;
+    let last = line.glyphs.iter().rposition(|glyph| !is_space(glyph))?;
+    let spaces = (first + 1..last)
+        .filter(|&index| is_space(&line.glyphs[index]))
+        .count();
+    if spaces == 0 {
+        return None;
+    }
+
+    let mut glyphs = line.glyphs[..=last].to_vec();
+    // A wrapped line of Persian digits was put on the right by `lay_out`; move
+    // it back to the left before stretching it across the whole width.
+    if !line.rtl && glyphs[0].x > 0.0 {
+        let shift = glyphs[0].x;
+        for glyph in &mut glyphs {
+            glyph.x -= shift;
+        }
+    }
+
+    let extra = if line.rtl {
+        glyphs[last].x
+    } else {
+        width - (glyphs[last].x + glyphs[last].w)
+    };
+    if extra <= 0.0 {
+        return None;
+    }
+
+    let per_space = extra / spaces as f32;
+    let mut shift = 0.0;
+    for (index, glyph) in glyphs.iter_mut().enumerate() {
+        let expand = index > first && index < last && is_space(glyph);
+        if line.rtl {
+            if expand {
+                shift += per_space;
+                glyph.w += per_space;
+            }
+            glyph.x -= shift;
+        } else {
+            glyph.x += shift;
+            if expand {
+                glyph.w += per_space;
+                shift += per_space;
+            }
+        }
+    }
+
+    let kept = glyphs.len();
+    let decorations = line
+        .decorations
+        .iter()
+        .map(|span| DecorationSpan {
+            glyph_range: span.glyph_range.start.min(kept)..span.glyph_range.end.min(kept),
+            ..span.clone()
+        })
+        .collect();
+    Some((glyphs, decorations))
 }
 
 fn fits(buffer: &Buffer, width: f32, height: f32) -> bool {

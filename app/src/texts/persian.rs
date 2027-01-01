@@ -169,6 +169,7 @@ pub static PERSIAN: Texts = Texts {
         left: "چپ‌چین",
         center: "وسط‌چین",
         right: "راست‌چین",
+        justify: "هم‌تراز",
         vertical_align: "جای متن در کادر",
         top: "بالا",
         middle: "وسط",

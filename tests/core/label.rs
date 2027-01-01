@@ -254,6 +254,7 @@ fn full_label() -> String {
         with(rectangle(area, 0.3), "locked", true),
         with(line(area), "not_printed", true),
         with(text(area, "a", 10.0), "flip_horizontal", true),
+        with(text(area, "one two three", 10.0), "align", "justify"),
         with(image(area, b"any bytes"), "flip_vertical", true),
         styled_text(area, "letters", "black", 1.5),
         styled_text(area, "none", "white", 0.5),

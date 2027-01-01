@@ -336,8 +336,71 @@ fn every_setting_of_a_text_reaches_the_label_file() {
     assert_eq!((text.size_pt, text.weight), (20.0, 700));
     assert_eq!(text.align, Some(Align::Right));
     assert_eq!(text.vertical_align, VerticalAlign::Top);
+    press(&mut app, s.justify);
+    assert_eq!(text_of_label(&mut app).align, Some(Align::Justify));
+    undo(&mut app);
+    assert_eq!(text_of_label(&mut app).align, Some(Align::Right));
+    redo(&mut app);
+    assert_eq!(text_of_label(&mut app).align, Some(Align::Justify));
     press(&mut app, s.automatic);
     assert_eq!(text_of_label(&mut app).align, None);
+}
+
+#[test]
+fn all_text_alignment_buttons_fit_and_keep_their_order_in_both_languages() {
+    use barchasb_app::texts::{ENGLISH, PERSIAN};
+    for (language, words, rtl) in [("en", &ENGLISH, false), ("fa", &PERSIAN, true)] {
+        let mut app = start_with(None, &[("language", language)]);
+        let s = &words.settings;
+        press(&mut app, &(words.add_bar)(Text));
+        see(&mut app, s.text_align);
+        let names = [s.automatic, s.left, s.center, s.right, s.justify];
+        let selectors: Vec<String> = names.iter().map(|name| format!("label:{name}")).collect();
+        for selector in &selectors {
+            assert_eq!(
+                outside(&app, selector, (1280.0, 800.0)),
+                None,
+                "{language}: {selector}"
+            );
+        }
+        assert!(
+            overlapping(&app, &selectors).is_empty(),
+            "{language}: alignment buttons overlap"
+        );
+        let x_of = |name: &str| {
+            app.screen()
+                .layout(&format!("label:{name}"))
+                .unwrap()
+                .expect(name)
+                .bounds
+                .origin
+                .x
+                .0
+        };
+        let (auto, left, center, right, justify) = (
+            x_of(s.automatic),
+            x_of(s.left),
+            x_of(s.center),
+            x_of(s.right),
+            x_of(s.justify),
+        );
+        // Left is always visually left of centre, and centre left of right.
+        assert!(
+            left < center && center < right,
+            "{language}: {left}, {center}, {right}"
+        );
+        if rtl {
+            assert!(
+                justify < left && right < auto,
+                "{language}: justify {justify}, left {left}, right {right}, auto {auto}"
+            );
+        } else {
+            assert!(
+                auto < left && right < justify,
+                "{language}: auto {auto}, left {left}, right {right}, justify {justify}"
+            );
+        }
+    }
 }
 
 #[test]
@@ -443,7 +506,7 @@ fn copy_and_paste_and_save_and_open_keep_all_five_settings() {
     let mut app = start();
     let s = &words().settings;
     add(&mut app, Text);
-    for name in [s.italic, s.underline, s.wrap_letters, s.black] {
+    for name in [s.italic, s.underline, s.justify, s.wrap_letters, s.black] {
         press(&mut app, name);
     }
     set(&mut app, s.line_spacing, "1.5");
@@ -461,6 +524,7 @@ fn copy_and_paste_and_save_and_open_keep_all_five_settings() {
             panic!("{object:?}");
         };
         assert!(text.italic && text.underline);
+        assert_eq!(text.align, Some(Align::Justify));
         assert_eq!(text.line_spacing, 1.5);
         assert_eq!(
             (text.wrap, text.background),

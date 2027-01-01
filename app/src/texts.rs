@@ -209,6 +209,7 @@ pub struct Settings {
     pub left: &'static str,
     pub center: &'static str,
     pub right: &'static str,
+    pub justify: &'static str,
     pub vertical_align: &'static str,
     pub top: &'static str,
     pub middle: &'static str,

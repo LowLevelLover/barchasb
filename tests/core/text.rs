@@ -456,7 +456,7 @@ fn italic_letters_do_not_reach_the_sides_of_the_box() {
     for (area, size_pt) in [(WIDE, 60.0), ([10.0, 10.0, 15.0, 40.0], 200.0)] {
         for content in ["آ", "j", "f", "آزمایشی", "Hello jf", "گچ پژ"] {
             for weight in [400, 700] {
-                for align in ["left", "center", "right"] {
+                for align in ["left", "center", "right", "justify"] {
                     let value = with(text(area, content, size_pt), "align", align);
                     let value = with(with(value, "weight", weight), "italic", true);
                     let bitmap = alone(value);
@@ -813,7 +813,7 @@ fn the_underline_of_a_wrapped_line_ends_with_its_last_word() {
         "قهوه تازه برشته شده از کوهستان بلند شمال",
         "fresh roasted coffee beans from the mountains",
     ] {
-        for align in ["left", "center", "right"] {
+        for align in ["left", "center", "right", "justify"] {
             let value = with(text(area, content, 20.0), "align", align);
             let plain = alone(value.clone());
             let underlined = alone(with(value, "underline", true));
@@ -872,5 +872,166 @@ fn a_high_and_very_narrow_box_with_breaks_anywhere_ends_quickly() {
                 Err(message) => assert!(message.contains("does not fit"), "{what}: {message}"),
             }
         }
+    }
+}
+
+/// The leftmost and rightmost black dot in a band of rows.
+fn band_edges(bitmap: &Bitmap, (top, bottom): (usize, usize)) -> (i32, i32) {
+    let mut cols = (0..bitmap.width).filter(|&x| (top..bottom).any(|y| bitmap.is_black(x, y)));
+    let left = cols.next().expect("empty line") as i32;
+    let right = cols.next_back().map_or(left, |x| x as i32);
+    (left, right)
+}
+
+#[test]
+fn justify_stretches_wrapped_lines_to_both_sides_and_leaves_the_last_line() {
+    let area = [10.0, 10.0, 50.0, 50.0];
+    let english =
+        "Fresh roasted coffee beans from the mountains, keep them in a cool dry place\nShort end";
+    let persian = "قهوه‌های تازه برشته شده از کوهستان بلند شمال، در جای خشک و خنک نگه دارید\nپایان";
+    for (content, rtl) in [(english, false), (persian, true)] {
+        let base = text(area, content, 16.0);
+        let left_ref = alone(with(base.clone(), "align", "left"));
+        let right_ref = alone(with(base.clone(), "align", "right"));
+        let justified = alone(with(base.clone(), "align", "justify"));
+        let natural = alone(base);
+
+        // Same line breaks and total ink as automatic alignment: only spaces widen.
+        let rows = line_rows(&justified);
+        assert!(rows.len() >= 4, "{content}: only {} lines", rows.len());
+        assert_eq!(rows.len(), line_rows(&natural).len(), "{content}");
+        let (a, b) = (black_count(&natural), black_count(&justified));
+        assert!(a.abs_diff(b) <= a / 50, "{content}: {a} dots, now {b}");
+
+        // Compare margins against left-aligned and right-aligned text of the same size.
+        let expected_left = band_edges(&left_ref, line_rows(&left_ref)[0]).0;
+        let expected_right = band_edges(&right_ref, line_rows(&right_ref)[0]).1;
+        let last_of_first_paragraph = rows.len() - 2;
+        let last_line = rows.len() - 1;
+
+        for (index, &band) in rows.iter().enumerate() {
+            let (left, right) = band_edges(&justified, band);
+            if index < last_of_first_paragraph {
+                // Every wrapped line reaches both margins.
+                assert!(
+                    (left - expected_left).abs() <= 8 && (right - expected_right).abs() <= 8,
+                    "{content}, line {index}: {left}..{right}, expected {expected_left}..{expected_right}"
+                );
+            } else if index == last_of_first_paragraph || index == last_line {
+                // The last line of each paragraph stays on its natural side.
+                let nat_edges = band_edges(&natural, line_rows(&natural)[index]);
+                assert!(
+                    (left - nat_edges.0).abs() <= 2 && (right - nat_edges.1).abs() <= 2,
+                    "{content}, last line {index}: {left}..{right}, natural {nat_edges:?}"
+                );
+                if rtl {
+                    assert!(
+                        left > expected_left + mm_to_dots(5.0),
+                        "{content}, line {index}"
+                    );
+                } else {
+                    assert!(
+                        right < expected_right - mm_to_dots(5.0),
+                        "{content}, line {index}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn justify_handles_mixed_bidi_and_persian_numbers() {
+    let area = [10.0, 10.0, 50.0, 50.0];
+    // Mixed Persian and English: both breaking at a script boundary and within a line.
+    let margin = (16.0 * 300.0 / 72.0 * 0.1_f32).round() as i32;
+    for mixed in [
+        "قهوه تازه برشته شده Fresh roasted coffee از کوهستان شمال",
+        "قهوه Fresh roasted از کوهستان بلند شمال ایران",
+        "Fresh coffee قهوه تازه roasted beans from the mountains",
+    ] {
+        let justified = alone(with(text(area, mixed, 16.0), "align", "justify"));
+        let rows = line_rows(&justified);
+        assert!(rows.len() >= 2, "{mixed}: {rows:?}");
+        let (left, right) = band_edges(&justified, rows[0]);
+        let right_margin = justified.width as i32 - margin;
+        assert!(
+            left >= margin - 2
+                && left <= margin + 10
+                && right >= right_margin - 10
+                && right <= right_margin + 2,
+            "{mixed} line 0: {left}..{right}, margins {margin}..{right_margin}"
+        );
+        ink(&justified)
+            .unwrap()
+            .assert_inside([0.0, 0.0, 50.0, 50.0]);
+    }
+
+    // A single-line Persian number still sits on the right under Persian text.
+    let single = alone(with(text(WIDE, "قیمت\n۲۵۰۰۰", 20.0), "align", "justify"));
+    let natural = alone(text(WIDE, "قیمت\n۲۵۰۰۰", 20.0));
+    assert_same(&single, &dots(&natural), "single-line persian number");
+
+    // Wrapped Persian numbers justify their wrapped lines and keep the last line right.
+    let numbers = "۱۰۰ ۲۰۰ ۳۰۰ ۴۰۰ ۵۰۰ ۶۰۰ ۷۰۰ ۸۰۰ ۹۰۰";
+    let num_base = text([10.0, 10.0, 45.0, 40.0], numbers, 18.0);
+    let num_left = alone(with(num_base.clone(), "align", "left"));
+    let num_right = alone(with(num_base.clone(), "align", "right"));
+    let num_just = alone(with(num_base, "align", "justify"));
+    let num_rows = line_rows(&num_just);
+    assert!(num_rows.len() >= 2, "{num_rows:?}");
+    let (first_left, first_right) = band_edges(&num_just, num_rows[0]);
+    let want_left = band_edges(&num_left, line_rows(&num_left)[0]).0;
+    let want_right = band_edges(&num_right, line_rows(&num_right)[0]).1;
+    assert!(
+        (first_left - want_left).abs() <= 8 && (first_right - want_right).abs() <= 8,
+        "numbers line 0: {first_left}..{first_right}, want {want_left}..{want_right}"
+    );
+    let (last_left, last_right) = band_edges(&num_just, *num_rows.last().unwrap());
+    assert!(
+        (last_right - want_right).abs() <= 8 && last_left > want_left + mm_to_dots(3.0),
+        "numbers last line: {last_left}..{last_right}, want right {want_right}"
+    );
+}
+
+#[test]
+fn justify_works_with_shrinking_wrap_modes_and_single_words() {
+    // Shrinking text with justify stays inside its box and keeps the same size as automatic.
+    let small = [10.0, 10.0, 40.0, 15.0];
+    let long = "Fresh roasted coffee beans from the mountains, keep them in a cool dry place";
+    let persian = "قهوه تازه برشته شده از کوهستان، در جای خشک و خنک نگه دارید ۱۲۳۴۵";
+    for content in [long, persian] {
+        let natural = alone(text(small, content, 30.0));
+        let justified = alone(with(text(small, content, 30.0), "align", "justify"));
+        assert_eq!(line_count(&justified), line_count(&natural), "{content}");
+        ink(&justified)
+            .unwrap()
+            .assert_inside([0.0, 0.0, 40.0, 15.0]);
+    }
+
+    // Wrap anywhere (letters) with justify: handles both spaces and broken single words cleanly.
+    let box_letters = [10.0, 10.0, 35.0, 40.0];
+    for content in [
+        "hello world Supercalifragilisticexpialidocious end",
+        "mmmmmmmmmmmmmmmm",
+    ] {
+        let value = with(text(box_letters, content, 18.0), "wrap", "letters");
+        let drawn = alone(with(value, "align", "justify"));
+        assert!(line_count(&drawn) >= 2, "{content}");
+        ink(&drawn).unwrap().assert_inside([0.0, 0.0, 35.0, 40.0]);
+    }
+
+    // Wrap none with justify still shrinks into one line and matches automatic alignment.
+    let area = [10.0, 10.0, 30.0, 40.0];
+    let base = with(text(area, "one two three", 20.0), "wrap", "none");
+    let natural = alone(base.clone());
+    let justified = alone(with(base, "align", "justify"));
+    assert_same(&justified, &dots(&natural), "wrap none with justify");
+
+    // A single-line text is not stretched.
+    for word in ["one two", "سلام دنیا"] {
+        let natural = alone(text(WIDE, word, 20.0));
+        let justified = alone(with(text(WIDE, word, 20.0), "align", "justify"));
+        assert_same(&justified, &dots(&natural), word);
     }
 }

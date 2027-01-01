@@ -229,7 +229,7 @@ fn backgrounds() -> Vec<Opt<Background>> {
 }
 
 /// “Automatic” first. Then left, centre and right, with the button for the left
-/// on the left also when the window begins on the right.
+/// on the left also when the window begins on the right, and justify at the end.
 fn alignments() -> Vec<Opt<Option<Align>>> {
     let words = &texts().settings;
     let mut sides = vec![
@@ -241,5 +241,9 @@ fn alignments() -> Vec<Opt<Option<Align>>> {
         sides.reverse();
     }
     let automatic = Opt::word(None, words.automatic).hint(words.automatic_hint);
-    std::iter::once(automatic).chain(sides).collect()
+    let justify = Opt::icon(Some(Align::Justify), Icon::TextAlignJustify, words.justify);
+    std::iter::once(automatic)
+        .chain(sides)
+        .chain(std::iter::once(justify))
+        .collect()
 }

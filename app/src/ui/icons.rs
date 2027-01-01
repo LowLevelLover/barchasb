@@ -76,6 +76,7 @@ icons! {
     Table = "table",
     TextAlignCenter = "text-align-center",
     TextAlignEnd = "text-align-end",
+    TextAlignJustify = "text-align-justify",
     TextAlignStart = "text-align-start",
     Trash = "trash",
     Trash2 = "trash-2",

@@ -115,7 +115,7 @@ calculated column.
 | `size_pt` | The largest font size. |
 | `font` | `Dastkhat` (the default, built in) or the name of an installed font. |
 | `weight` | 100 to 900. The default is 400, bold is 700. If the font does not have this weight, the nearest one is used. A variable font (all weights in one file) prints in its normal weight. |
-| `align` | `left`, `center` or `right`. If not set, Persian text and Persian numbers go right, Latin text goes left. |
+| `align` | `left`, `center`, `right` or `justify`. If not set, Persian text and Persian numbers go right, Latin text goes left. With `justify`, wrapped lines of a paragraph stretch to both sides and its last line stays on its natural side. |
 | `vertical_align` | `top`, `middle` (the default) or `bottom`. |
 | `italic` | `true` for letters that lean to the right. If the font has no italic for all letters of the text (many have no Persian ones), its normal letters are slanted. The default is `false`. |
 | `underline` | `true` for a line under the text. The default is `false`. |

@@ -170,6 +170,7 @@ pub static ENGLISH: Texts = Texts {
         left: "Left",
         center: "Centre",
         right: "Right",
+        justify: "Justify",
         vertical_align: "Vertical alignment",
         top: "Top",
         middle: "Middle",

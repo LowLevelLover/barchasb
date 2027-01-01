@@ -285,7 +285,6 @@ Part 4:
 ## Known limits
 
 - The slant of a font without italic is always 14 degrees.
-- A justified text (both sides straight) is not planned.
 - Symbols are pictures: they cannot stand inside a line of text.
 
 ## Open questions
