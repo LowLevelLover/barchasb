@@ -4,6 +4,16 @@ What changed in each version of Barchasb, for the people who use it. The format 
 
 The changelog begins with version 0.5.0. For the versions before it, see the [releases](https://github.com/LowLevelLover/barchasb/releases).
 
+## [0.8.0] - 2027-01-02
+
+### Added
+
+- **Search in the list** (**Ctrl+F**): filters the rows shown in the table across file and calculated columns (case-insensitive, with Persian and Arabic digits and letters unified), **Enter** steps through matching rows on the label, and **Esc** clears the search.
+- **Recent files**: the arrow beside **Open** lists up to 8 recently opened or saved labels.
+- **A helper grid** beside the zoom buttons, with steps of 1, 2, 5 or 10 mm (or 1/16, 1/8, 1/4 or 1/2 in) and snapping while moving or resizing.
+- **Inches beside millimetres**: switch **Unit** in the label settings to show and type lengths in inches (files and the command stay in millimetres).
+- **Justified alignment** for text objects, stretching wrapped lines of a paragraph evenly across the box.
+
 ## [0.7.0] - 2026-12-30
 
 ### Changed
@@ -69,7 +79,8 @@ The changelog begins with version 0.5.0. For the versions before it, see the [re
 
 - A long path in an error message no longer runs out of its window.
 
-[Unreleased]: https://github.com/LowLevelLover/barchasb/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/LowLevelLover/barchasb/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/LowLevelLover/barchasb/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/LowLevelLover/barchasb/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/LowLevelLover/barchasb/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/LowLevelLover/barchasb/compare/v0.4.0...v0.5.0
