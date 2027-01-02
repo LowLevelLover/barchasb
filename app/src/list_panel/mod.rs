@@ -8,8 +8,9 @@ mod table;
 
 use std::path::Path;
 
-use nsh_core::element::{AnimatedValue, TouchClaim};
+use nsh_core::element::{AnimatedValue, TouchClaim, input};
 use nsh_core::prelude::*;
+use nsh_core::text_edit::pasted;
 
 pub use column_dialog::column_dialog;
 pub use insert_columns::insert_columns;
@@ -22,7 +23,8 @@ use crate::motion::{smooth, still};
 use crate::state::{State, state};
 use crate::texts::texts;
 use crate::ui::{
-    Icon, Select, Variant, auto_text, button, icon, icon_button, narrow, select, theme, tooltip,
+    Icon, Select, Variant, auto_text, button, icon, icon_button, narrow, select, start_aligned,
+    theme, tooltip,
 };
 
 /// The height of the bar at the top of the window.
@@ -175,6 +177,7 @@ fn header(state: State) -> impl IntoElement {
         .border_color(|| nsh_base::theme().border)
         .child(file_line(state))
         .child(sheet_choice(state))
+        .child(search_field(state))
         .child(buttons(state))
 }
 
@@ -188,6 +191,13 @@ fn file_line(state: State) -> impl IntoElement {
             .with(|label| label.list.as_ref().map(|list| list.file.clone()))
     });
     let row_count = computed(move || state.editor.table.with(|table| table.rows.len()));
+    let rows_text = move || {
+        let total = row_count.get();
+        match state.list.matching_rows.get() {
+            None => (texts().list.rows)(total),
+            Some(rows) => (texts().list.matching_rows)(rows.len(), total),
+        }
+    };
     // Each level shrinks, so that a long name is cut off.
     view()
         .flex_row()
@@ -216,11 +226,7 @@ fn file_line(state: State) -> impl IntoElement {
                     .items_baseline()
                     .gap_2()
                     .child(tooltip(name, path))
-                    .child(
-                        text(move || (texts().list.rows)(row_count.get()))
-                            .number_of_lines(1)
-                            .text_color(muted),
-                    )
+                    .child(text(rows_text).number_of_lines(1).text_color(muted))
                     .child(when(
                         move || state.editor.list_unsaved(),
                         move || {
@@ -267,13 +273,120 @@ fn sheet_choice(state: State) -> impl IntoElement {
     })
 }
 
+/// The label has a list, but it could not be read.
+fn list_missing(state: State) -> bool {
+    state.list.has_list() && state.editor.table.with(|table| table.names.is_empty())
+}
+
+/// Filters the rows shown in the table. Enter steps through the matching rows,
+/// Escape clears the search and leaves the field.
+fn search_field(state: State) -> impl IntoElement {
+    let has_list = computed(move || state.list.has_list());
+    when(has_list, move || {
+        let words = &texts().list;
+        let search = state.list.search;
+        let fields = state.fields;
+        let missing = move || list_missing(state);
+        let ticket = stored(0);
+        let laid_out = stored(false);
+        let input_ref = element_ref();
+        let focus_now = move || {
+            state.list.focus_search.set(false);
+            if missing() {
+                return;
+            }
+            input_ref.focus();
+            input_ref.set_selection(0, u32::MAX);
+        };
+        effect(move || {
+            if state.list.focus_search.get() && laid_out.get() {
+                untracked(focus_now);
+            }
+        });
+        let hint = words.search_hint;
+        let field = input()
+            .role(AccessibilityRole::Textbox)
+            .label(words.search)
+            .placeholder(hint)
+            .value(move || search.get())
+            .disabled(missing)
+            .element_ref(&input_ref)
+            .on_layout(move |_: &Bounds<Points>| {
+                laid_out.replace(true);
+                if state.list.focus_search.get_untracked() {
+                    focus_now();
+                }
+            })
+            .on_change(move |text: &str| search.set(pasted(text, false)))
+            .on_focus(move || {
+                fields.enter(|| {});
+                ticket.replace(fields.ticket());
+            })
+            .on_blur(move || fields.blurred(ticket.with(|t| *t)))
+            .submit_behavior(SubmitBehavior::Submit)
+            .on_submit(move |_: &str| state.list.go_to_next_match())
+            .on_key_press(move |key: &str| {
+                if key == "Escape" {
+                    search.set(String::new());
+                    leave_field(state);
+                }
+            })
+            .flex_1()
+            .min_w(px(0.0))
+            .h(px(22.0))
+            .text_sm()
+            .placeholder_color(|| color(nsh_base::theme().muted_foreground))
+            .caret_color(|| color(nsh_base::theme().foreground));
+        cleanup(move || fields.blurred(ticket.with(|t| *t)));
+        let field = start_aligned(field, move || {
+            let value = search.get();
+            if value.chars().any(char::is_alphabetic) {
+                value
+            } else {
+                hint.to_string()
+            }
+        });
+
+        view()
+            .h_8()
+            .w(move || px(if narrow() { 160.0 } else { 200.0 }))
+            .flex_row()
+            .items_center()
+            .gap(px(6.0))
+            .ps(px(8.0))
+            .pe(px(2.0))
+            .rounded(px(theme::RADIUS_LG))
+            .border_1()
+            .border_color(|| nsh_base::theme().input)
+            .dark(|s| s.bg(|| nsh_base::theme().input.opacity(0.3)))
+            .focus_within(theme::ring)
+            .style_when(missing, |s| s.opacity(0.5))
+            .child(
+                icon(Icon::Search)
+                    .size(px(14.0))
+                    .text_color(|| nsh_base::theme().muted_foreground),
+            )
+            .child(field)
+            .child(when(
+                move || !search.with(String::is_empty),
+                move || {
+                    icon_button(Icon::X, words.clear_search)
+                        .small()
+                        .on_press(move || {
+                            search.set(String::new());
+                            input_ref.focus();
+                        })
+                },
+            ))
+    })
+}
+
 fn buttons(state: State) -> impl IntoElement {
     let words = &texts().list;
     let full = state.list.full;
     let busy = move || state.files.busy.get();
     let has_list = computed(move || state.list.has_list());
-    // The label has a list, but it could not be read.
-    let missing = move || has_list.get() && state.editor.table.with(|table| table.names.is_empty());
+    let missing = move || list_missing(state);
 
     // Closer together in a narrow window, so that they stay in one line.
     let gap = || px(if narrow() { 4.0 } else { 8.0 });

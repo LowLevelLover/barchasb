@@ -356,6 +356,7 @@ fn an_open_list_leaves_the_label_in_view_and_keeps_its_height() {
         let edge = format!("label:{}", w.list.height);
         wrong.push(label_in_view(&app));
         wrong.push(case.outside(&app, &edge));
+        wrong.push(case.outside(&app, &format!("label:{}", w.list.search)));
 
         // A height chosen in a big window comes back after a small one.
         let big = Size::new(Points(1280.0), Points(800.0));

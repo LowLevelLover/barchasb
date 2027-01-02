@@ -68,6 +68,7 @@ icons! {
     Save = "save",
     SavePen = "save-pen",
     ScanBarcode = "scan-barcode",
+    Search = "search",
     SendToBack = "send-to-back",
     Settings = "settings",
     Square = "square",

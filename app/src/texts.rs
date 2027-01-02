@@ -299,6 +299,12 @@ pub struct List {
     pub row: &'static str,
     pub column: &'static str,
     pub rows: fn(usize) -> String,
+    /// Matching rows and all rows.
+    pub matching_rows: fn(usize, usize) -> String,
+    pub search: &'static str,
+    pub search_hint: &'static str,
+    pub clear_search: &'static str,
+    pub no_matches: &'static str,
     pub not_saved: &'static str,
     pub no_list: &'static str,
     pub sheet: &'static str,

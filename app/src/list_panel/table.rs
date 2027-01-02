@@ -5,6 +5,9 @@
 //! so they keep no state and read the number of their row when they need it:
 //! the cell that is changed is one signal of the table.
 
+use std::sync::Arc;
+
+use nsh_core::PointerEvents;
 use nsh_core::element::input;
 use nsh_core::keyboard::KeyCapture;
 use nsh_core::keymap::Keystroke;
@@ -44,6 +47,23 @@ struct Column {
 
 /// The cell that is being changed: the row, and the column of the file.
 type Editing = Signal<Option<(usize, usize)>>;
+
+/// The rows shown in the table, or `None` when no search filter is active.
+type Shown = Memo<Option<Arc<Vec<usize>>>>;
+
+fn row_at(shown: &Option<Arc<Vec<usize>>>, at: usize) -> Option<usize> {
+    match shown {
+        Some(rows) => rows.get(at).copied(),
+        None => Some(at),
+    }
+}
+
+fn pos_of(shown: &Option<Arc<Vec<usize>>>, row: usize) -> Option<usize> {
+    match shown {
+        Some(rows) => rows.binary_search(&row).ok(),
+        None => Some(row),
+    }
+}
 
 #[component]
 pub fn Table() -> impl IntoElement {
@@ -98,16 +118,37 @@ fn rows(
     let narrowest = NUMBERS + widths.iter().map(|&width| least_width(width)).sum::<f32>();
     let columns: Vec<(Column, usize)> = columns.into_iter().zip(widths).collect();
 
+    let shown: Shown = computed(move || {
+        let rows = state.list.matching_rows.get()?;
+        let Some((edited, _)) = editing.get() else {
+            return Some(rows);
+        };
+        // Keep the row that is being typed in, even if its new value no longer matches.
+        match rows.binary_search(&edited) {
+            Ok(_) => Some(rows),
+            Err(at) if edited < state.editor.table.with(|table| table.rows.len()) => {
+                let mut rows = (*rows).clone();
+                rows.insert(at, edited);
+                Some(Arc::new(rows))
+            }
+            Err(_) => Some(rows),
+        }
+    });
+
     let list_ref = element_ref();
     let height = stored(0.0);
     let keep_in_view = move || {
-        let top = state.list.current() as f32 * ROW_HEIGHT;
+        let current = state.list.current();
         untracked(|| {
             let view = height.get();
             let now = scrolled.get();
             if view == 0.0 {
                 return;
             }
+            let Some(pos) = shown.with(|rows| pos_of(rows, current)) else {
+                return;
+            };
+            let top = pos as f32 * ROW_HEIGHT;
             let wanted = if top < now {
                 top
             } else if top + ROW_HEIGHT > now + view {
@@ -124,10 +165,30 @@ fn rows(
     };
     // The row on the label stays in view, for example when the pager moves on.
     effect(keep_in_view);
+    // A new search starts from the top; clearing it brings the row on the label
+    // back into view.
+    let last_search = stored(state.list.search.get_untracked());
+    effect(move || {
+        let query = state.list.search.get();
+        if last_search.replace(query.clone()) != query {
+            untracked(|| {
+                if query.trim().is_empty() {
+                    keep_in_view();
+                } else {
+                    list_ref.scroll_to_offset(px(0.0), false);
+                }
+            });
+        }
+    });
 
     let header = header(state, &columns);
-    let count = computed(move || state.editor.table.with(|table| table.rows.len()));
-    let body = list(count, move |at| row(state, editing, &columns, at))
+    let count = computed(move || match shown.get() {
+        Some(rows) => rows.len(),
+        None => state.editor.table.with(|table| table.rows.len()),
+    });
+    let no_matches =
+        computed(move || shown.with(|rows| rows.as_ref().is_some_and(|r| r.is_empty())));
+    let body = list(count, move |at| row(state, editing, shown, &columns, at))
         .estimated_item_size(px(ROW_HEIGHT))
         // A wheel notch moves four rows. Without this it is a part of the
         // list's height, hardly one row in the small list.
@@ -146,21 +207,46 @@ fn rows(
             let first = (event.offset.y.0 / ROW_HEIGHT) as usize;
             let end = ((event.offset.y.0 + height.get()) / ROW_HEIGHT).ceil() as usize;
             if let Some((row, _)) = editing.get_untracked()
-                && (row + EXTRA_ROWS < first || row >= end + EXTRA_ROWS)
+                && shown
+                    .with_untracked(|rows| pos_of(rows, row))
+                    .is_none_or(|pos| pos + EXTRA_ROWS < first || pos >= end + EXTRA_ROWS)
             {
                 leave_field(state);
             }
         });
 
-    // A wide list scrolls sideways and never makes the window wider.
-    scroll_area().horizontal().flex_1().min_w(px(0.0)).child(
-        view()
-            .flex_1()
-            .min_w(px(narrowest))
-            .text_sm()
-            .child(header)
-            .child(body),
-    )
+    view()
+        .relative()
+        .flex_1()
+        .min_h(px(0.0))
+        .min_w(px(0.0))
+        .child(
+            // A wide list scrolls sideways and never makes the window wider.
+            scroll_area().horizontal().flex_1().min_w(px(0.0)).child(
+                view()
+                    .flex_1()
+                    .min_w(px(narrowest))
+                    .text_sm()
+                    .child(header)
+                    .child(body),
+            ),
+        )
+        .child(when(no_matches, move || {
+            view()
+                .absolute()
+                .top(px(ROW_HEIGHT))
+                .bottom_0()
+                .left_0()
+                .right_0()
+                .items_center()
+                .justify_center()
+                .pointer_events(PointerEvents::None)
+                .child(
+                    text(texts().list.no_matches)
+                        .text_sm()
+                        .text_color(|| nsh_base::theme().muted_foreground),
+                )
+        }))
 }
 
 /// How many characters wide a column is.
@@ -271,34 +357,41 @@ fn header(state: State, columns: &[(Column, usize)]) -> View {
         }))
 }
 
-/// One row on screen. `at` is its place in the list, which changes as it scrolls.
-fn row(state: State, editing: Editing, columns: &[(Column, usize)], at: Position) -> View {
-    let current = computed(move || state.list.current() == at.index());
+/// One row on screen. `at` is its place in `shown`, which changes as it scrolls.
+fn row(
+    state: State,
+    editing: Editing,
+    shown: Shown,
+    columns: &[(Column, usize)],
+    at: Position,
+) -> View {
+    let row = computed(move || shown.with(|rows| row_at(rows, at.index())));
+    let current = computed(move || row.get() == Some(state.list.current()));
     view()
         .flex_row()
         .h(px(ROW_HEIGHT))
         .border_b_1()
         .border_color(|| nsh_base::theme().border)
         .style_when(current, |s| s.bg(theme::column_soft()))
-        .child(number_cell(state, at))
+        .child(number_cell(state, row))
         .children(
             columns
                 .iter()
-                .map(|(column, width)| cell(state, editing, column.clone(), *width, at)),
+                .map(|(column, width)| cell(state, editing, shown, column.clone(), *width, row)),
         )
 }
 
 /// The number of the row, in the colour of what is wrong with it, and its tick.
-fn number_cell(state: State, at: Position) -> impl IntoElement {
-    let colour = computed(move || state.list.colour(at.index()));
+fn number_cell(state: State, row: Memo<Option<usize>>) -> impl IntoElement {
+    let colour = computed(move || row.get().and_then(|row| state.list.colour(row)));
     let ticked = move || {
-        state
-            .list
-            .ticked
-            .with(|ticked| ticked.contains(&at.index()))
+        row.get()
+            .is_some_and(|row| state.list.ticked.with(|ticked| ticked.contains(&row)))
     };
     let tick = move |on: bool| {
-        let row = at.index();
+        let Some(row) = row.get_untracked() else {
+            return;
+        };
         state.list.ticked.update(|ticked| {
             if on {
                 ticked.insert(row);
@@ -327,43 +420,60 @@ fn number_cell(state: State, at: Position) -> impl IntoElement {
         .focusable(move || !state.list.has_list())
         .on_press(move || {
             leave_if_typing(state);
-            state.list.set_current(at.index());
+            if let Some(row) = row.get_untracked() {
+                state.list.set_current(row);
+            }
         })
         .child(when(
             move || state.list.has_list(),
             move || {
                 checkbox(ticked, tick).accessibility_label(move || {
-                    SharedString::from((texts().list.tick)(at.index() + 1))
+                    SharedString::from(
+                        row.get()
+                            .map_or_else(String::new, |row| (texts().list.tick)(row + 1)),
+                    )
                 })
             },
         ))
-        .child(text(move || (texts().number)(&(at.index() + 1))))
+        .child(text(move || {
+            row.get()
+                .map_or_else(String::new, |row| (texts().number)(&(row + 1)))
+        }))
 }
 
 fn cell(
     state: State,
     editing: Editing,
+    shown: Shown,
     column: Column,
     width: usize,
-    at: Position,
+    row: Memo<Option<usize>>,
 ) -> impl IntoElement {
     let error = computed({
         let name = column.name.clone();
-        move || state.list.cell_error(at.index(), &name)
+        move || row.get().and_then(|row| state.list.cell_error(row, &name))
     });
     let file = column.file;
     let calculated = file.is_none();
     // The row whose field is in this cell, if one is.
     let edited_row = computed(move || {
-        let row = at.index();
+        let row = row.get()?;
         file.is_some_and(|file| editing.get() == Some((row, file)))
             .then_some(row)
     });
     let label = {
         let name = column.name.clone();
-        move || SharedString::from((texts().list.cell)(&name, at.index() + 1))
+        move || {
+            SharedString::from(
+                row.get()
+                    .map_or_else(String::new, |row| (texts().list.cell)(&name, row + 1)),
+            )
+        }
     };
-    let shown = move || shown_in(state, &column, at.index());
+    let text_shown = move || {
+        row.get()
+            .map_or_else(String::new, |row| shown_in(state, &column, row))
+    };
 
     let content = move || {
         view()
@@ -371,12 +481,17 @@ fn cell(
             .flex_row()
             .items_center()
             .px_2()
-            .on_press(move || match file {
-                Some(file) => edit(state, editing, at.index(), file),
-                None => state.list.set_current(at.index()),
+            .on_press(move || {
+                let Some(row) = row.get_untracked() else {
+                    return;
+                };
+                match file {
+                    Some(file) => edit(state, editing, row, file),
+                    None => state.list.set_current(row),
+                }
             })
             .child(
-                auto_text(shown.clone())
+                auto_text(text_shown.clone())
                     .flex_1()
                     .min_w(px(0.0))
                     .number_of_lines(1),
@@ -404,7 +519,7 @@ fn cell(
         .child(dynamic(move || {
             edited_row.get().map(|row| {
                 let file = file.expect("only a column of the file is edited");
-                field(state, editing, row, file, label.clone())
+                field(state, editing, shown, row, file, label.clone())
             })
         }))
 }
@@ -425,13 +540,12 @@ fn edit(state: State, editing: Editing, row: usize, column: usize) {
 fn field(
     state: State,
     editing: Editing,
+    shown: Shown,
     row: usize,
     column: usize,
     label: impl IntoReactive<SharedString>,
 ) -> impl IntoElement {
     let fields = state.fields;
-    // The value before the typing, for Escape.
-    let before = stored(String::new());
     let ticket = stored(0);
     let value = move || {
         state.editor.table.with(|table| {
@@ -443,10 +557,17 @@ fn field(
                 .unwrap_or_default()
         })
     };
+    // The value before the typing, for Escape.
+    let before = stored(untracked(value));
     let next_row = move || {
-        let rows = state.editor.table.with_untracked(|table| table.rows.len());
-        if row + 1 < rows {
-            edit(state, editing, row + 1, column);
+        let total = state.editor.table.with_untracked(|table| table.rows.len());
+        let next = shown.with_untracked(|rows| {
+            let pos = pos_of(rows, row)?;
+            let count = rows.as_ref().map_or(total, |rows| rows.len());
+            (pos + 1 < count).then(|| row_at(rows, pos + 1)).flatten()
+        });
+        if let Some(next) = next {
+            edit(state, editing, next, column);
         } else {
             leave_field(state);
         }
@@ -465,20 +586,22 @@ fn field(
             }
         }
     };
-    // Cells of all rows in one line; calculated cells are not among them.
+    // Cells of all shown rows in one line; calculated cells are not among them.
     let side = move |back: bool| {
-        let (rows, cells) = state
+        let (total, cells) = state
             .editor
             .table
             .with_untracked(|table| (table.rows.len(), table.names.len()));
-        let here = row * cells + column;
-        let next = if back {
-            here.checked_sub(1)
-        } else {
-            Some(here + 1)
-        };
-        let next = next.filter(|&next| next < rows * cells);
-        go_to.replace(next.map(|next| (next / cells, next % cells)));
+        let next = shown.with_untracked(|rows| {
+            let pos = pos_of(rows, row)?;
+            let count = rows.as_ref().map_or(total, |rows| rows.len());
+            let here = pos * cells + column;
+            let next = if back { here.checked_sub(1)? } else { here + 1 };
+            (next < count * cells)
+                .then(|| row_at(rows, next / cells).map(|row| (row, next % cells)))
+                .flatten()
+        });
+        go_to.replace(next);
         leave_field(state);
     };
 
@@ -491,7 +614,6 @@ fn field(
         .submit_behavior(SubmitBehavior::Submit)
         .label(label)
         .on_focus(move || {
-            before.replace(value());
             fields.enter(move || state.editor.end());
             ticket.replace(fields.ticket());
             // One stay in a cell is one undo step. It begins after `enter`, which

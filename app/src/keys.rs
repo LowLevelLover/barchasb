@@ -23,13 +23,14 @@ const BIG_STEP_MM: f32 = 5.0;
 
 /// File, print, list and zoom: these also work while the user types in a field.
 /// Each keystroke with the name of its key.
-const ANYWHERE: [(&str, &str); 10] = [
+const ANYWHERE: [(&str, &str); 11] = [
     ("mod+n", "n"),
     ("mod+o", "o"),
     ("mod+s", "s"),
     ("mod+shift+s", "s"),
     ("mod+p", "p"),
     ("mod+l", "l"),
+    ("mod+f", "f"),
     ("mod+=", "="),
     // The `+` of a German keyboard.
     ("mod+shift+=", "+"),
@@ -157,6 +158,7 @@ fn press(state: State, name: &str, ctrl: bool, shift: bool) {
             "s" => return files::save(state),
             "p" => return files::ask_print(state),
             "l" => return list::toggle(state),
+            "f" => return list::focus_search(state),
             "+" | "=" => return state.view.zoom_in(),
             "-" => return state.view.zoom_out(),
             "0" => return state.view.fit(),

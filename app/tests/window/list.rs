@@ -941,3 +941,137 @@ fn a_press_on_a_row_number_leaves_the_cell_that_is_typed_in() {
     at_row(&app, 2, 3);
     ticked_rows(&mut app, 0);
 }
+
+// --- Searching the list ---
+
+#[test]
+fn search_filters_rows_keeps_real_row_numbers_and_ticks() {
+    let (mut app, _sample) = open_sample(&rows(), None);
+    let w = &words().list;
+
+    // Searching by Arabic kaf/yeh + Persian digits matches across columns in row 2.
+    fill(&mut app, w.search, "اكبري ۵۰۰");
+    see(&mut app, &(w.matching_rows)(1, 3));
+    assert_eq!(cell(&app, "name", 2), NAMES[1]);
+
+    // Searching by Arabic yeh matches Persian yeh in row 3.
+    fill(&mut app, w.search, "چاي");
+    see(&mut app, &(w.matching_rows)(1, 3));
+    assert_eq!(cell(&app, "name", 3), NAMES[2]);
+    assert!(!app.screen().matches(&cell_name("name", 1)).unwrap());
+    assert!(!app.screen().matches(&cell_name("name", 2)).unwrap());
+
+    // Ticking the filtered row ticks row 3, and Enter in the search box shows it on the label.
+    press(&mut app, &(w.tick)(3));
+    ticked_rows(&mut app, 1);
+    app.submit(&format!("label:{}", w.search)).unwrap();
+    at_row(&app, 3, 3);
+
+    // No matches shows an empty state.
+    fill(&mut app, w.search, "does-not-exist");
+    see(&mut app, &(w.matching_rows)(0, 3));
+    see(&mut app, w.no_matches);
+
+    // Clearing restores all rows.
+    press(&mut app, w.clear_search);
+    see(&mut app, &(w.rows)(3));
+    assert_eq!(value(&app, w.search), "");
+    assert_eq!(cell(&app, "name", 1), NAMES[0]);
+}
+
+#[test]
+fn ctrl_f_opens_and_focuses_search_enter_cycles_and_escape_clears() {
+    let sample = files_of(&rows(), None);
+    let mut app = start_with(Some(&sample.label), &[("language", "en")]);
+    see(&mut app, "products.json");
+    let w = &words().list;
+
+    // Ctrl+F opens the closed list and puts focus straight into the search box.
+    key(&mut app, "ctrl+f");
+    see(&mut app, &(w.rows)(3));
+    app.press_char("7").unwrap();
+    wait(&mut app, "typed into focused search", |app| {
+        value(app, w.search) == "7"
+    });
+    see(&mut app, &(w.matching_rows)(1, 3));
+    assert_eq!(cell(&app, "name", 2), NAMES[1]);
+
+    // Persian digit "۴" matches rows 1 (4.6 گرم) and 3 (450 گرم), not row 2.
+    fill(&mut app, w.search, "۴");
+    see(&mut app, &(w.matching_rows)(2, 3));
+    assert!(!app.screen().matches(&cell_name("name", 2)).unwrap());
+    assert_eq!(cell(&app, "name", 1), NAMES[0]);
+    assert_eq!(cell(&app, "name", 3), NAMES[2]);
+
+    // Row 1 is on the label: Enter steps to row 3, then wraps back to row 1.
+    at_row(&app, 1, 3);
+    app.submit(&format!("label:{}", w.search)).unwrap();
+    at_row(&app, 3, 3);
+    app.submit(&format!("label:{}", w.search)).unwrap();
+    at_row(&app, 1, 3);
+
+    // Escape clears the search and leaves the field.
+    key(&mut app, "escape");
+    see(&mut app, &(w.rows)(3));
+    assert_eq!(value(&app, w.search), "");
+}
+
+#[test]
+fn editing_a_filtered_row_stays_open_enter_goes_to_next_match_and_add_row_clears_search() {
+    let custom = vec![
+        ["Alpha tea", "100", BARCODES[0], "100 g", "1"].map(String::from),
+        ["Beta coffee", "200", BARCODES[1], "200 g", "1"].map(String::from),
+        ["Alpha spice", "300", BARCODES[2], "300 g", "1"].map(String::from),
+    ];
+    let (mut app, _sample) = open_sample(&custom, None);
+    let w = &words().list;
+
+    fill(&mut app, w.search, "alpha");
+    see(&mut app, &(w.matching_rows)(2, 3));
+    assert!(!app.screen().matches(&cell_name("name", 2)).unwrap());
+
+    // Edit row 1 so it no longer matches "alpha": the cell stays open while typing.
+    type_in(&mut app, "name", 1, "Gamma tea");
+    assert_eq!(cell(&app, "name", 1), "Gamma tea");
+    // Enter moves directly to row 3 (the next matching row), and row 1 filters out.
+    key(&mut app, "enter");
+    see(&mut app, &(w.matching_rows)(1, 3));
+    assert!(!app.screen().matches(&cell_name("name", 1)).unwrap());
+    let row3 = cell_name("name", 3);
+    assert!(
+        app.screen().matches(&format!("{row3} >> {row3}")).unwrap(),
+        "Enter should open the next matching row (row 3)"
+    );
+    type_in(&mut app, "name", 3, "Alpha herbs");
+    key(&mut app, "escape");
+    assert_eq!(cell(&app, "name", 3), "Alpha spice");
+
+    // Adding a row clears the active search so the new empty row is shown.
+    press_words(&mut app, w.row);
+    see(&mut app, &(w.rows)(4));
+    assert_eq!(value(&app, w.search), "");
+    assert_eq!(cell(&app, "name", 1), "Gamma tea");
+}
+
+#[test]
+fn search_matches_calculated_columns_and_resets_for_another_list() {
+    let with_total = r#"{"total":{"show":"number","persian_digits":true,"thousands":true,"formula":"{price} * 2"}}"#;
+    let (mut app, sample) = open_sample(&rows(), Some(with_total));
+    let w = &words().list;
+
+    // Wait for calculated values, then search by the calculated total of row 1 (2,500,000).
+    wait(&mut app, "calculated total", |app| {
+        cell(app, "total", 1).contains("۲")
+    });
+    fill(&mut app, w.search, "2500000");
+    see(&mut app, &(w.matching_rows)(1, 3));
+    assert_eq!(cell(&app, "name", 1), NAMES[0]);
+
+    // Switching to another list resets the search.
+    let other = sample.folder.join("other.csv");
+    std::fs::write(&other, csv(&rows()[..2])).unwrap();
+    app.on_open_dialog(vec![other]).unwrap();
+    press_words(&mut app, w.change);
+    see(&mut app, &(w.rows)(2));
+    assert_eq!(value(&app, w.search), "");
+}

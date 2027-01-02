@@ -12,6 +12,7 @@ use barchasb::dates::{Day, today};
 use barchasb::fill::names_in;
 use barchasb::label::{Column, ListFile, Object};
 use barchasb::list::Table;
+use barchasb::numbers::to_normal_digits;
 use barchasb::painter::Problem;
 use nsh_core::prelude::*;
 
@@ -55,6 +56,12 @@ pub struct List {
     pub full: Signal<bool>,
     /// The height of the list under the label, in points.
     pub height: Signal<f32>,
+    /// What the user typed to filter the rows shown in the table.
+    pub search: Signal<String>,
+    /// Set when the search field should take the focus (Ctrl+F).
+    pub focus_search: Signal<bool>,
+    /// The matching rows in ascending order. Not set when search is empty.
+    pub matching_rows: Memo<Option<Arc<Vec<usize>>>>,
     /// Not set until they are calculated for the first time.
     pub values: Signal<Option<Arc<Values>>>,
     /// The ticked rows, counted from 0.
@@ -93,13 +100,26 @@ impl List {
     /// Only while the root component is built.
     pub fn new(editor: Editor) -> List {
         let problems = signal(Arc::new(Vec::new()));
+        let search = signal(String::new());
+        // Every new `Arc` counts, also with the same values: then all rows
+        // are checked again.
+        let values = signal_with(None, SignalEquals::Never);
+        let matching_rows = computed(move || {
+            let query = search.get();
+            if query.trim().is_empty() {
+                return None;
+            }
+            let table = editor.table.get();
+            values.with(|values| Some(Arc::new(filter_rows(&table, values.as_deref(), &query))))
+        });
         List {
             open: signal(false),
             full: signal(false),
             height: signal(HEIGHT),
-            // Every new `Arc` counts, also with the same values: then all rows
-            // are checked again.
-            values: signal_with(None, SignalEquals::Never),
+            search,
+            focus_search: signal(false),
+            matching_rows,
+            values,
             ticked: signal(BTreeSet::new()),
             problems,
             checked: signal(0),
@@ -317,10 +337,27 @@ impl List {
         }
     }
 
+    /// Shows the next row that matches the search on the label, or the first one.
+    pub fn go_to_next_match(&self) {
+        let Some(rows) = self.matching_rows.get_untracked() else {
+            return;
+        };
+        let current = self.current();
+        let next = match rows.binary_search(&current) {
+            Ok(at) => rows.get(at + 1).or(rows.first()),
+            Err(_) => rows.first(),
+        };
+        if let Some(&row) = next {
+            self.set_current(row);
+        }
+    }
+
     /// Another label or list: nothing of the old one stays.
     pub fn reset(&self) {
         self.resets.update(|resets| *resets += 1);
         self.current.set(0);
+        self.search.set(String::new());
+        self.focus_search.set(false);
         self.ticked.update(|ticked| ticked.clear());
         self.problems.set(Arc::new(Vec::new()));
         self.checked_values.set(None);
@@ -336,6 +373,7 @@ impl List {
     pub fn add_row(&self) {
         let rows = self.editor.table.with_untracked(|table| table.rows.len());
         self.change_table(|table| table.rows.push(vec![String::new(); table.names.len()]));
+        self.search.set(String::new());
         self.set_current(rows);
     }
 
@@ -518,7 +556,77 @@ pub fn toggle(state: State) {
     // First this: a list that fills the page then slides from there and goes on
     // down. The other way round, the slide stops it on its way out.
     state.list.full.set(false);
+    state.list.focus_search.set(false);
     state.list.open.update(|open| *open = !*open);
+}
+
+/// Opens the list if needed and puts the cursor into its search field.
+pub fn focus_search(state: State) {
+    if !state.list.has_list() {
+        return;
+    }
+    leave_field(state);
+    state.list.open.set(true);
+    state.list.focus_search.set(true);
+}
+
+/// The rows of `table` (and of its calculated columns in `values`) that contain
+/// every word of `query`, ignoring case and English/Persian/Arabic digits.
+fn filter_rows(table: &Table, values: Option<&Values>, query: &str) -> Vec<usize> {
+    let query = normalize(query);
+    let terms: Vec<&str> = query.split_whitespace().collect();
+    if terms.is_empty() {
+        return (0..table.rows.len()).collect();
+    }
+    // Calculated columns shown in the table: not in the file, and not the
+    // hidden `today` column.
+    let calculated: Vec<usize> = values.map_or_else(Vec::new, |values| {
+        values
+            .names
+            .iter()
+            .enumerate()
+            .filter(|(_, name)| name.as_str() != "today" && !table.names.contains(*name))
+            .map(|(index, _)| index)
+            .collect()
+    });
+
+    let mut text = String::new();
+    table
+        .rows
+        .iter()
+        .enumerate()
+        .filter(|&(row, file_cells)| {
+            text.clear();
+            for cell in file_cells {
+                text.push_str(cell);
+                text.push('\n');
+            }
+            if let Some(cells) = values.and_then(|values| values.rows.get(row)) {
+                for &col in &calculated {
+                    if let Some(cell) = cells.get(col) {
+                        text.push_str(&cell.shown);
+                        text.push('\n');
+                        if cell.plain != cell.shown {
+                            text.push_str(&cell.plain);
+                            text.push('\n');
+                        }
+                    }
+                }
+            }
+            let haystack = normalize(&text);
+            terms.iter().all(|term| haystack.contains(term))
+        })
+        .map(|(row, _)| row)
+        .collect()
+}
+
+/// Lowercase, with Persian and Arabic digits and letters unified.
+fn normalize(text: &str) -> String {
+    to_normal_digits(text)
+        .replace('ك', "ک")
+        .replace(['ي', 'ى'], "ی")
+        .replace('٫', ".")
+        .to_lowercase()
 }
 
 /// Calculates and checks after every change. Call it once, from the root

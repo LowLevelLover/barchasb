@@ -36,6 +36,7 @@ menu):
 No button shows these:
 
 - **Ctrl+Y** also redoes, **Backspace** also deletes.
+- **Ctrl+F** searches the rows of the list (and opens it if needed).
 - **Ctrl+A** selects all objects that are not locked.
 - **Esc** selects nothing. During a drag it takes the drag back.
 - **Alt** while dragging switches snapping off.
@@ -169,10 +170,12 @@ The GS1 codes can take their fields from columns too, such as
 day, so 31 December 2026 is `261231`. Keep such columns as text, as Excel drops a
 0 in front.
 
-You can change values and add rows and columns in the window. **Save list**
-writes the CSV file. An Excel file is never written: its list is saved as a new
-CSV file, which the label uses from then on. The file is read again when the
-label is opened and before each print.
+You can search in the list (**Ctrl+F**) to show only the matching rows; Enter
+steps through them on the label and Esc clears the search. You can also change
+values and add rows and columns in the window. **Save list** writes the CSV
+file. An Excel file is never written: its list is saved as a new CSV file, which
+the label uses from then on. The file is read again when the label is opened and
+before each print.
 
 ### Columns and formulas
 
