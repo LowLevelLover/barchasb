@@ -13,10 +13,10 @@
       barchasb = pkgs.stdenv.mkDerivation (package: {
         pname = "barchasb";
         # Both change after every release: rule 14 in roadmap/README.md.
-        version = "0.7.0";
+        version = "0.8.0";
         src = pkgs.fetchurl {
           url = "https://github.com/LowLevelLover/barchasb/releases/download/v${package.version}/barchasb-linux-x86_64.tar.gz";
-          sha256 = "41734d165583fb5eea4cbfae07d45e0568a5f9f880e1f882822caee244069a49";
+          sha256 = "4f9e3cb7dbfba65e1025302d01d96259b555e9594e6ecd75546da57b910ab7ce";
         };
 
         nativeBuildInputs = [
